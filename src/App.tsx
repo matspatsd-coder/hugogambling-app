@@ -66,37 +66,42 @@ const RouteFallback: React.FC = () => (
   </div>
 );
 
-const NotFoundView: React.FC = () => (
-  <div
-    className="fadein"
-    style={{
-      maxWidth: 460,
-      margin: '90px auto',
-      padding: '38px 28px',
-      borderRadius: 14,
-      background: 'rgba(38, 33, 71, 0.85)',
-      border: '1px solid #3E3771',
-      textAlign: 'center',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      gap: 14,
-    }}
-  >
-    <span style={{ fontSize: 52, fontWeight: 900, color: '#FCA31E', lineHeight: 1 }}>404</span>
-    <h1 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: '#fff' }}>Page Not Found</h1>
-    <p style={{ margin: 0, fontSize: 13, color: '#ADA3EF', lineHeight: 1.5 }}>
-      The page you are looking for does not exist or has been moved.
-    </p>
-    <Link
-      to="/"
-      className="bevel-gold"
-      style={{ height: 38, padding: '0 22px', fontSize: 12, display: 'inline-flex', alignItems: 'center', marginTop: 6 }}
+const NotFoundView: React.FC = () => {
+  useEffect(() => {
+    document.title = '404 Not Found | HugoGambling';
+  }, []);
+  return (
+    <div
+      className="fadein"
+      style={{
+        maxWidth: 460,
+        margin: '90px auto',
+        padding: '38px 28px',
+        borderRadius: 14,
+        background: 'rgba(38, 33, 71, 0.85)',
+        border: '1px solid #3E3771',
+        textAlign: 'center',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 14,
+      }}
     >
-      RETURN HOME
-    </Link>
-  </div>
-);
+      <span style={{ fontSize: 52, fontWeight: 900, color: '#FCA31E', lineHeight: 1 }}>404</span>
+      <h1 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: '#fff' }}>Page Not Found</h1>
+      <p style={{ margin: 0, fontSize: 13, color: '#ADA3EF', lineHeight: 1.5 }}>
+        The page you are looking for does not exist or has been moved.
+      </p>
+      <Link
+        to="/"
+        className="bevel-gold"
+        style={{ height: 38, padding: '0 22px', fontSize: 12, display: 'inline-flex', alignItems: 'center', marginTop: 6 }}
+      >
+        RETURN HOME
+      </Link>
+    </div>
+  );
+};
 
 const OwnerAdminGuard: React.FC = () => {
   const { user, loading } = useApp();
@@ -107,9 +112,18 @@ const OwnerAdminGuard: React.FC = () => {
 
 const RouteSeoSync: React.FC = () => {
   const { pathname } = useLocation();
+  const { user } = useApp();
   useEffect(() => {
+    if (pathname.startsWith('/admin') && user?.role !== 'OWNER') {
+      document.title = '404 Not Found | HugoGambling';
+      return;
+    }
+    if (pathname.startsWith('/vault')) {
+      document.title = 'HugoGambling';
+      return;
+    }
     applyRouteSeo(pathname);
-  }, [pathname]);
+  }, [pathname, user?.role]);
   return null;
 };
 

@@ -199,7 +199,7 @@ export const LeaderboardPage: React.FC = () => {
 
       {entries.length === 0 ? (
         <div className="lb-empty-table">
-          <img src="/assets/icons/leaderboard.svg" width={28} height={28} alt="" style={{ opacity: 0.65 }} />
+          <img src="/assets/icons/crown.svg" width={28} height={28} alt="" style={{ opacity: 0.78 }} />
           <div>
             <strong>No real player wagers recorded yet ({activeMeta.label})</strong>
             <p>Play any game mode to appear on the leaderboard — bots are permanently excluded.</p>
