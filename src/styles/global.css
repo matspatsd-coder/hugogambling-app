@@ -1,0 +1,1077 @@
+@import "https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&display=swap";
+@import "https://fonts.googleapis.com/css2?family=Noto+Sans:wght@500;600;700;800;900&display=swap";
+
+@font-face {
+  font-family: Geogrotesque Wide;
+  src: local("Geogrotesque Wide Thin"), local("GeogrotesqueWide-Th"), url(/assets/fonts/geogrotesque-wide/GeogrotesqueWide-Th.ttf) format("truetype");
+  font-weight: 100;
+  font-style: normal;
+}
+@font-face {
+  font-family: Geogrotesque Wide;
+  src: local("Geogrotesque Wide Light"), local("GeogrotesqueWide-Lt"), url(/assets/fonts/geogrotesque-wide/GeogrotesqueWide-Lt.ttf) format("truetype");
+  font-weight: 300;
+  font-style: normal;
+}
+@font-face {
+  font-family: Geogrotesque Wide;
+  src: local("Geogrotesque Wide"), local("GeogrotesqueWide-Rg"), url(/assets/fonts/geogrotesque-wide/GeogrotesqueWide-Rg.ttf) format("truetype");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: Geogrotesque Wide;
+  src: local("Geogrotesque Wide Medium"), local("GeogrotesqueWide-Md"), url(/assets/fonts/geogrotesque-wide/GeogrotesqueWide-Md.ttf) format("truetype");
+  font-weight: 500;
+  font-style: normal;
+}
+@font-face {
+  font-family: Geogrotesque Wide;
+  src: local("Geogrotesque Wide Semi Bold"), local("GeogrotesqueWide-SmBd"), url(/assets/fonts/geogrotesque-wide/GeogrotesqueWide-SmBd.ttf) format("truetype");
+  font-weight: 600;
+  font-style: normal;
+}
+@font-face {
+  font-family: Geogrotesque Wide;
+  src: local("Geogrotesque Wide Bold"), local("GeogrotesqueWide-Bd"), url(/assets/fonts/geogrotesque-wide/GeogrotesqueWide-Bd.ttf) format("truetype");
+  font-weight: 700;
+  font-style: normal;
+}
+
+:root {
+  --background: #383368;
+  --secondary-bg: #262147;
+  --third-bg: rgba(45, 39, 85, .9);
+  --fourth-bg: #1E1A3A;
+  --fifth-bg: #1F1A3C;
+  --gold: #FCA31E;
+  --gradient-bg: linear-gradient(277.39deg, #242043 -69.8%, #251F4E 144.89%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+p {
+  margin: unset;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  overscroll-behavior-y: none;
+  background-color: #2b2853;
+}
+
+body {
+  margin: 0;
+  font-family: Geogrotesque Wide, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: linear-gradient(252.77deg, #2b2853 -27.53%, #423c7a 175.86%);
+  color: #fff;
+}
+
+.bevel {
+  outline: unset;
+  border: unset;
+  font-family: Geogrotesque Wide, sans-serif;
+  color: #ada3ef;
+  cursor: pointer;
+  background: #363266;
+  box-shadow: 0 -1px #5b509e, 0 1px #282445;
+  border-radius: 3px;
+  transition: background-color .3s;
+}
+
+.bevel-light {
+  outline: unset;
+  border: unset;
+  font-family: Geogrotesque Wide, sans-serif;
+  color: #ada3ef;
+  cursor: pointer;
+  background: #4A4581;
+  box-shadow: 0 1px #33305c, 0 -1px #5d579f;
+  border-radius: 3px;
+  transition: background-color .3s;
+}
+
+.bevel-gold {
+  outline: unset;
+  border: unset;
+  font-family: Geogrotesque Wide, sans-serif;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  background: #FCA31E;
+  box-shadow: 0 -2px #ffbd59, 0 2px #ba812c;
+  border-radius: 3px;
+  transition: background-color .3s;
+}
+
+.bevel-gold:not(:disabled):hover {
+  background-color: #e19421;
+}
+
+.bevel-gold:not(:disabled):active {
+  background-color: #e19421;
+  box-shadow: unset;
+}
+
+.bevel-gold:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.bevel-purple {
+  font-family: Geogrotesque Wide, sans-serif;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 5px;
+  border: 1px solid #866FEA;
+  background: radial-gradient(60% 60% at 50% 50%, #937EEC 0%, #6653B8 100%);
+  box-shadow: 0 4px 4px #0000001a, 0 .5px #6b59ba, 0 -.5px #a08aff;
+  transition: background-color .3s;
+}
+
+.bevel-purple:not(:disabled):active {
+  box-shadow: unset;
+}
+
+.gold {
+  color: var(--gold) !important;
+}
+
+.gold .gray {
+  color: #926a2f;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.green {
+  color: #59e878;
+}
+
+.red {
+  color: #ff5141;
+}
+
+.bevel:hover {
+  background: #332f61;
+}
+
+.bevel-light:hover {
+  background: #534d91;
+}
+
+.bevel-light:active, .bevel:active, .user-dropdown-link:active {
+  box-shadow: 0 1px #282445;
+}
+
+.footer-link {
+  color: #ada3ef;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  background: unset;
+  border: unset;
+  padding: 0;
+}
+
+.footer-link:hover {
+  color: #fff;
+}
+
+.purple {
+  color: #5865f2;
+}
+
+.admin-link {
+  font-family: Geogrotesque Wide, sans-serif;
+  color: #ada3ef;
+  font-weight: 700;
+  text-decoration: none;
+  opacity: .5;
+  transition: opacity .3s;
+}
+
+.admin-link:hover {
+  opacity: 1;
+}
+
+.gamemode-link {
+  width: 100%;
+  height: 100%;
+  text-decoration: none;
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+}
+
+.user-dropdown-link {
+  width: 100%;
+  height: 25px;
+  border-radius: 3px;
+  background: #312A5E;
+  box-shadow: 0 1px #1e193a, 0 -1px #3c3472;
+  color: #ada3ef;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  gap: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .3s;
+  user-select: none;
+  border: unset;
+}
+
+.user-dropdown-link.gold {
+  border-radius: 3px;
+  background: linear-gradient(0deg, rgba(255,190,24,.25) 0%, rgba(255,190,24,.25) 100%), linear-gradient(253deg, #1A0E33 -27.53%, #423C7A 175.86%);
+  box-shadow: 0 1px #2e211e, 0 -1px #88685f;
+}
+
+.user-dropdown-link:not(.gold):hover {
+  background: #2e2759;
+  color: #fff;
+}
+
+.provably {
+  width: 100%;
+  height: 30px;
+  background: rgba(89,232,120,.15);
+  color: #59e878;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 30px;
+  cursor: pointer;
+  text-decoration: none;
+  display: block;
+  border-radius: 4px;
+}
+
+.white {
+  color: #fff;
+}
+
+.gray {
+  color: #a7a7a7;
+}
+
+.bold {
+  font-weight: 700;
+}
+
+.cost {
+  border-radius: 3px;
+  background: linear-gradient(0deg, rgba(255,190,24,.25) 0%, rgba(255,190,24,.25) 100%), linear-gradient(230deg, #1A0E33 0%, #423C7A 100%);
+  font-family: Geogrotesque Wide, sans-serif;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.strip {
+  border: unset;
+  outline: unset;
+  text-decoration: none;
+}
+
+.fadein {
+  animation: .2s ease fadein;
+}
+
+.noto {
+  font-family: Noto Sans, sans-serif;
+}
+
+@keyframes fadein {
+  0% { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes hrPageEnter {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes hrModalPop {
+  0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes hrDropdownPop {
+  0% { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes hrFloatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes hrCoinFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(4deg); }
+}
+
+@keyframes hrBalanceWin {
+  0% { box-shadow: 0 0 0 0 rgba(89, 232, 120, 0.55); border-color: #59E878; }
+  60% { box-shadow: 0 0 28px 2px rgba(89, 232, 120, 0.35); border-color: #59E878; }
+  100% { box-shadow: 0 0 35px 0 rgba(180, 22, 255, 0.10), 0 1px 5px 0 rgba(0,0,0,0.25) inset; border-color: #866FEA; }
+}
+
+@keyframes hrGoldPulse {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(252, 163, 30, 0.25)); }
+  50% { filter: drop-shadow(0 0 16px rgba(252, 163, 30, 0.55)); }
+}
+
+/* Reusable 1:1 HugoGambling Game Info '?' Badge + Hover Tooltip (from bets_5e1ee3af.css) */
+.hr-info-badge {
+  min-width: 17px;
+  min-height: 17px;
+  width: 17px;
+  height: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: radial-gradient(60% 60% at 50% 50%, #937EEC 0%, #6653B8 100%);
+  box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.10), 0 0.5px 0 0 #6B59BA, 0 -0.5px 0 0 #A08AFF;
+  position: relative;
+  z-index: 4;
+  cursor: pointer;
+  margin-left: auto;
+  transition: transform .15s ease, filter .15s ease;
+}
+
+.hr-info-badge:hover {
+  transform: scale(1.08);
+  filter: brightness(1.1);
+}
+
+.hr-info-desc {
+  background: #554597;
+  border: 1px solid #6F5CC2;
+  border-radius: 2px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  padding: 0 10px;
+  height: 25px;
+  right: 27px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #ADA3EF;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.hr-info-arrow {
+  width: 13px;
+  height: 7px;
+  background: #554597;
+  position: absolute;
+  right: -9px;
+  transform: rotate(90deg);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.hr-info-badge:hover .hr-info-desc {
+  display: flex;
+  animation: fadein .15s ease;
+}
+
+.hr-info-desc.right {
+  right: auto;
+  left: 27px;
+}
+
+.hr-info-desc.right .hr-info-arrow {
+  right: auto;
+  left: -9px;
+  transform: rotate(-90deg);
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, Courier New, monospace;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+/* Global App Shell matching index-d4162005.css Component 32 */
+.hr-app {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+  scrollbar-color: transparent transparent;
+}
+
+.hr-center {
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  overscroll-behavior-y: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  scrollbar-color: transparent transparent;
+}
+
+.hr-center::-webkit-scrollbar {
+  display: none;
+}
+
+.hr-content {
+  width: 100%;
+  min-height: calc(100% - 130px);
+  position: relative;
+  padding: 0 25px;
+  scrollbar-color: transparent transparent;
+}
+
+.hr-content::-webkit-scrollbar {
+  display: none;
+}
+
+.hr-bg-watermark {
+  position: absolute;
+  max-width: 1500px;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 100%;
+  width: 100%;
+  background-image: url(/assets/art/background.png);
+  mix-blend-mode: luminosity;
+  z-index: -1;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  pointer-events: none;
+}
+
+@media only screen and (max-width: 1250px) {
+  .hr-center {
+    padding-bottom: 60px;
+  }
+}
+
+@media only screen and (max-width: 1000px) {
+  .footer-container .footer-link {
+    font-size: 13px;
+    justify-content: center;
+    gap: 6px;
+  }
+}
+
+@media only screen and (max-width: 560px) {
+  .hr-content {
+    padding: 0 12px;
+  }
+  .round-info .provably {
+    width: auto;
+    padding: 0 10px;
+    font-size: 11px;
+    height: 26px;
+    line-height: 26px;
+  }
+}
+
+@media only screen and (max-width: 400px) {
+  .footer-container .footer-link {
+    font-size: 12px;
+  }
+}
+
+/* Toast Stack (1:1 HugoGambling bottom-right with enter/exit animations) */
+.hr-toast-stack {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.hr-toast {
+  pointer-events: auto;
+  min-width: 240px;
+  max-width: 360px;
+  padding: 11px 16px;
+  border-radius: 6px;
+  background: #26214A;
+  border: 1px solid #4B4584;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  animation: hrToastIn 350ms cubic-bezier(.21, 1.02, .73, 1) forwards;
+}
+
+.hr-toast.leaving {
+  animation: hrToastOut 400ms cubic-bezier(.06, .71, .55, 1) forwards;
+}
+
+.hr-toast.success {
+  border-color: #59E878;
+}
+
+.hr-toast.error {
+  border-color: #E2564D;
+}
+
+.hr-toast-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #FCA31E;
+}
+
+.hr-toast.success .hr-toast-dot {
+  background: #59E878;
+  box-shadow: 0 0 8px #59E878;
+}
+
+.hr-toast.error .hr-toast-dot {
+  background: #E2564D;
+  box-shadow: 0 0 8px #E2564D;
+}
+
+@keyframes hrToastIn {
+  0% { transform: translate3d(0, 200%, 0) scale(.6); opacity: 0.5; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+}
+
+@keyframes hrToastOut {
+  0% { transform: translate3d(0, 0, -1px) scale(1); opacity: 1; }
+  100% { transform: translate3d(0, 150%, -1px) scale(.4); opacity: 0; }
+}
+
+/* ===========================================================
+   1:1 HugoGambling Shared Primitives (Toggle, Switch, RoundCount,
+   ActiveGameLoader, Pagination, SplashLoader, RateCard)
+   =========================================================== */
+
+/* Toggle (19x19 green checkmark box — toggle_2b3665fc.css) */
+.hr-toggle-box {
+  width: 19px;
+  height: 19px;
+  min-width: 19px;
+  border-radius: 3px;
+  background: #302E5A;
+  border: 1px solid #383666;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color .18s, border-color .18s;
+}
+
+.hr-toggle-box.active {
+  background: rgba(89, 232, 120, 0.25);
+  border-color: #59E878;
+}
+
+/* Switch (31x11 sliding dot — switch_6f688411.css) */
+.hr-switch {
+  width: 31px;
+  height: 11px;
+  border-radius: 2525px;
+  background: rgba(90, 84, 153, 0.35);
+  border: none;
+  padding: 0;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color .2s;
+}
+
+.hr-switch.green-mode {
+  background: #2B284E;
+}
+
+.hr-switch.green-mode.active {
+  background: rgba(89, 232, 120, 0.25);
+}
+
+.hr-switch-dot {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #5A5499;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  transition: left .2s ease, background-color .2s ease;
+}
+
+.hr-switch.active .hr-switch-dot {
+  left: calc(100% - 17px);
+}
+
+.hr-switch.green-mode.active .hr-switch-dot {
+  background: #59E878;
+}
+
+/* ActiveGameLoader (31x31 dashed green spinner — activegame_5b47ed75.css) */
+.hr-active-loader {
+  width: 31px;
+  height: 31px;
+  min-width: 31px;
+  border-radius: 3px;
+  border: 1px dashed rgba(89, 232, 120, 0.35);
+  background: linear-gradient(180deg, rgba(89, 232, 120, 0.16) 0%, rgba(89, 232, 120, 0.04) 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hr-active-spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(89, 232, 120, 0.25);
+  border-top-color: #59E878;
+  animation: hrSpinLoader .75s linear infinite;
+}
+
+@keyframes hrSpinLoader {
+  to { transform: rotate(360deg); }
+}
+
+/* RoundCount (30px square or 90px wide pill — index_core_app.js dc) */
+.hr-round-count {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  border-radius: 4px;
+  border: 1px dashed #9296D6;
+  background: rgba(34, 30, 68, 0.72);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 1.5px;
+  flex-shrink: 0;
+}
+
+.hr-round-count.wide {
+  width: 90px;
+  min-width: 90px;
+  height: 30px;
+}
+
+.hr-round-count.active {
+  border-color: transparent;
+  background: transparent;
+}
+
+.hr-round-count.active::before {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  background: conic-gradient(from 0deg, transparent 0deg, #59E878 140deg, transparent 220deg);
+  animation: hrSpinLoader 2.2s linear infinite;
+}
+
+.hr-round-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  background: #27224C;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ADA3EF;
+}
+
+.hr-round-count.active .hr-round-inner {
+  color: #59E878;
+}
+
+.hr-round-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: #9296D6;
+  flex-shrink: 0;
+}
+
+.hr-round-count:not(.wide) .hr-round-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 4px;
+  height: 4px;
+}
+
+.hr-round-count.active .hr-round-dot {
+  background: #59E878;
+  box-shadow: 0 0 6px #59E878;
+}
+
+.hr-round-num,
+.hr-round-label {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pagination (pagination_200a95f1.css) */
+.hr-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.hr-page-btn {
+  width: 78px;
+  height: 40px;
+  border-radius: 4px;
+  border: 1px solid #524D8E;
+  background: #423E76;
+  color: #fff;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .2s;
+}
+
+.hr-page-btn:hover:not(:disabled) {
+  background: #514C8D;
+}
+
+.hr-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hr-page-info {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ADA3EF;
+}
+
+/* Splash Loader (index_d4162005.css Comp 25) */
+.hr-splash-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: linear-gradient(252.77deg, #2b2853 -27.53%, #423c7a 175.86%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.hr-inline-loader {
+  width: 100%;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hr-splash-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hr-wave-bars {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+}
+
+.hr-wave-bar {
+  width: 6px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--gold);
+  animation: hrWaveBar 0.9s ease-in-out infinite;
+}
+
+@keyframes hrWaveBar {
+  0%, 100% { transform: scaleY(0.45); opacity: 0.55; }
+  50% { transform: scaleY(1.25); opacity: 1; }
+}
+
+/* RateCard (ratecard_6e7eecfb.css Comp 2) */
+.hr-rate-card {
+  width: 100%;
+  border-radius: 5px;
+  border: 1px solid #454173;
+  background: linear-gradient(270deg, rgba(19, 17, 41, 0.5) -10%, rgba(45, 42, 84, 0.65) 100%);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  flex-wrap: wrap;
+}
+
+.hr-rate-side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hr-rate-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hr-rate-val {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.hr-rate-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: #ADA3EF;
+  letter-spacing: 0.4px;
+}
+
+.hr-rate-eq {
+  font-size: 22px;
+  font-weight: 700;
+  color: #ADA3EF;
+}
+
+@media only screen and (max-width: 1250px) {
+  .hr-toast-stack {
+    bottom: 74px;
+  }
+}
+
+/* ============================================================================
+ * Flagship HugoGambling 3D Emblem & Sculpted Metallic Wordmark Lockup
+ * ============================================================================ */
+.hg-emblem-3d {
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+}
+
+.hg-emblem-3d:hover {
+  transform: scale(1.06);
+}
+
+.hg-brand-lockup {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  user-select: none;
+  line-height: 1;
+}
+
+.hg-brand-title-row {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  font-family: 'Geogrotesque Wide', 'Rubik', sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  white-space: nowrap;
+  position: relative;
+}
+
+.hg-brand-lockup.sidebar .hg-brand-title-row {
+  font-size: 22px;
+  letter-spacing: 0.04em;
+}
+
+.hg-brand-lockup.footer .hg-brand-title-row {
+  font-size: 21px;
+  letter-spacing: 0.04em;
+}
+
+.hg-brand-lockup.signin .hg-brand-title-row {
+  font-size: 27px;
+  letter-spacing: 0.045em;
+}
+
+.hg-brand-lockup.splash .hg-brand-title-row {
+  font-size: 30px;
+  letter-spacing: 0.05em;
+}
+
+.hg-brand-hugo {
+  position: relative;
+  display: inline-block;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F1EEFF 52%, #C9C0F0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 #151030) drop-shadow(0 5px 12px rgba(0, 0, 0, 0.45));
+}
+
+.hg-brand-gambling {
+  position: relative;
+  display: inline-block;
+  font-style: italic;
+  padding-right: 3px;
+  background: linear-gradient(
+    110deg,
+    #F59E0B 0%,
+    #FFD65A 22%,
+    #FFF7C2 36%,
+    #FCA31E 50%,
+    #E07A00 72%,
+    #FFD65A 88%,
+    #F59E0B 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 #3B1A00) drop-shadow(0 0 14px rgba(252, 163, 30, 0.55));
+  animation: hgGoldSweep 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+@keyframes hgGoldSweep {
+  0% {
+    background-position: 100% 50%;
+  }
+  55% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.hg-brand-tagline {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  opacity: 0.88;
+}
+
+.hg-tag-line {
+  flex: 1;
+  min-width: 24px;
+  height: 1px;
+}
+
+.hg-tag-line.left {
+  background: linear-gradient(90deg, rgba(252, 163, 30, 0) 0%, rgba(252, 163, 30, 0.72) 100%);
+}
+
+.hg-tag-line.right {
+  background: linear-gradient(90deg, rgba(252, 163, 30, 0.72) 0%, rgba(252, 163, 30, 0) 100%);
+}
+
+.hg-tag-diamond {
+  width: 4px;
+  height: 4px;
+  background: #FFD04A;
+  transform: rotate(45deg);
+  box-shadow: 0 0 6px rgba(252, 163, 30, 0.9);
+  flex-shrink: 0;
+}
+
+.hg-tag-text {
+  font-family: 'Geogrotesque Wide', sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  color: #CFC6FA;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  padding-left: 0.28em;
+}
+
+/* ============================================================================
+ * 1:1 3D-EXTRUDED GOLD H JACKPOT EMBLEM (Cases & Case Battles)
+ * ============================================================================ */
+.hg-jp-emblem {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.hg-jp-svg {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 3px 10px rgba(255, 162, 14, 0.45));
+}
+
+.hr-jp-slot-wrap,
+.ba-jp-slot-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

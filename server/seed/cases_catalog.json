@@ -1,0 +1,352 @@
+[
+  {
+    "id": 1,
+    "name": "Farm Case",
+    "slug": "farm-case",
+    "img": "/public/cases/farm-case.png",
+    "featured": true,
+    "price": 3333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 3360
+  },
+  {
+    "id": 2,
+    "name": "Fishing Case",
+    "slug": "fishing-case",
+    "img": "/public/cases/fishing-case.png",
+    "featured": false,
+    "price": 6667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 617
+  },
+  {
+    "id": 3,
+    "name": "Bee Case",
+    "slug": "bee-case",
+    "img": "/public/cases/bee-case.png",
+    "featured": false,
+    "price": 10000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 198
+  },
+  {
+    "id": 4,
+    "name": "Ocean Case",
+    "slug": "ocean-case",
+    "img": "/public/cases/ocean-case.png",
+    "featured": false,
+    "price": 13333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 762
+  },
+  {
+    "id": 5,
+    "name": "Jungle Temple Case",
+    "slug": "jungle-temple-case",
+    "img": "/public/cases/jungle-temple-case.png",
+    "featured": false,
+    "price": 16667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 194
+  },
+  {
+    "id": 6,
+    "name": "TNT Case",
+    "slug": "tnt-case",
+    "img": "/public/cases/tnt-case.png",
+    "featured": false,
+    "price": 25000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 186
+  },
+  {
+    "id": 7,
+    "name": "Night Case",
+    "slug": "night-case",
+    "img": "/public/cases/night-case.png",
+    "featured": false,
+    "price": 33333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 166
+  },
+  {
+    "id": 8,
+    "name": "Emerald Case",
+    "slug": "emerald-case",
+    "img": "/public/cases/emerald-case.png",
+    "featured": true,
+    "price": 41667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 87
+  },
+  {
+    "id": 9,
+    "name": "Breeze Case",
+    "slug": "breeze-case",
+    "img": "/public/cases/breeze-case.png",
+    "featured": false,
+    "price": 50000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 1827
+  },
+  {
+    "id": 10,
+    "name": "Miner Case",
+    "slug": "miner-case",
+    "img": "/public/cases/miner-case.png",
+    "featured": false,
+    "price": 66667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 310
+  },
+  {
+    "id": 11,
+    "name": "Enderman Case",
+    "slug": "enderman-case",
+    "img": "/public/cases/enderman-case.png",
+    "featured": false,
+    "price": 83333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 772
+  },
+  {
+    "id": 12,
+    "name": "Lush Cave Case",
+    "slug": "lush-cave-case",
+    "img": "/public/cases/lush-cave-case.png",
+    "featured": false,
+    "price": 100000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 732
+  },
+  {
+    "id": 13,
+    "name": "Blaze Case",
+    "slug": "blaze-case",
+    "img": "/public/cases/blaze-case.png",
+    "featured": true,
+    "price": 116667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 547
+  },
+  {
+    "id": 14,
+    "name": "Warrior Case",
+    "slug": "warrior-case",
+    "img": "/public/cases/warrior-case.png",
+    "featured": false,
+    "price": 133333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 697
+  },
+  {
+    "id": 15,
+    "name": "Cherry Grove Case",
+    "slug": "cherry-grove-case",
+    "img": "/public/cases/cherry-grove-case.png",
+    "featured": true,
+    "price": 166667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 204
+  },
+  {
+    "id": 16,
+    "name": "Redstone Case",
+    "slug": "redstone-case",
+    "img": "/public/cases/redstone-case.png",
+    "featured": false,
+    "price": 200000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 1163
+  },
+  {
+    "id": 17,
+    "name": "Frozen Peaks Case",
+    "slug": "frozen-peaks-case",
+    "img": "/public/cases/frozen-peaks-case.png",
+    "featured": false,
+    "price": 233333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 504
+  },
+  {
+    "id": 18,
+    "name": "Swamp Case",
+    "slug": "swamp-case",
+    "img": "/public/cases/swamp-case.png",
+    "featured": false,
+    "price": 266667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 108
+  },
+  {
+    "id": 19,
+    "name": "Archaeology Case",
+    "slug": "archaeology-case",
+    "img": "/public/cases/archaeology-case.png",
+    "featured": false,
+    "price": 333333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 260
+  },
+  {
+    "id": 20,
+    "name": "Brewing Case",
+    "slug": "brewing-case",
+    "img": "/public/cases/brewing-case.png",
+    "featured": false,
+    "price": 416667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 278
+  },
+  {
+    "id": 21,
+    "name": "Nether Case",
+    "slug": "nether-case",
+    "img": "/public/cases/nether-case.png",
+    "featured": false,
+    "price": 500000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 866
+  },
+  {
+    "id": 22,
+    "name": "Beacon Case",
+    "slug": "beacon-case",
+    "img": "/public/cases/beacon-case.png",
+    "featured": false,
+    "price": 583333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 1972
+  },
+  {
+    "id": 23,
+    "name": "Mansion Case",
+    "slug": "mansion-case",
+    "img": "/public/cases/mansion-case.png",
+    "featured": false,
+    "price": 666667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 1439
+  },
+  {
+    "id": 24,
+    "name": "Music Disc Case",
+    "slug": "music-disc-case",
+    "img": "/public/cases/music-disc-case.png",
+    "featured": false,
+    "price": 833333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 1336
+  },
+  {
+    "id": 25,
+    "name": "Amethyst Case",
+    "slug": "amethyst-case",
+    "img": "/public/cases/amethyst-case.png",
+    "featured": false,
+    "price": 1000000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 891
+  },
+  {
+    "id": 26,
+    "name": "Ancient City Case",
+    "slug": "ancient-city-case",
+    "img": "/public/cases/ancient-city-case.png",
+    "featured": true,
+    "price": 1333333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 2408
+  },
+  {
+    "id": 27,
+    "name": "Golden Apple Case",
+    "slug": "golden-apple-case",
+    "img": "/public/cases/golden-apple-case.png",
+    "featured": false,
+    "price": 1666667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 576
+  },
+  {
+    "id": 28,
+    "name": "Armor Trim Case",
+    "slug": "armor-trim-case",
+    "img": "/public/cases/armor-trim-case.png",
+    "featured": false,
+    "price": 2500000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 2613
+  },
+  {
+    "id": 29,
+    "name": "Bastion Case",
+    "slug": "bastion-case",
+    "img": "/public/cases/bastion-case.png",
+    "featured": false,
+    "price": 3333333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 8679
+  },
+  {
+    "id": 30,
+    "name": "Stronghold Case",
+    "slug": "stronghold-case",
+    "img": "/public/cases/stronghold-case.png",
+    "featured": false,
+    "price": 5000000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 446
+  },
+  {
+    "id": 31,
+    "name": "Shipwreck Case",
+    "slug": "shipwreck-case",
+    "img": "/public/cases/shipwreck-case.png",
+    "featured": false,
+    "price": 8333333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 351
+  },
+  {
+    "id": 32,
+    "name": "Enchanter Case",
+    "slug": "enchanter-case",
+    "img": "/public/cases/enchanter-case.png",
+    "featured": true,
+    "price": 16666667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 6855
+  },
+  {
+    "id": 33,
+    "name": "Wither Case",
+    "slug": "wither-case",
+    "img": "/public/cases/wither-case.png",
+    "featured": false,
+    "price": 33333333,
+    "modifiedAt": "2026-10-03T20:53:24.000Z",
+    "opened7d": 1878
+  },
+  {
+    "id": 34,
+    "name": "Netherite Case",
+    "slug": "netherite-case",
+    "img": "/public/cases/netherite-case.png",
+    "featured": false,
+    "price": 50000000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 3089
+  },
+  {
+    "id": 35,
+    "name": "Dragon Case",
+    "slug": "dragon-case",
+    "img": "/public/cases/dragon-case.png",
+    "featured": false,
+    "price": 83333333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "opened7d": 1297
+  }
+]

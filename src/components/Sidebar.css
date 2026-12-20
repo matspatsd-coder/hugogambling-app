@@ -1,0 +1,863 @@
+/* Exact 1:1 HugoGambling Sidebar, Chat, Chatrooms, Rules, Online Counter & Rain Cards */
+.sb-container {
+  min-width: 300px;
+  width: 300px;
+  height: 100vh;
+  max-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--gradient-bg);
+  overflow: hidden;
+  transition: left .3s;
+  flex-shrink: 0;
+  border-right: 1px solid rgba(91, 80, 158, 0.25);
+}
+
+.sb-top {
+  width: 100%;
+  min-height: 180px;
+  background: rgb(23, 20, 48);
+  position: relative;
+}
+
+.sb-logo {
+  width: 100%;
+  min-height: 182px;
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  background:
+    radial-gradient(88% 76% at 50% 34%, rgba(252, 163, 30, 0.16) 0%, rgba(134, 111, 234, 0.09) 46%, rgba(19, 17, 41, 0) 100%),
+    linear-gradient(180deg, #1E1944 0%, #171333 100%);
+  border-bottom: 1px solid rgba(252, 163, 30, 0.16);
+  transition: background 0.3s ease;
+}
+
+.sb-logo > * {
+  position: relative;
+  z-index: 1;
+}
+
+.sb-logo:before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 2px,
+      transparent 2px,
+      transparent 10px
+    );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sb-logo:after {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  content: "";
+  width: 72%;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(252, 163, 30, 0) 0%, rgba(252, 163, 30, 0.72) 50%, rgba(252, 163, 30, 0) 100%);
+  box-shadow: 0 0 12px rgba(252, 163, 30, 0.45);
+  z-index: 2;
+  transition: width 0.35s ease, opacity 0.35s ease;
+}
+
+.sb-logo:hover:after {
+  width: 92%;
+}
+
+/* Active Rain Claim Overlay */
+.sb-rain-active {
+  width: 100%;
+  min-height: 100%;
+  top: 0;
+  left: 0;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  z-index: 3;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 20px;
+  background: linear-gradient(277.39deg, rgba(19,17,41,1) -69.8%, rgba(37,31,78,1) 144.89%);
+  color: #FFF;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sb-rain-backing {
+  width: 100%;
+  height: 45px;
+  background: linear-gradient(270deg, rgba(90,84,153,0) 0%, rgba(249,172,57,0.31) 98.73%, rgba(90,84,153,0) 100%);
+  border-radius: 0 0 8px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 0 5px;
+  position: relative;
+}
+
+.sb-rain-backing .sb-fancycoin {
+  position: absolute;
+  left: -10px;
+  z-index: 2;
+}
+
+.sb-rain-amt-box {
+  width: 100%;
+  max-width: 130px;
+  height: 30px;
+  background: conic-gradient(from 180deg at 50% 50%, #FFDC18 -0.3deg, #B17818 72.1deg, rgba(156,99,15,0.61) 139.9deg, rgba(126,80,12,0.49) 180.52deg, rgba(102,65,10,0.61) 215.31deg, #B17818 288.37deg, #FFDC18 359.62deg);
+  border-radius: 5px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 700;
+  color: #fff;
+  font-size: 13px;
+}
+
+.sb-rain-amt-box:before {
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  top: 1px;
+  left: 1px;
+  position: absolute;
+  content: "";
+  background: #534141;
+  border-radius: 5px;
+}
+
+.sb-rain-amt-box > * {
+  position: relative;
+  z-index: 1;
+}
+
+.sb-options {
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sb-split {
+  display: flex;
+  gap: 10px;
+}
+
+.sb-split > * {
+  flex: 1;
+}
+
+/* Language / Chatrooms Dropdown */
+.sb-chatrooms {
+  width: 100%;
+  height: 35px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #ADA3EF;
+  position: relative;
+  z-index: 4;
+}
+
+.sb-chats-btn {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 15px;
+  position: relative;
+}
+
+.sb-chat-name {
+  width: 100%;
+  left: 0;
+  position: absolute;
+  text-align: center;
+  pointer-events: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sb-dropdown {
+  position: absolute;
+  width: 100%;
+  top: 39px;
+  left: 0;
+  z-index: 20;
+  border-radius: 3px;
+}
+
+.sb-rooms-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #2D2654;
+  background: #201B3D;
+  border-radius: 4px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+}
+
+.sb-room {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  background: #312A5E;
+  box-shadow: 0 -1px #3C3472, 0 1px #1B1734;
+  border-radius: 3px;
+  gap: 10px;
+  padding: 0 7px;
+  cursor: pointer;
+  color: #ADA3EF;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sb-room:hover {
+  background: #3B336E;
+  color: #fff;
+}
+
+.sb-room-online {
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  color: #59E878;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(89, 232, 120, 0.14);
+  border: 1px solid rgba(89, 232, 120, 0.4);
+}
+
+/* Rules button & dropdown */
+.sb-rules-wrap {
+  position: relative;
+  z-index: 3;
+}
+
+.sb-rules-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 35px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.sb-rules-panel {
+  position: absolute;
+  width: 270px;
+  top: 42px;
+  left: 0;
+  z-index: 20;
+  padding: 14px 12px;
+  border: 1px solid #2D2654;
+  background: #201B3D;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 12px;
+  color: #ADA3EF;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+}
+
+.sb-rule-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.sb-rule-num {
+  background: rgba(90, 84, 153, 0.35);
+  border-radius: 2px;
+  height: 20px;
+  width: 20px;
+  min-width: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: #fff;
+}
+
+/* Rotating Green Online Counter */
+.sb-online-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 3px;
+  height: 35px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #59E878;
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.sb-online-box:before {
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  border-radius: 3px;
+  top: 1px;
+  left: 1px;
+  content: "";
+  position: absolute;
+  background: linear-gradient(0deg, rgba(89,232,120,0.25), rgba(89,232,120,0.25)), linear-gradient(252.77deg, #1A0E33 -27.53%, #423C7A 175.86%);
+  z-index: -1;
+}
+
+.sb-online-box:after {
+  width: calc(100% + 5px);
+  aspect-ratio: 1;
+  border-radius: 3px;
+  content: "";
+  position: absolute;
+  background: conic-gradient(from 180deg at 50% 50%, #59E878 -0.3deg, #459D7B 72.1deg, #407B64 139.9deg, #407C64 180.52deg, #37545C 215.31deg, #3B5964 288.37deg, #59E878 359.62deg);
+  z-index: -2;
+  animation: sb-rotate linear 3s infinite;
+}
+
+@keyframes sb-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.sb-green-dot {
+  height: 15px;
+  width: 15px;
+  background: rgba(89,232,120,0.25);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.sb-green-dot:before {
+  height: 7px;
+  width: 7px;
+  content: "";
+  background: #59E878;
+  box-shadow: 0 0 4px #59E878;
+  border-radius: 2px;
+}
+
+/* Tip Rain Bar */
+.sb-tip-rain {
+  width: 100%;
+  height: 35px;
+  background: conic-gradient(from 180deg at 50% 50%, #FFDC18 -0.3deg, #B17818 72.1deg, rgba(156,99,15,0.61) 139.9deg, rgba(126,80,12,0.49) 180.52deg, rgba(102,65,10,0.61) 215.31deg, #B17818 288.37deg, #FFDC18 359.62deg);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 1px 0 10px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #fff;
+  position: relative;
+  z-index: 2;
+}
+
+.sb-tip-rain:after {
+  position: absolute;
+  content: "";
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  top: 1px;
+  left: 1px;
+  z-index: -1;
+  border-radius: 2px;
+  background: linear-gradient(0deg, rgba(255,190,24,0.25), rgba(255,190,24,0.25)), linear-gradient(252.77deg, #1A0E33 -27.53%, #423C7A 175.86%);
+}
+
+.sb-tip-btn {
+  height: calc(100% - 2px);
+  font-size: 12px;
+  padding: 0 14px;
+  margin-left: auto;
+}
+
+.sb-tip-dropdown {
+  position: absolute;
+  width: 100%;
+  top: 42px;
+  left: 0;
+  z-index: 20;
+  color: #FCA31E;
+  padding: 12px 16px;
+  background: linear-gradient(252.77deg, #1A0E33 -27.53%, #423C7A 175.86%);
+  border: 1px solid #3B2D67;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 12px 24px rgba(0,0,0,0.5);
+}
+
+.sb-tip-input {
+  width: 100%;
+  height: 32px;
+  background: #1C1438;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 3px;
+}
+
+.sb-tip-input input {
+  background: unset;
+  border: unset;
+  outline: unset;
+  height: 100%;
+  width: 100%;
+  color: #fff;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* Chat Messages Feed */
+.sb-chat {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  padding: 0 0 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  position: relative;
+}
+
+.sb-messages {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  padding: 8px 15px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  -webkit-mask-image: linear-gradient(to top, black 82%, rgba(0,0,0,0.25) 99%);
+  mask-image: linear-gradient(to top, black 82%, rgba(0,0,0,0.25) 99%);
+  scrollbar-width: none;
+}
+
+.sb-messages::-webkit-scrollbar {
+  display: none;
+}
+
+.sb-pusher {
+  flex: 1 1 auto;
+}
+
+/* Rain End & Rain Tip System Cards */
+.sb-rain-card {
+  width: 100%;
+  min-height: 100px;
+  background: conic-gradient(from 180deg at 50% 50%, #FFDC18 -0.3deg, #B17818 72.1deg, rgba(156,99,15,0.61) 139.9deg, rgba(126,80,12,0.49) 180.52deg, rgba(102,65,10,0.61) 215.31deg, #B17818 288.37deg, #FFDC18 359.62deg);
+  border-radius: 8px;
+  position: relative;
+  z-index: 0;
+  padding: 12px 16px 42px;
+  flex-shrink: 0;
+}
+
+.sb-rain-card:before {
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  top: 1px;
+  left: 1px;
+  position: absolute;
+  z-index: 1;
+  content: "";
+  background: linear-gradient(0deg, rgba(0,0,0,0.05), rgba(0,0,0,0.05)), radial-gradient(196% 1543% at 129% -19%, rgba(252,163,30,0.15) 0%, rgba(0,0,0,0) 100%), linear-gradient(277.39deg, rgba(19,17,41,0.88) -69.8%, rgba(37,31,78,0.88) 144.89%);
+  border-radius: 8px;
+}
+
+.sb-rain-card .sb-swords {
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  top: 1px;
+  left: 1px;
+  position: absolute;
+  z-index: 1;
+  opacity: 0.11;
+  background-image: url(/assets/art/rainH.svg);
+  background-position: center;
+  background-size: 44px 44px;
+  background-repeat: repeat;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.sb-rain-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+.sb-rain-card-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  font-size: 13px;
+  background: linear-gradient(53.13deg, #FF9900 54.58%, #F9AC39 69.11%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.sb-rain-card-info {
+  font-weight: 700;
+  font-size: 12px;
+  color: #fff;
+  margin-top: 5px;
+}
+
+.sb-rain-card-footer {
+  width: 100%;
+  height: 35px;
+  position: absolute !important;
+  left: 0;
+  bottom: 0;
+  background: linear-gradient(270deg, rgba(90,84,153,0) 0%, rgba(249,172,57,0.31) 98.73%, rgba(90,84,153,0) 100%);
+  border-radius: 0 0 8px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  z-index: 3;
+}
+
+.sb-rain-card-pill {
+  width: 100%;
+  height: 24px;
+  background: conic-gradient(from 180deg at 50% 50%, #FFDC18 -0.3deg, #B17818 72.1deg, rgba(156,99,15,0.61) 139.9deg, rgba(126,80,12,0.49) 180.52deg, #B17818 288.37deg, #FFDC18 359.62deg);
+  border-radius: 5px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #fff;
+  font-size: 13px;
+}
+
+.sb-rain-card-pill:before {
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  top: 1px;
+  left: 1px;
+  position: absolute;
+  content: "";
+  background: #534141;
+  border-radius: 5px;
+}
+
+.sb-rain-card-pill > * {
+  position: relative;
+  z-index: 1;
+}
+
+.sb-rain-card-pill .sb-pill-coin {
+  position: absolute !important;
+  left: -14px;
+  z-index: 2;
+}
+
+/* User Chat Message */
+.sb-msg-wrap {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.sb-msg-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+.sb-msg-username {
+  font-weight: 600;
+  font-size: 14px;
+  color: #fff;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sb-msg-role {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.sb-msg-role.OWNER, .sb-msg-role.ADMIN {
+  color: #FCA31E;
+  background: rgba(252,163,30,0.16);
+}
+
+.sb-msg-role.MOD {
+  color: #59E878;
+  background: rgba(89,232,120,0.16);
+}
+
+.sb-msg-time {
+  font-weight: 600;
+  font-size: 11px;
+  margin-left: auto;
+  color: rgba(173,163,239,0.65);
+}
+
+.sb-msg-body {
+  font-family: Rubik, sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  color: #B3ABEB;
+  background: var(--fourth-bg);
+  border-radius: 4px;
+  position: relative;
+  word-break: break-word;
+  padding: 11px 32px 11px 12px;
+  line-height: 1.4;
+}
+
+.sb-msg-wrap.OWNER .sb-msg-body, .sb-msg-wrap.ADMIN .sb-msg-body {
+  background: linear-gradient(37deg, rgba(255,153,0,0.15) 30%, rgba(249,172,57,0.15) 43%);
+  color: #FCA31E;
+}
+
+.sb-msg-wrap.MOD .sb-msg-body {
+  background: rgba(89,232,120,0.08);
+  color: #59E878;
+}
+
+.sb-msg-actions {
+  position: absolute;
+  bottom: 9px;
+  right: 9px;
+  display: flex;
+  gap: 6px;
+  opacity: 0.6;
+}
+
+.sb-msg-body:hover .sb-msg-actions {
+  opacity: 1;
+}
+
+.sb-msg-reply-ref {
+  font-size: 11px;
+  color: #ADA3EF;
+  background: rgba(143, 127, 255, 0.14);
+  padding: 4px 8px;
+  border-radius: 3px;
+  margin-bottom: 6px;
+  border-left: 2px solid #8F7FFF;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Send Message Box */
+.sb-reply-bar {
+  margin: 0 15px;
+  padding: 4px 10px;
+  background: rgba(143, 127, 255, 0.15);
+  border-radius: 3px;
+  font-size: 11px;
+  color: #ADA3EF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sb-send-box {
+  background: var(--fifth-bg);
+  border: 1px solid #3E3771;
+  border-radius: 3px;
+  min-height: 48px;
+  width: 270px;
+  padding: 0 10px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.sb-send-input {
+  flex: 1;
+  min-width: 0;
+  background: unset;
+  border: unset;
+  outline: unset;
+  font-family: Rubik, sans-serif;
+  font-size: 13px;
+  color: #B3ABEB;
+}
+
+.sb-send-input::placeholder {
+  color: #7A72AF;
+}
+
+.sb-emoji-btn {
+  min-width: 26px;
+  height: 26px;
+  border-radius: 3px;
+  border: 1px solid #363266;
+  background: rgba(54,50,102,0.50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sb-emoji-popover {
+  position: absolute;
+  bottom: 58px;
+  left: 0;
+  width: 270px;
+  border-radius: 6px;
+  border: 1px solid #363266;
+  background: #2E2958;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  z-index: 30;
+}
+
+.sb-emoji-item {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  border-radius: 5px;
+  cursor: pointer;
+  background: transparent;
+  border: unset;
+}
+
+.sb-emoji-item:hover {
+  background: rgba(134,111,234,0.28);
+  transform: scale(1.12);
+}
+
+.sb-send-btn {
+  min-height: 32px;
+  min-width: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Scroll Paused Pill */
+.sb-scroll-paused {
+  position: absolute;
+  bottom: 72px;
+  left: 15px;
+  right: 15px;
+  height: 30px;
+  border-radius: 5px;
+  background: rgba(30, 26, 58, 0.94);
+  border: 1px solid #FCA31E;
+  color: #FCA31E;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  z-index: 10;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* Chat Tip Card */
+.sb-tip-card {
+  width: 100%;
+  border-radius: 7px;
+  background: linear-gradient(135deg, rgba(89, 232, 120, 0.14), rgba(32, 27, 61, 0.92));
+  border: 1px solid rgba(89, 232, 120, 0.45);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Live Interactive Case Battle Card inside Chat */
+.sb-battle-card {
+  margin-top: 6px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #27224C 0%, #1B1738 100%);
+  border: 1px solid #4A428A;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sb-battle-card-cases {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+}
+
+.sb-battle-card-cases img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  background: rgba(90, 84, 153, 0.28);
+  border-radius: 4px;
+  padding: 3px;
+}
+
+@media only screen and (max-width: 1250px) {
+  .sb-container {
+    position: fixed;
+    top: 0;
+    left: -305px;
+    height: calc(100% - 60px);
+    z-index: 50;
+  }
+  .sb-container.open {
+    left: 0;
+  }
+}

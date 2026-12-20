@@ -1,0 +1,696 @@
+/* Exact 1:1 HugoGambling Home Page (from home_3d3884ec.css) + Fluid Pager & Micro-Animations */
+.hm-container {
+  width: 100%;
+  max-width: 1175px;
+  height: fit-content;
+  box-sizing: border-box;
+  padding: 30px 0;
+  margin: 0 auto;
+}
+
+.hm-banners {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Rewards Banner */
+.hm-rewards-banner {
+  flex: 1;
+  min-width: 340px;
+  min-height: 165px;
+  max-width: 100%;
+  border-radius: 8px;
+  background: linear-gradient(to left, rgba(91, 48, 212, 1), rgba(0, 0, 0, 0));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 22px;
+  position: relative;
+  transition: box-shadow .3s ease;
+}
+
+.hm-rewards-banner:hover {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+}
+
+.hm-rewards-banner:before {
+  position: absolute;
+  content: "";
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  border-radius: 8px;
+  top: 1px;
+  left: 1px;
+  z-index: 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1)), linear-gradient(to left, #2D2954, #2C2558);
+}
+
+.hm-rewards-banner > * {
+  z-index: 1;
+  position: relative;
+}
+
+.hm-mascot {
+  position: absolute !important;
+  z-index: 2 !important;
+  left: 12px;
+  bottom: 0;
+  height: 149px;
+  width: auto;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+  transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+}
+
+.hm-rewards-banner:hover .hm-mascot {
+  transform: translateY(-3px) scale(1.02);
+}
+
+.hm-welcome {
+  height: 112px;
+  width: 100%;
+  border-radius: 8px;
+  background: linear-gradient(to left, rgba(71, 12, 195, 0.49) 0%, rgba(0, 0, 0, 0) 100%), rgba(37, 33, 73, 1);
+  border: 1px solid #6046AA;
+  padding: 16px 12px 16px 58px;
+  color: #fff;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 16.5px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hm-level-prog {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.hm-level-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 2525px;
+  background: rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.hm-level-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #6963A6 0%, #8E85E0 100%);
+  border-radius: 2525px;
+  transition: width .5s cubic-bezier(.22, 1, .36, 1);
+}
+
+.hm-rewards-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #FFF;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hm-rewards-col img {
+  height: 94px;
+  width: auto;
+  margin-top: -20px;
+  filter: hue-rotate(-8deg) saturate(0.95) brightness(1.05) drop-shadow(0 12px 0.8rem rgba(252, 163, 30, 0.25));
+  animation: hrFloatSlow 3.8s ease-in-out infinite;
+}
+
+.hm-claim-btn {
+  border-radius: 3px;
+  border: 1px solid #B17818;
+  background: linear-gradient(0deg, rgba(255, 190, 24, 0.25) 0%, rgba(255, 190, 24, 0.25) 100%), linear-gradient(253deg, #1A0E33 -27.53%, #423C7A 175.86%);
+  width: 100px;
+  height: 30px;
+  cursor: pointer;
+  transition: transform .15s ease, filter .2s ease;
+}
+
+.hm-claim-btn:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.hm-claim-btn span {
+  background: linear-gradient(53deg, #F90 54.58%, #F9AC39 69.11%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Rain Banner */
+.hm-rain-banner {
+  flex: 1;
+  min-width: 340px;
+  min-height: 165px;
+  max-width: 100%;
+  border-radius: 8px;
+  background: linear-gradient(to left, rgba(200, 87, 226, 0.7), rgba(140, 87, 226, 0.7));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 32px;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow .3s ease;
+}
+
+.hm-rain-banner:hover {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+}
+
+.hm-rain-banner:before {
+  position: absolute;
+  content: "";
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  border-radius: 8px;
+  top: 1px;
+  left: 1px;
+  z-index: 0;
+  background: linear-gradient(to right, rgba(149, 84, 255, 0.2) 0%, rgba(0, 0, 0, 0) 40%), linear-gradient(to left, rgba(255, 74, 161, 0.2) 0%, rgba(0, 0, 0, 0) 40%), rgba(35, 18, 85, 0.8);
+}
+
+.hm-rain-banner > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hm-rain-swords {
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  top: 1px;
+  left: 1px;
+  position: absolute !important;
+  z-index: 0 !important;
+  opacity: 0.11;
+  background-image: url(/assets/art/rainH.svg);
+  background-position: center;
+  background-size: 44px 44px;
+  background-repeat: repeat;
+  border-radius: 8px;
+}
+
+.hm-rain-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hm-rain-title {
+  font-size: 44px;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-weight: 700;
+  background: linear-gradient(53deg, #F90 54.58%, #F9AC39 69.11%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 3px 6px rgba(0, 0, 0, 0.15), 0 0 55px rgba(249, 172, 57, 0.35);
+  margin: unset;
+  line-height: 1;
+}
+
+.hm-rain-timer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #FFF;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid #7718B1;
+  background: linear-gradient(268deg, rgba(79, 37, 136, 0.55) 0.82%, rgba(97, 55, 120, 0.55) 108.47%), linear-gradient(253deg, #1A0E33 -27.53%, #423C7A 175.86%);
+  font-variant-numeric: tabular-nums;
+}
+
+.hm-rain-amt-wrap {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.hm-rain-coinbox {
+  border-radius: 6px;
+  border: 1px solid #B17818;
+  background: linear-gradient(0deg, rgba(255, 190, 24, 0.25) 0%, rgba(255, 190, 24, 0.25) 100%), linear-gradient(253deg, #1A0E33 -27.53%, #423C7A 175.86%);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hm-rain-digits {
+  border-radius: 3px;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.08) 100%), linear-gradient(180deg, rgba(191, 128, 255, 0.15) 0%, rgba(191, 128, 255, 0) 100%), linear-gradient(253deg, #1A0E33 -27.53%, #423C7A 175.86%);
+  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.32) inset, 0 -2px 4px 0 rgba(0, 0, 0, 0.05) inset;
+  height: 40px;
+  width: fit-content;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-weight: 700;
+  display: flex;
+}
+
+.hm-rain-digit {
+  display: block;
+  padding: 0 15px;
+  line-height: 40px;
+  font-size: 16px;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.hm-rain-digit.dimmed {
+  opacity: 0.5;
+}
+
+.hm-rain-sep {
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(77, 58, 121, 0) 0%, #6D53AF 50.99%, rgba(77, 58, 121, 0) 100%);
+}
+
+.hm-rain-sub {
+  color: #FFF;
+  font-size: 15px;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-weight: 700;
+  margin: unset;
+  z-index: 1;
+}
+
+.hm-coinart {
+  position: absolute !important;
+  pointer-events: none;
+}
+
+.hm-coinart.first {
+  top: 10px;
+  right: -10px;
+  animation: hrCoinFloat 4.2s ease-in-out infinite;
+}
+
+.hm-coinart.second {
+  bottom: 10px;
+  right: 5px;
+  animation: hrCoinFloat 5s ease-in-out infinite reverse;
+}
+
+/* Section Headers */
+.hm-games-sec {
+  width: 100%;
+  margin-top: 30px;
+}
+
+.hm-sec-header {
+  outline: unset;
+  border: unset;
+  width: 100%;
+  height: 45px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, rgb(104, 100, 164) -49.01%, rgba(90, 84, 149, 0.655) -5.08%, rgba(66, 53, 121, 0) 98.28%);
+  padding: 0 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hm-sec-title {
+  color: #ADA3EF;
+  font-size: 22px;
+  font-weight: 800;
+  user-select: none;
+}
+
+.hm-sec-line {
+  flex: 1;
+  height: 1px;
+  border-radius: 2525px;
+  background: linear-gradient(90deg, #5A5499 0%, rgba(90, 84, 153, 0) 100%);
+}
+
+.hm-arrow-btn {
+  width: 40px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.hm-arrow-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Smooth Sliding Pager + Track (from home_3d3884ec.css) */
+.hm-pager {
+  overflow: hidden;
+  margin-top: 30px;
+}
+
+.hm-track {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  transition: transform .5s cubic-bezier(.22, .61, .36, 1);
+}
+
+.hm-games-grid {
+  flex: 0 0 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-gap: 15px 20px;
+}
+
+.hm-gamemode {
+  width: 100%;
+  aspect-ratio: 373 / 200;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease;
+}
+
+.hm-gamemode:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+}
+
+.hm-gamemode-info {
+  height: 35px;
+  width: 100%;
+  color: #FFF;
+  font-size: 16px;
+  font-weight: 800;
+  border-radius: 3px 3px 0 0;
+  background: #423579;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  gap: 10px;
+  position: relative;
+  z-index: 2;
+}
+
+.hm-gamemode-info:before {
+  top: -1px;
+  left: -1px;
+  content: "";
+  height: calc(100% + 2px);
+  width: calc(100% + 2px);
+  position: absolute;
+  background: linear-gradient(to top, #382D68, #6B54CC);
+  z-index: -1;
+  border-radius: 3px 3px 0 0;
+}
+
+.hm-gamemode-img {
+  width: 100%;
+  flex: 1;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: transform .35s cubic-bezier(.22, 1, .36, 1), filter .25s ease;
+}
+
+.hm-gamemode:hover .hm-gamemode-img {
+  transform: scale(1.05);
+  filter: brightness(1.06);
+}
+
+/* Slots Row (1:1 Poster Cards 146/195) */
+.hm-viewall {
+  width: 74px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  position: relative;
+  color: #423579;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.hm-slots-strip {
+  --cols: 7;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  margin-top: 15px;
+  border-radius: 8px;
+  background: rgba(29, 24, 62, 0.15);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 8px;
+  scrollbar-width: none;
+}
+
+.hm-slots-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.hm-slot-card {
+  flex: 0 0 144px;
+  min-width: 0;
+  aspect-ratio: 146 / 195;
+  border-radius: 6px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: relative;
+  overflow: hidden;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 8px;
+  border: 1px solid rgba(143, 127, 255, 0.22);
+  transition: transform .25s cubic-bezier(.22, 1, .36, 1), filter .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+
+.hm-slot-card:hover {
+  filter: brightness(1.1);
+  transform: translateY(-4px);
+  border-color: rgba(252, 163, 30, 0.65);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
+}
+
+.hm-slot-icon {
+  height: 76px;
+  width: 76px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+  transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+
+.hm-slot-card:hover .hm-slot-icon {
+  transform: scale(1.08);
+}
+
+/* Deposit Methods Showcase (100% Minecraft-Only, Zero Crypto) */
+.hm-methods-box {
+  max-width: 980px;
+  margin: 40px auto 0;
+  border-radius: 5px;
+  overflow: hidden;
+  border-bottom: 1px solid #5665BA;
+}
+
+.hm-methods-header {
+  width: 100%;
+  min-height: 30px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 8px 15px;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(90deg, rgba(90, 84, 149, 0.65) 0%, rgba(90, 84, 149, 0.45) 29.82%, rgba(66, 53, 121, 0) 100%);
+}
+
+.hm-methods-bar {
+  flex: 1;
+  height: 1px;
+  background: #5A5499;
+}
+
+.hm-method-picked-label {
+  color: #8D86CD;
+  white-space: nowrap;
+}
+
+.hm-method-picked-label.active {
+  color: var(--gold);
+}
+
+.hm-methods-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 32px;
+  padding: 16px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: linear-gradient(0deg, rgba(29, 24, 62, 0.15), rgba(29, 24, 62, 0.15)), linear-gradient(269.89deg, rgb(104, 100, 164) -49.01%, rgba(90, 84, 149, 0.655) -5.08%, rgba(66, 53, 121, 0) 98.28%);
+}
+
+.hm-methods-row::-webkit-scrollbar {
+  display: none;
+}
+
+.hm-method-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: unset;
+  outline: unset;
+  background: unset;
+  cursor: pointer;
+  transition: transform .25s cubic-bezier(.22, 1, .36, 1), filter .25s ease, opacity .25s ease, color .25s ease;
+  color: #ADA3EF;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.hm-method-btn:first-child {
+  margin-left: auto;
+}
+
+.hm-method-btn:last-child {
+  margin-right: auto;
+}
+
+.hm-method-btn img {
+  height: 44px;
+  width: auto;
+}
+
+.hm-method-btn.picked span {
+  color: var(--gold);
+}
+
+.hm-method-btn.unactive {
+  filter: grayscale(100%);
+  opacity: 0.5;
+}
+
+.hm-method-btn:hover {
+  transform: translateY(-5px);
+}
+
+.hm-deposit-cta {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 30px 0 50px;
+}
+
+.hm-deposit-cta:before {
+  height: 1px;
+  width: 100%;
+  position: absolute;
+  content: "";
+  left: 0;
+  background: linear-gradient(270deg, rgba(90, 84, 153, 0) 0%, #5A5499 49.47%, rgba(90, 84, 153, 0) 100%);
+  z-index: 0;
+}
+
+.hm-deposit-btn {
+  position: relative;
+  z-index: 1;
+  width: 130px;
+  height: 30px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media only screen and (max-width: 1000px) {
+  .hm-container {
+    padding-bottom: 90px;
+  }
+  .hm-banners {
+    flex-direction: column;
+  }
+  .hm-games-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  .hm-games-grid {
+    grid-template-columns: 1fr;
+  }
+  .hm-welcome,
+  .hm-mascot {
+    display: none;
+  }
+  .hm-rewards-banner {
+    justify-content: center;
+    min-width: 0;
+  }
+  .hm-rain-banner {
+    min-width: 0;
+    padding: 16px 18px;
+  }
+  .hm-rain-digit {
+    padding: 0 8px;
+  }
+  .hm-methods-header {
+    font-size: 12px;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  .hm-methods-bar {
+    display: none;
+  }
+  .hm-methods-row {
+    gap: 16px;
+    padding: 12px 10px;
+  }
+  .hm-method-btn {
+    font-size: 9px;
+    gap: 4px;
+  }
+  .hm-method-btn img {
+    height: 30px;
+  }
+}

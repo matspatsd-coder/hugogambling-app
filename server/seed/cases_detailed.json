@@ -1,0 +1,2483 @@
+[
+  {
+    "id": 1,
+    "name": "Farm Case",
+    "slug": "farm-case",
+    "img": "/public/cases/farm-case.png",
+    "featured": true,
+    "price": 3333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 525,
+        "name": "Cake",
+        "img": "/public/items/cake.png",
+        "price": 2336618,
+        "probability": 0.021,
+        "super": true
+      },
+      {
+        "id": 526,
+        "name": "Pumpkin Pie",
+        "img": "/public/items/pumpkin_pie.png",
+        "price": 965586,
+        "probability": 0.031,
+        "super": true
+      },
+      {
+        "id": 527,
+        "name": "Hay Bale",
+        "img": "/public/items/hay_block.png",
+        "price": 58873,
+        "probability": 0.981,
+        "super": true
+      },
+      {
+        "id": 528,
+        "name": "Pumpkin",
+        "img": "/public/items/pumpkin.png",
+        "price": 30235,
+        "probability": 1.944,
+        "super": false
+      },
+      {
+        "id": 529,
+        "name": "Melon Slice",
+        "img": "/public/items/melon_slice.png",
+        "price": 19953,
+        "probability": 2.463,
+        "super": false
+      },
+      {
+        "id": 530,
+        "name": "Carrot",
+        "img": "/public/items/carrot.png",
+        "price": 5962,
+        "probability": 4.799,
+        "super": false
+      },
+      {
+        "id": 531,
+        "name": "Wheat",
+        "img": "/public/items/wheat.png",
+        "price": 469,
+        "probability": 43.946,
+        "super": false
+      },
+      {
+        "id": 532,
+        "name": "Potato",
+        "img": "/public/items/potato.png",
+        "price": 469,
+        "probability": 45.815,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Bee Case",
+    "slug": "bee-case",
+    "img": "/public/cases/bee-case.png",
+    "featured": false,
+    "price": 10000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 544,
+        "name": "Bee Spawn Egg",
+        "img": "/public/items/bee_spawn_egg.png",
+        "price": 353736,
+        "probability": 0.052,
+        "super": true
+      },
+      {
+        "id": 545,
+        "name": "Bee Nest",
+        "img": "/public/items/bee_nest.png",
+        "price": 102331,
+        "probability": 5.035,
+        "super": true
+      },
+      {
+        "id": 546,
+        "name": "Honey Block",
+        "img": "/public/items/honey_block.png",
+        "price": 34803,
+        "probability": 6.909,
+        "super": false
+      },
+      {
+        "id": 547,
+        "name": "Beehive",
+        "img": "/public/items/beehive.png",
+        "price": 6601,
+        "probability": 12.784,
+        "super": false
+      },
+      {
+        "id": 548,
+        "name": "Honey Bottle",
+        "img": "/public/items/honey_bottle.png",
+        "price": 5590,
+        "probability": 4.201,
+        "super": false
+      },
+      {
+        "id": 549,
+        "name": "Honeycomb",
+        "img": "/public/items/honeycomb.png",
+        "price": 4607,
+        "probability": 7.022,
+        "super": false
+      },
+      {
+        "id": 550,
+        "name": "Sunflower",
+        "img": "/public/items/sunflower.png",
+        "price": 562,
+        "probability": 30.118,
+        "super": false
+      },
+      {
+        "id": 551,
+        "name": "Poppy",
+        "img": "/public/items/poppy.png",
+        "price": 562,
+        "probability": 33.879,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Fishing Case",
+    "slug": "fishing-case",
+    "img": "/public/cases/fishing-case.png",
+    "featured": false,
+    "price": 6667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 533,
+        "name": "Enchanted Fishing Rod",
+        "img": "/public/items/fishing_rod.png",
+        "price": 1806667,
+        "probability": 0.05,
+        "super": true
+      },
+      {
+        "id": 534,
+        "name": "Name Tag",
+        "img": "/public/items/name_tag.png",
+        "price": 54504,
+        "probability": 2.96,
+        "super": true
+      },
+      {
+        "id": 535,
+        "name": "Saddle",
+        "img": "/public/items/saddle.png",
+        "price": 51285,
+        "probability": 2.147,
+        "super": true
+      },
+      {
+        "id": 536,
+        "name": "Nautilus Shell",
+        "img": "/public/items/nautilus_shell.png",
+        "price": 41919,
+        "probability": 2.426,
+        "super": false
+      },
+      {
+        "id": 537,
+        "name": "Bucket of Tropical Fish",
+        "img": "/public/items/tropical_fish_bucket.png",
+        "price": 31577,
+        "probability": 1.6,
+        "super": false
+      },
+      {
+        "id": 538,
+        "name": "Pufferfish",
+        "img": "/public/items/pufferfish.png",
+        "price": 3252,
+        "probability": 6.073,
+        "super": false
+      },
+      {
+        "id": 539,
+        "name": "Cooked Salmon",
+        "img": "/public/items/cooked_salmon.png",
+        "price": 3252,
+        "probability": 6.32,
+        "super": false
+      },
+      {
+        "id": 540,
+        "name": "Tropical Fish",
+        "img": "/public/items/tropical_fish.png",
+        "price": 2276,
+        "probability": 9.348,
+        "super": false
+      },
+      {
+        "id": 541,
+        "name": "Raw Salmon",
+        "img": "/public/items/salmon.png",
+        "price": 1626,
+        "probability": 11.995,
+        "super": false
+      },
+      {
+        "id": 542,
+        "name": "Raw Cod",
+        "img": "/public/items/cod.png",
+        "price": 650,
+        "probability": 28.818,
+        "super": false
+      },
+      {
+        "id": 543,
+        "name": "Lily Pad",
+        "img": "/public/items/lily_pad.png",
+        "price": 650,
+        "probability": 28.263,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Ocean Case",
+    "slug": "ocean-case",
+    "img": "/public/cases/ocean-case.png",
+    "featured": false,
+    "price": 13333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 552,
+        "name": "Trident",
+        "img": "/public/items/trident.png",
+        "price": 39011,
+        "probability": 0.838,
+        "super": true
+      },
+      {
+        "id": 553,
+        "name": "Sponge",
+        "img": "/public/items/sponge.png",
+        "price": 24411,
+        "probability": 30.018,
+        "super": true
+      },
+      {
+        "id": 554,
+        "name": "Sea Lantern",
+        "img": "/public/items/sea_lantern.png",
+        "price": 14930,
+        "probability": 17.817,
+        "super": false
+      },
+      {
+        "id": 555,
+        "name": "Prismarine Crystals",
+        "img": "/public/items/prismarine_crystals.png",
+        "price": 6312,
+        "probability": 16.652,
+        "super": false
+      },
+      {
+        "id": 556,
+        "name": "Prismarine Shard",
+        "img": "/public/items/prismarine_shard.png",
+        "price": 3777,
+        "probability": 34.675,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Jungle Temple Case",
+    "slug": "jungle-temple-case",
+    "img": "/public/cases/jungle-temple-case.png",
+    "featured": false,
+    "price": 16667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 557,
+        "name": "Diamond",
+        "img": "/public/items/diamond.png",
+        "price": 269910,
+        "probability": 2.041,
+        "super": true
+      },
+      {
+        "id": 558,
+        "name": "Ocelot Spawn Egg",
+        "img": "/public/items/ocelot_spawn_egg.png",
+        "price": 77870,
+        "probability": 9.854,
+        "super": true
+      },
+      {
+        "id": 559,
+        "name": "Parrot Spawn Egg",
+        "img": "/public/items/parrot_spawn_egg.png",
+        "price": 26014,
+        "probability": 4.148,
+        "super": false
+      },
+      {
+        "id": 560,
+        "name": "Melon",
+        "img": "/public/items/melon.png",
+        "price": 10307,
+        "probability": 12.301,
+        "super": false
+      },
+      {
+        "id": 561,
+        "name": "Cocoa Beans",
+        "img": "/public/items/cocoa_beans.png",
+        "price": 3606,
+        "probability": 4.724,
+        "super": false
+      },
+      {
+        "id": 562,
+        "name": "Bamboo",
+        "img": "/public/items/bamboo.png",
+        "price": 213,
+        "probability": 66.932,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "TNT Case",
+    "slug": "tnt-case",
+    "img": "/public/cases/tnt-case.png",
+    "featured": false,
+    "price": 25000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 563,
+        "name": "Creeper Head",
+        "img": "/public/items/creeper_head.png",
+        "price": 100455,
+        "probability": 9.272,
+        "super": true
+      },
+      {
+        "id": 564,
+        "name": "Minecart with TNT",
+        "img": "/public/items/tnt_minecart.png",
+        "price": 83768,
+        "probability": 9.099,
+        "super": true
+      },
+      {
+        "id": 565,
+        "name": "Creeper Spawn Egg",
+        "img": "/public/items/creeper_spawn_egg.png",
+        "price": 76820,
+        "probability": 4.19,
+        "super": true
+      },
+      {
+        "id": 566,
+        "name": "TNT",
+        "img": "/public/items/tnt.png",
+        "price": 14442,
+        "probability": 18.665,
+        "super": false
+      },
+      {
+        "id": 567,
+        "name": "Firework Rocket",
+        "img": "/public/items/firework_rocket.png",
+        "price": 1517,
+        "probability": 8.635,
+        "super": false
+      },
+      {
+        "id": 568,
+        "name": "Flint and Steel",
+        "img": "/public/items/flint_and_steel.png",
+        "price": 1517,
+        "probability": 12.638,
+        "super": false
+      },
+      {
+        "id": 569,
+        "name": "Sand",
+        "img": "/public/items/sand.png",
+        "price": 1517,
+        "probability": 18.417,
+        "super": false
+      },
+      {
+        "id": 570,
+        "name": "Gunpowder",
+        "img": "/public/items/gunpowder.png",
+        "price": 1517,
+        "probability": 19.084,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Night Case",
+    "slug": "night-case",
+    "img": "/public/cases/night-case.png",
+    "featured": false,
+    "price": 33333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 571,
+        "name": "Phantom Spawn Egg",
+        "img": "/public/items/phantom_spawn_egg.png",
+        "price": 155693,
+        "probability": 11.027,
+        "super": true
+      },
+      {
+        "id": 572,
+        "name": "Clock",
+        "img": "/public/items/clock.png",
+        "price": 103340,
+        "probability": 3.338,
+        "super": true
+      },
+      {
+        "id": 573,
+        "name": "Jack o'Lantern",
+        "img": "/public/items/jack_o_lantern.png",
+        "price": 44370,
+        "probability": 8.786,
+        "super": false
+      },
+      {
+        "id": 574,
+        "name": "Phantom Membrane",
+        "img": "/public/items/phantom_membrane.png",
+        "price": 40585,
+        "probability": 9.393,
+        "super": false
+      },
+      {
+        "id": 575,
+        "name": "Lantern",
+        "img": "/public/items/lantern.png",
+        "price": 35592,
+        "probability": 6.771,
+        "super": false
+      },
+      {
+        "id": 576,
+        "name": "Candle",
+        "img": "/public/items/candle.png",
+        "price": 10464,
+        "probability": 7.31,
+        "super": false
+      },
+      {
+        "id": 577,
+        "name": "Torch",
+        "img": "/public/items/torch.png",
+        "price": 318,
+        "probability": 24.897,
+        "super": false
+      },
+      {
+        "id": 578,
+        "name": "Glowstone Dust",
+        "img": "/public/items/glowstone_dust.png",
+        "price": 318,
+        "probability": 28.478,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Emerald Case",
+    "slug": "emerald-case",
+    "img": "/public/cases/emerald-case.png",
+    "featured": true,
+    "price": 41667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 579,
+        "name": "Villager Spawn Egg",
+        "img": "/public/items/villager_spawn_egg.png",
+        "price": 9593236,
+        "probability": 0.343,
+        "super": true
+      },
+      {
+        "id": 580,
+        "name": "Block of Emerald",
+        "img": "/public/items/emerald_block.png",
+        "price": 908435,
+        "probability": 0.165,
+        "super": true
+      },
+      {
+        "id": 581,
+        "name": "Bell",
+        "img": "/public/items/bell.png",
+        "price": 314334,
+        "probability": 1.152,
+        "super": true
+      },
+      {
+        "id": 582,
+        "name": "Emerald Ore",
+        "img": "/public/items/emerald_ore.png",
+        "price": 3072,
+        "probability": 16.988,
+        "super": false
+      },
+      {
+        "id": 583,
+        "name": "Emerald",
+        "img": "/public/items/emerald.png",
+        "price": 2237,
+        "probability": 23.505,
+        "super": false
+      },
+      {
+        "id": 584,
+        "name": "Bread",
+        "img": "/public/items/bread.png",
+        "price": 895,
+        "probability": 57.847,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Breeze Case",
+    "slug": "breeze-case",
+    "img": "/public/cases/breeze-case.png",
+    "featured": false,
+    "price": 50000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 585,
+        "name": "Mace",
+        "img": "/public/items/mace.png",
+        "price": 1532520,
+        "probability": 2.365,
+        "super": true
+      },
+      {
+        "id": 586,
+        "name": "Heavy Core",
+        "img": "/public/items/heavy_core.png",
+        "price": 121721,
+        "probability": 3.72,
+        "super": true
+      },
+      {
+        "id": 587,
+        "name": "Ominous Trial Key",
+        "img": "/public/items/ominous_trial_key.png",
+        "price": 42343,
+        "probability": 4.098,
+        "super": false
+      },
+      {
+        "id": 588,
+        "name": "Breeze Spawn Egg",
+        "img": "/public/items/breeze_spawn_egg.png",
+        "price": 38133,
+        "probability": 6.758,
+        "super": false
+      },
+      {
+        "id": 589,
+        "name": "Ominous Bottle",
+        "img": "/public/items/ominous_bottle.png",
+        "price": 19311,
+        "probability": 3.971,
+        "super": false
+      },
+      {
+        "id": 590,
+        "name": "Trial Key",
+        "img": "/public/items/trial_key.png",
+        "price": 10799,
+        "probability": 2.811,
+        "super": false
+      },
+      {
+        "id": 591,
+        "name": "Breeze Rod",
+        "img": "/public/items/breeze_rod.png",
+        "price": 3051,
+        "probability": 12.639,
+        "super": false
+      },
+      {
+        "id": 592,
+        "name": "Wind Charge",
+        "img": "/public/items/wind_charge.png",
+        "price": 1525,
+        "probability": 23.79,
+        "super": false
+      },
+      {
+        "id": 593,
+        "name": "Copper Ingot",
+        "img": "/public/items/copper_ingot.png",
+        "price": 1525,
+        "probability": 20.105,
+        "super": false
+      },
+      {
+        "id": 594,
+        "name": "Arrow",
+        "img": "/public/items/arrow.png",
+        "price": 1525,
+        "probability": 19.743,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Miner Case",
+    "slug": "miner-case",
+    "img": "/public/cases/miner-case.png",
+    "featured": false,
+    "price": 66667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 595,
+        "name": "Enchanted Diamond Pickaxe",
+        "img": "/public/items/diamond_pickaxe.png",
+        "price": 361579,
+        "probability": 3.281,
+        "super": true
+      },
+      {
+        "id": 596,
+        "name": "Diamond Ore",
+        "img": "/public/items/diamond_ore.png",
+        "price": 295415,
+        "probability": 10.006,
+        "super": true
+      },
+      {
+        "id": 597,
+        "name": "Gold Ore",
+        "img": "/public/items/gold_ore.png",
+        "price": 251499,
+        "probability": 6.226,
+        "super": false
+      },
+      {
+        "id": 598,
+        "name": "Iron Pickaxe",
+        "img": "/public/items/iron_pickaxe.png",
+        "price": 63533,
+        "probability": 5.86,
+        "super": false
+      },
+      {
+        "id": 599,
+        "name": "Iron Ore",
+        "img": "/public/items/iron_ore.png",
+        "price": 20081,
+        "probability": 8.215,
+        "super": false
+      },
+      {
+        "id": 601,
+        "name": "Raw Gold",
+        "img": "/public/items/raw_gold.png",
+        "price": 2902,
+        "probability": 7.115,
+        "super": false
+      },
+      {
+        "id": 600,
+        "name": "Raw Iron",
+        "img": "/public/items/raw_iron.png",
+        "price": 1935,
+        "probability": 8.944,
+        "super": false
+      },
+      {
+        "id": 602,
+        "name": "Copper Ore",
+        "img": "/public/items/copper_ore.png",
+        "price": 1935,
+        "probability": 15.996,
+        "super": false
+      },
+      {
+        "id": 603,
+        "name": "Coal",
+        "img": "/public/items/coal.png",
+        "price": 580,
+        "probability": 34.357,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Lush Cave Case",
+    "slug": "lush-cave-case",
+    "img": "/public/cases/lush-cave-case.png",
+    "featured": false,
+    "price": 100000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 612,
+        "name": "Bucket of Axolotl",
+        "img": "/public/items/axolotl_bucket.png",
+        "price": 468064,
+        "probability": 3.151,
+        "super": true
+      },
+      {
+        "id": 613,
+        "name": "Flowering Azalea",
+        "img": "/public/items/flowering_azalea.png",
+        "price": 361609,
+        "probability": 15.64,
+        "super": true
+      },
+      {
+        "id": 614,
+        "name": "Spore Blossom",
+        "img": "/public/items/spore_blossom.png",
+        "price": 185356,
+        "probability": 6.834,
+        "super": false
+      },
+      {
+        "id": 615,
+        "name": "Glow Ink Sac",
+        "img": "/public/items/glow_ink_sac.png",
+        "price": 160597,
+        "probability": 4.385,
+        "super": false
+      },
+      {
+        "id": 616,
+        "name": "Glow Berries",
+        "img": "/public/items/glow_berries.png",
+        "price": 14451,
+        "probability": 17.618,
+        "super": false
+      },
+      {
+        "id": 617,
+        "name": "Moss Block",
+        "img": "/public/items/moss_block.png",
+        "price": 4913,
+        "probability": 6.995,
+        "super": false
+      },
+      {
+        "id": 618,
+        "name": "Big Dripleaf",
+        "img": "/public/items/big_dripleaf.png",
+        "price": 2408,
+        "probability": 23.881,
+        "super": false
+      },
+      {
+        "id": 619,
+        "name": "Glow Lichen",
+        "img": "/public/items/glow_lichen.png",
+        "price": 2408,
+        "probability": 21.496,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Enderman Case",
+    "slug": "enderman-case",
+    "img": "/public/cases/enderman-case.png",
+    "featured": false,
+    "price": 83333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 604,
+        "name": "Enderman Spawn Egg",
+        "img": "/public/items/enderman_spawn_egg.png",
+        "price": 414684,
+        "probability": 14.127,
+        "super": true
+      },
+      {
+        "id": 605,
+        "name": "End Rod",
+        "img": "/public/items/end_rod.png",
+        "price": 141688,
+        "probability": 10.861,
+        "super": true
+      },
+      {
+        "id": 606,
+        "name": "Ender Pearl",
+        "img": "/public/items/ender_pearl.png",
+        "price": 25316,
+        "probability": 10.658,
+        "super": false
+      },
+      {
+        "id": 607,
+        "name": "Purpur Block",
+        "img": "/public/items/purpur_block.png",
+        "price": 12658,
+        "probability": 7.188,
+        "super": false
+      },
+      {
+        "id": 608,
+        "name": "Purpur Pillar",
+        "img": "/public/items/purpur_pillar.png",
+        "price": 9283,
+        "probability": 4.745,
+        "super": false
+      },
+      {
+        "id": 611,
+        "name": "End Stone Bricks",
+        "img": "/public/items/end_stone_bricks.png",
+        "price": 2321,
+        "probability": 20.193,
+        "super": false
+      },
+      {
+        "id": 609,
+        "name": "End Stone",
+        "img": "/public/items/end_stone.png",
+        "price": 2110,
+        "probability": 11.045,
+        "super": false
+      },
+      {
+        "id": 610,
+        "name": "Chorus Flower",
+        "img": "/public/items/chorus_flower.png",
+        "price": 2110,
+        "probability": 21.183,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Blaze Case",
+    "slug": "blaze-case",
+    "img": "/public/cases/blaze-case.png",
+    "featured": true,
+    "price": 116667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 620,
+        "name": "Blaze Spawn Egg",
+        "img": "/public/items/blaze_spawn_egg.png",
+        "price": 26681177,
+        "probability": 0.198,
+        "super": true
+      },
+      {
+        "id": 621,
+        "name": "Campfire",
+        "img": "/public/items/campfire.png",
+        "price": 14814494,
+        "probability": 0.318,
+        "super": true
+      },
+      {
+        "id": 622,
+        "name": "Magma Block",
+        "img": "/public/items/magma_block.png",
+        "price": 3671546,
+        "probability": 0.091,
+        "super": true
+      },
+      {
+        "id": 623,
+        "name": "Lava Bucket",
+        "img": "/public/items/lava_bucket.png",
+        "price": 344039,
+        "probability": 0.671,
+        "super": false
+      },
+      {
+        "id": 624,
+        "name": "Blaze Rod",
+        "img": "/public/items/blaze_rod.png",
+        "price": 336238,
+        "probability": 0.378,
+        "super": false
+      },
+      {
+        "id": 625,
+        "name": "Magma Cream",
+        "img": "/public/items/magma_cream.png",
+        "price": 151043,
+        "probability": 0.432,
+        "super": false
+      },
+      {
+        "id": 626,
+        "name": "Blaze Powder",
+        "img": "/public/items/blaze_powder.png",
+        "price": 27857,
+        "probability": 2.155,
+        "super": false
+      },
+      {
+        "id": 627,
+        "name": "Fire Charge",
+        "img": "/public/items/fire_charge.png",
+        "price": 12536,
+        "probability": 4.554,
+        "super": false
+      },
+      {
+        "id": 628,
+        "name": "Nether Wart",
+        "img": "/public/items/nether_wart.png",
+        "price": 9917,
+        "probability": 5.439,
+        "super": false
+      },
+      {
+        "id": 629,
+        "name": "Nether Bricks",
+        "img": "/public/items/nether_bricks.png",
+        "price": 5571,
+        "probability": 9.661,
+        "super": false
+      },
+      {
+        "id": 630,
+        "name": "Soul Torch",
+        "img": "/public/items/soul_torch.png",
+        "price": 1393,
+        "probability": 38.053,
+        "super": false
+      },
+      {
+        "id": 631,
+        "name": "Nether Brick",
+        "img": "/public/items/nether_brick.png",
+        "price": 1393,
+        "probability": 38.05,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Warrior Case",
+    "slug": "warrior-case",
+    "img": "/public/cases/warrior-case.png",
+    "featured": false,
+    "price": 133333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 632,
+        "name": "Enchanted Diamond Sword",
+        "img": "/public/items/diamond_sword.png",
+        "price": 1753232,
+        "probability": 3.537,
+        "super": true
+      },
+      {
+        "id": 633,
+        "name": "Diamond Chestplate",
+        "img": "/public/items/diamond_chestplate.png",
+        "price": 524172,
+        "probability": 9.287,
+        "super": true
+      },
+      {
+        "id": 634,
+        "name": "Crossbow",
+        "img": "/public/items/crossbow.png",
+        "price": 360153,
+        "probability": 1.2,
+        "super": true
+      },
+      {
+        "id": 635,
+        "name": "Bow",
+        "img": "/public/items/bow.png",
+        "price": 120823,
+        "probability": 7.055,
+        "super": false
+      },
+      {
+        "id": 636,
+        "name": "Iron Sword",
+        "img": "/public/items/iron_sword.png",
+        "price": 20933,
+        "probability": 6.524,
+        "super": false
+      },
+      {
+        "id": 637,
+        "name": "Iron Helmet",
+        "img": "/public/items/iron_helmet.png",
+        "price": 2463,
+        "probability": 35.049,
+        "super": false
+      },
+      {
+        "id": 638,
+        "name": "Stone Sword",
+        "img": "/public/items/stone_sword.png",
+        "price": 2463,
+        "probability": 37.348,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Cherry Grove Case",
+    "slug": "cherry-grove-case",
+    "img": "/public/cases/cherry-grove-case.png",
+    "featured": true,
+    "price": 166667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 639,
+        "name": "Cherry Boat with Chest",
+        "img": "/public/items/cherry_chest_boat.png",
+        "price": 30402530,
+        "probability": 0.496,
+        "super": true
+      },
+      {
+        "id": 640,
+        "name": "Cherry Sapling",
+        "img": "/public/items/cherry_sapling.png",
+        "price": 1168369,
+        "probability": 0.357,
+        "super": true
+      },
+      {
+        "id": 641,
+        "name": "Pink Petals",
+        "img": "/public/items/pink_petals.png",
+        "price": 54360,
+        "probability": 1.444,
+        "super": false
+      },
+      {
+        "id": 642,
+        "name": "Cherry Leaves",
+        "img": "/public/items/cherry_leaves.png",
+        "price": 24079,
+        "probability": 2.754,
+        "super": false
+      },
+      {
+        "id": 643,
+        "name": "Cherry Log",
+        "img": "/public/items/cherry_log.png",
+        "price": 5716,
+        "probability": 11.607,
+        "super": false
+      },
+      {
+        "id": 644,
+        "name": "Cherry Door",
+        "img": "/public/items/cherry_door.png",
+        "price": 1520,
+        "probability": 41.468,
+        "super": false
+      },
+      {
+        "id": 645,
+        "name": "Cherry Planks",
+        "img": "/public/items/cherry_planks.png",
+        "price": 1520,
+        "probability": 41.874,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "name": "Redstone Case",
+    "slug": "redstone-case",
+    "img": "/public/cases/redstone-case.png",
+    "featured": false,
+    "price": 200000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 646,
+        "name": "Sticky Piston",
+        "img": "/public/items/sticky_piston.png",
+        "price": 719334,
+        "probability": 20.488,
+        "super": true
+      },
+      {
+        "id": 647,
+        "name": "Observer",
+        "img": "/public/items/observer.png",
+        "price": 245898,
+        "probability": 13.323,
+        "super": true
+      },
+      {
+        "id": 648,
+        "name": "Redstone Comparator",
+        "img": "/public/items/comparator.png",
+        "price": 106382,
+        "probability": 2.461,
+        "super": false
+      },
+      {
+        "id": 650,
+        "name": "Block of Redstone",
+        "img": "/public/items/redstone_block.png",
+        "price": 31437,
+        "probability": 8.006,
+        "super": false
+      },
+      {
+        "id": 649,
+        "name": "Redstone Repeater",
+        "img": "/public/items/repeater.png",
+        "price": 26910,
+        "probability": 12.09,
+        "super": false
+      },
+      {
+        "id": 651,
+        "name": "Redstone Torch",
+        "img": "/public/items/redstone_torch.png",
+        "price": 9431,
+        "probability": 9.727,
+        "super": false
+      },
+      {
+        "id": 652,
+        "name": "Redstone Dust",
+        "img": "/public/items/redstone.png",
+        "price": 1572,
+        "probability": 33.905,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "name": "Frozen Peaks Case",
+    "slug": "frozen-peaks-case",
+    "img": "/public/cases/frozen-peaks-case.png",
+    "featured": false,
+    "price": 233333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 653,
+        "name": "Polar Bear Spawn Egg",
+        "img": "/public/items/polar_bear_spawn_egg.png",
+        "price": 7469033,
+        "probability": 0.993,
+        "super": true
+      },
+      {
+        "id": 654,
+        "name": "Goat Horn",
+        "img": "/public/items/goat_horn.png",
+        "price": 3583180,
+        "probability": 3.181,
+        "super": true
+      },
+      {
+        "id": 655,
+        "name": "Stray Spawn Egg",
+        "img": "/public/items/stray_spawn_egg.png",
+        "price": 1061545,
+        "probability": 1.204,
+        "super": true
+      },
+      {
+        "id": 656,
+        "name": "Powder Snow Bucket",
+        "img": "/public/items/powder_snow_bucket.png",
+        "price": 748689,
+        "probability": 2.138,
+        "super": true
+      },
+      {
+        "id": 657,
+        "name": "Blue Ice",
+        "img": "/public/items/blue_ice.png",
+        "price": 35853,
+        "probability": 4.317,
+        "super": false
+      },
+      {
+        "id": 658,
+        "name": "Packed Ice",
+        "img": "/public/items/packed_ice.png",
+        "price": 9752,
+        "probability": 9.013,
+        "super": false
+      },
+      {
+        "id": 659,
+        "name": "Ice",
+        "img": "/public/items/ice.png",
+        "price": 4661,
+        "probability": 17.372,
+        "super": false
+      },
+      {
+        "id": 660,
+        "name": "Snow Block",
+        "img": "/public/items/snow_block.png",
+        "price": 3585,
+        "probability": 21.534,
+        "super": false
+      },
+      {
+        "id": 661,
+        "name": "Snowball",
+        "img": "/public/items/snowball.png",
+        "price": 1793,
+        "probability": 40.248,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "name": "Swamp Case",
+    "slug": "swamp-case",
+    "img": "/public/cases/swamp-case.png",
+    "featured": false,
+    "price": 266667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 662,
+        "name": "Witch Spawn Egg",
+        "img": "/public/items/witch_spawn_egg.png",
+        "price": 1560884,
+        "probability": 14.492,
+        "super": true
+      },
+      {
+        "id": 663,
+        "name": "Slime Block",
+        "img": "/public/items/slime_block.png",
+        "price": 184054,
+        "probability": 4.517,
+        "super": false
+      },
+      {
+        "id": 664,
+        "name": "Pearlescent Froglight",
+        "img": "/public/items/pearlescent_froglight.png",
+        "price": 84995,
+        "probability": 11.959,
+        "super": false
+      },
+      {
+        "id": 665,
+        "name": "Verdant Froglight",
+        "img": "/public/items/verdant_froglight.png",
+        "price": 43727,
+        "probability": 8.932,
+        "super": false
+      },
+      {
+        "id": 666,
+        "name": "Ochre Froglight",
+        "img": "/public/items/ochre_froglight.png",
+        "price": 15677,
+        "probability": 16.255,
+        "super": false
+      },
+      {
+        "id": 667,
+        "name": "Slimeball",
+        "img": "/public/items/slime_ball.png",
+        "price": 9068,
+        "probability": 10.71,
+        "super": false
+      },
+      {
+        "id": 668,
+        "name": "Mangrove Propagule",
+        "img": "/public/items/mangrove_propagule.png",
+        "price": 3612,
+        "probability": 33.135,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "name": "Archaeology Case",
+    "slug": "archaeology-case",
+    "img": "/public/cases/archaeology-case.png",
+    "featured": false,
+    "price": 333333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 669,
+        "name": "Sniffer Egg",
+        "img": "/public/items/sniffer_egg.png",
+        "price": 933008,
+        "probability": 22.073,
+        "super": true
+      },
+      {
+        "id": 670,
+        "name": "Torchflower",
+        "img": "/public/items/torchflower.png",
+        "price": 548930,
+        "probability": 11.429,
+        "super": true
+      },
+      {
+        "id": 671,
+        "name": "Pitcher Plant",
+        "img": "/public/items/pitcher_plant.png",
+        "price": 375478,
+        "probability": 4.163,
+        "super": false
+      },
+      {
+        "id": 672,
+        "name": "Brush",
+        "img": "/public/items/brush.png",
+        "price": 112099,
+        "probability": 23.896,
+        "super": false
+      },
+      {
+        "id": 673,
+        "name": "Suspicious Sand",
+        "img": "/public/items/suspicious_sand.png",
+        "price": 22745,
+        "probability": 14.921,
+        "super": false
+      },
+      {
+        "id": 674,
+        "name": "Archer Pottery Sherd",
+        "img": "/public/items/archer_pottery_sherd.png",
+        "price": 9079,
+        "probability": 23.518,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "name": "Nether Case",
+    "slug": "nether-case",
+    "img": "/public/cases/nether-case.png",
+    "featured": false,
+    "price": 500000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 682,
+        "name": "Ghast Spawn Egg",
+        "img": "/public/items/ghast_spawn_egg.png",
+        "price": 1615900,
+        "probability": 17.069,
+        "super": true
+      },
+      {
+        "id": 683,
+        "name": "Crying Obsidian",
+        "img": "/public/items/crying_obsidian.png",
+        "price": 795430,
+        "probability": 13.549,
+        "super": false
+      },
+      {
+        "id": 684,
+        "name": "Glowstone",
+        "img": "/public/items/glowstone.png",
+        "price": 509031,
+        "probability": 14.213,
+        "super": false
+      },
+      {
+        "id": 685,
+        "name": "Nether Quartz",
+        "img": "/public/items/quartz.png",
+        "price": 93322,
+        "probability": 8.443,
+        "super": false
+      },
+      {
+        "id": 686,
+        "name": "Crimson Fungus",
+        "img": "/public/items/crimson_fungus.png",
+        "price": 34072,
+        "probability": 24.28,
+        "super": false
+      },
+      {
+        "id": 687,
+        "name": "Netherrack",
+        "img": "/public/items/netherrack.png",
+        "price": 13136,
+        "probability": 22.446,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "name": "Brewing Case",
+    "slug": "brewing-case",
+    "img": "/public/cases/brewing-case.png",
+    "featured": false,
+    "price": 416667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 675,
+        "name": "Ghast Tear",
+        "img": "/public/items/ghast_tear.png",
+        "price": 7780401,
+        "probability": 3.461,
+        "super": true
+      },
+      {
+        "id": 676,
+        "name": "Potion of Healing",
+        "img": "/public/items/potion__f82423.png",
+        "price": 2489509,
+        "probability": 3.836,
+        "super": true
+      },
+      {
+        "id": 677,
+        "name": "Brewing Stand",
+        "img": "/public/items/brewing_stand.png",
+        "price": 482462,
+        "probability": 3.099,
+        "super": false
+      },
+      {
+        "id": 678,
+        "name": "Glistering Melon Slice",
+        "img": "/public/items/glistering_melon_slice.png",
+        "price": 143222,
+        "probability": 7.056,
+        "super": false
+      },
+      {
+        "id": 679,
+        "name": "Potion of Swiftness",
+        "img": "/public/items/potion__33ebff.png",
+        "price": 24631,
+        "probability": 9.705,
+        "super": false
+      },
+      {
+        "id": 680,
+        "name": "Fermented Spider Eye",
+        "img": "/public/items/fermented_spider_eye.png",
+        "price": 11403,
+        "probability": 18.12,
+        "super": false
+      },
+      {
+        "id": 681,
+        "name": "Glass Bottle",
+        "img": "/public/items/glass_bottle.png",
+        "price": 2851,
+        "probability": 54.723,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "name": "Mansion Case",
+    "slug": "mansion-case",
+    "img": "/public/cases/mansion-case.png",
+    "featured": false,
+    "price": 666667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 695,
+        "name": "Totem of Undying",
+        "img": "/public/items/totem_of_undying.png",
+        "price": 7315652,
+        "probability": 2.829,
+        "super": true
+      },
+      {
+        "id": 696,
+        "name": "Evoker Spawn Egg",
+        "img": "/public/items/evoker_spawn_egg.png",
+        "price": 4156445,
+        "probability": 5.112,
+        "super": true
+      },
+      {
+        "id": 697,
+        "name": "Allay Spawn Egg",
+        "img": "/public/items/allay_spawn_egg.png",
+        "price": 3370274,
+        "probability": 5.61,
+        "super": true
+      },
+      {
+        "id": 698,
+        "name": "Vindicator Spawn Egg",
+        "img": "/public/items/vindicator_spawn_egg.png",
+        "price": 1214934,
+        "probability": 0.738,
+        "super": false
+      },
+      {
+        "id": 699,
+        "name": "Pillager Spawn Egg",
+        "img": "/public/items/pillager_spawn_egg.png",
+        "price": 863052,
+        "probability": 0.318,
+        "super": false
+      },
+      {
+        "id": 700,
+        "name": "Enchanted Iron Axe",
+        "img": "/public/items/iron_axe.png",
+        "price": 360723,
+        "probability": 1.989,
+        "super": false
+      },
+      {
+        "id": 701,
+        "name": "Bookshelf",
+        "img": "/public/items/bookshelf.png",
+        "price": 39309,
+        "probability": 4.138,
+        "super": false
+      },
+      {
+        "id": 702,
+        "name": "Dark Oak Log",
+        "img": "/public/items/dark_oak_log.png",
+        "price": 9472,
+        "probability": 16.328,
+        "super": false
+      },
+      {
+        "id": 703,
+        "name": "Book",
+        "img": "/public/items/book.png",
+        "price": 7893,
+        "probability": 17.444,
+        "super": false
+      },
+      {
+        "id": 704,
+        "name": "Cobweb",
+        "img": "/public/items/cobweb.png",
+        "price": 3157,
+        "probability": 45.494,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "name": "Music Disc Case",
+    "slug": "music-disc-case",
+    "img": "/public/cases/music-disc-case.png",
+    "featured": false,
+    "price": 833333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 705,
+        "name": "Music Disc (Pigstep)",
+        "img": "/public/items/music_disc_pigstep.png",
+        "price": 11104394,
+        "probability": 3.803,
+        "super": true
+      },
+      {
+        "id": 706,
+        "name": "Music Disc (Otherside)",
+        "img": "/public/items/music_disc_otherside.png",
+        "price": 8149601,
+        "probability": 3.457,
+        "super": true
+      },
+      {
+        "id": 707,
+        "name": "Jukebox",
+        "img": "/public/items/jukebox.png",
+        "price": 2782135,
+        "probability": 2.279,
+        "super": true
+      },
+      {
+        "id": 708,
+        "name": "Music Disc (Relic)",
+        "img": "/public/items/music_disc_relic.png",
+        "price": 297567,
+        "probability": 3.266,
+        "super": false
+      },
+      {
+        "id": 709,
+        "name": "Music Disc (Cat)",
+        "img": "/public/items/music_disc_cat.png",
+        "price": 232208,
+        "probability": 0.988,
+        "super": false
+      },
+      {
+        "id": 710,
+        "name": "Music Disc (Chirp)",
+        "img": "/public/items/music_disc_chirp.png",
+        "price": 125817,
+        "probability": 4.87,
+        "super": false
+      },
+      {
+        "id": 711,
+        "name": "Music Disc (Mellohi)",
+        "img": "/public/items/music_disc_mellohi.png",
+        "price": 23965,
+        "probability": 6.927,
+        "super": false
+      },
+      {
+        "id": 712,
+        "name": "Music Disc (Stal)",
+        "img": "/public/items/music_disc_stal.png",
+        "price": 16340,
+        "probability": 8.46,
+        "super": false
+      },
+      {
+        "id": 713,
+        "name": "Music Disc (13)",
+        "img": "/public/items/music_disc_13.png",
+        "price": 4539,
+        "probability": 31.776,
+        "super": false
+      },
+      {
+        "id": 714,
+        "name": "Note Block",
+        "img": "/public/items/note_block.png",
+        "price": 4539,
+        "probability": 34.174,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "name": "Beacon Case",
+    "slug": "beacon-case",
+    "img": "/public/cases/beacon-case.png",
+    "featured": false,
+    "price": 583333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 688,
+        "name": "Beacon",
+        "img": "/public/items/beacon.png",
+        "price": 8801027,
+        "probability": 3.968,
+        "super": true
+      },
+      {
+        "id": 689,
+        "name": "Block of Diamond",
+        "img": "/public/items/diamond_block.png",
+        "price": 1064032,
+        "probability": 11.017,
+        "super": true
+      },
+      {
+        "id": 690,
+        "name": "Block of Gold",
+        "img": "/public/items/gold_block.png",
+        "price": 673936,
+        "probability": 8.321,
+        "super": false
+      },
+      {
+        "id": 691,
+        "name": "Block of Iron",
+        "img": "/public/items/iron_block.png",
+        "price": 347188,
+        "probability": 5.135,
+        "super": false
+      },
+      {
+        "id": 692,
+        "name": "Block of Copper",
+        "img": "/public/items/copper_block.png",
+        "price": 129597,
+        "probability": 4.496,
+        "super": false
+      },
+      {
+        "id": 693,
+        "name": "Iron Ingot",
+        "img": "/public/items/iron_ingot.png",
+        "price": 14496,
+        "probability": 30.416,
+        "super": false
+      },
+      {
+        "id": 694,
+        "name": "Glass",
+        "img": "/public/items/glass.png",
+        "price": 9858,
+        "probability": 36.647,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "name": "Amethyst Case",
+    "slug": "amethyst-case",
+    "img": "/public/cases/amethyst-case.png",
+    "featured": false,
+    "price": 1000000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 715,
+        "name": "Spyglass",
+        "img": "/public/items/spyglass.png",
+        "price": 5714342,
+        "probability": 10.661,
+        "super": true
+      },
+      {
+        "id": 716,
+        "name": "Budding Amethyst",
+        "img": "/public/items/budding_amethyst.png",
+        "price": 1066588,
+        "probability": 20.093,
+        "super": false
+      },
+      {
+        "id": 717,
+        "name": "Amethyst Cluster",
+        "img": "/public/items/amethyst_cluster.png",
+        "price": 568361,
+        "probability": 14.317,
+        "super": false
+      },
+      {
+        "id": 718,
+        "name": "Tinted Glass",
+        "img": "/public/items/tinted_glass.png",
+        "price": 163121,
+        "probability": 12.666,
+        "super": false
+      },
+      {
+        "id": 719,
+        "name": "Block of Amethyst",
+        "img": "/public/items/amethyst_block.png",
+        "price": 83333,
+        "probability": 14.299,
+        "super": false
+      },
+      {
+        "id": 720,
+        "name": "Calcite",
+        "img": "/public/items/calcite.png",
+        "price": 52600,
+        "probability": 8.084,
+        "super": false
+      },
+      {
+        "id": 721,
+        "name": "Amethyst Shard",
+        "img": "/public/items/amethyst_shard.png",
+        "price": 41765,
+        "probability": 19.88,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "name": "Ancient City Case",
+    "slug": "ancient-city-case",
+    "img": "/public/cases/ancient-city-case.png",
+    "featured": true,
+    "price": 1333333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 722,
+        "name": "Recovery Compass",
+        "img": "/public/items/recovery_compass.png",
+        "price": 52842809,
+        "probability": 1.91,
+        "super": true
+      },
+      {
+        "id": 723,
+        "name": "Music Disc (5)",
+        "img": "/public/items/music_disc_5.png",
+        "price": 2779894,
+        "probability": 5.471,
+        "super": false
+      },
+      {
+        "id": 724,
+        "name": "Sculk Catalyst",
+        "img": "/public/items/sculk_catalyst.png",
+        "price": 710775,
+        "probability": 5.533,
+        "super": false
+      },
+      {
+        "id": 725,
+        "name": "Echo Shard",
+        "img": "/public/items/echo_shard.png",
+        "price": 447676,
+        "probability": 8.358,
+        "super": false
+      },
+      {
+        "id": 726,
+        "name": "Sculk Sensor",
+        "img": "/public/items/sculk_sensor.png",
+        "price": 75808,
+        "probability": 19.445,
+        "super": false
+      },
+      {
+        "id": 727,
+        "name": "Sculk",
+        "img": "/public/items/sculk.png",
+        "price": 23266,
+        "probability": 59.283,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "name": "Golden Apple Case",
+    "slug": "golden-apple-case",
+    "img": "/public/cases/golden-apple-case.png",
+    "featured": false,
+    "price": 1666667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 728,
+        "name": "Enchanted Golden Apple",
+        "img": "/public/items/enchanted_golden_apple.png",
+        "price": 4111576,
+        "probability": 34.621,
+        "super": true
+      },
+      {
+        "id": 729,
+        "name": "Golden Apple",
+        "img": "/public/items/golden_apple.png",
+        "price": 3221318,
+        "probability": 0.52,
+        "super": true
+      },
+      {
+        "id": 730,
+        "name": "Golden Horse Armor",
+        "img": "/public/items/golden_horse_armor.png",
+        "price": 371063,
+        "probability": 22.945,
+        "super": false
+      },
+      {
+        "id": 731,
+        "name": "Golden Carrot",
+        "img": "/public/items/golden_carrot.png",
+        "price": 196898,
+        "probability": 20.748,
+        "super": false
+      },
+      {
+        "id": 732,
+        "name": "Gold Nugget",
+        "img": "/public/items/gold_nugget.png",
+        "price": 80483,
+        "probability": 21.166,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "name": "Bastion Case",
+    "slug": "bastion-case",
+    "img": "/public/cases/bastion-case.png",
+    "featured": false,
+    "price": 3333333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 739,
+        "name": "Netherite Upgrade",
+        "img": "/public/items/netherite_upgrade_smithing_template.png",
+        "price": 35438373,
+        "probability": 7.51,
+        "super": true
+      },
+      {
+        "id": 740,
+        "name": "Piglin Spawn Egg",
+        "img": "/public/items/piglin_spawn_egg.png",
+        "price": 4653058,
+        "probability": 7.974,
+        "super": false
+      },
+      {
+        "id": 741,
+        "name": "Gilded Blackstone",
+        "img": "/public/items/gilded_blackstone.png",
+        "price": 2459423,
+        "probability": 4.611,
+        "super": false
+      },
+      {
+        "id": 742,
+        "name": "Snout Banner Pattern",
+        "img": "/public/items/piglin_banner_pattern.png",
+        "price": 107024,
+        "probability": 10.24,
+        "super": false
+      },
+      {
+        "id": 743,
+        "name": "Gold Ingot",
+        "img": "/public/items/gold_ingot.png",
+        "price": 14175,
+        "probability": 69.665,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "name": "Armor Trim Case",
+    "slug": "armor-trim-case",
+    "img": "/public/cases/armor-trim-case.png",
+    "featured": false,
+    "price": 2500000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 733,
+        "name": "Silence Armor Trim",
+        "img": "/public/items/silence_armor_trim_smithing_template.png",
+        "price": 25994340,
+        "probability": 8.662,
+        "super": true
+      },
+      {
+        "id": 734,
+        "name": "Eye Armor Trim",
+        "img": "/public/items/eye_armor_trim_smithing_template.png",
+        "price": 1342455,
+        "probability": 3.792,
+        "super": false
+      },
+      {
+        "id": 735,
+        "name": "Ward Armor Trim",
+        "img": "/public/items/ward_armor_trim_smithing_template.png",
+        "price": 277503,
+        "probability": 11.028,
+        "super": false
+      },
+      {
+        "id": 736,
+        "name": "Spire Armor Trim",
+        "img": "/public/items/spire_armor_trim_smithing_template.png",
+        "price": 206891,
+        "probability": 7.796,
+        "super": false
+      },
+      {
+        "id": 737,
+        "name": "Wild Armor Trim",
+        "img": "/public/items/wild_armor_trim_smithing_template.png",
+        "price": 146170,
+        "probability": 12.27,
+        "super": false
+      },
+      {
+        "id": 738,
+        "name": "Coast Armor Trim",
+        "img": "/public/items/coast_armor_trim_smithing_template.png",
+        "price": 13738,
+        "probability": 56.452,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "name": "Stronghold Case",
+    "slug": "stronghold-case",
+    "img": "/public/cases/stronghold-case.png",
+    "featured": false,
+    "price": 5000000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 744,
+        "name": "End Portal Frame",
+        "img": "/public/items/end_portal_frame.png",
+        "price": 9300666,
+        "probability": 30.726,
+        "super": true
+      },
+      {
+        "id": 745,
+        "name": "Eye of Ender",
+        "img": "/public/items/ender_eye.png",
+        "price": 6964720,
+        "probability": 13.629,
+        "super": false
+      },
+      {
+        "id": 746,
+        "name": "Silverfish Spawn Egg",
+        "img": "/public/items/silverfish_spawn_egg.png",
+        "price": 4626813,
+        "probability": 19.78,
+        "super": false
+      },
+      {
+        "id": 747,
+        "name": "Mossy Stone Bricks",
+        "img": "/public/items/mossy_stone_bricks.png",
+        "price": 457860,
+        "probability": 3.235,
+        "super": false
+      },
+      {
+        "id": 748,
+        "name": "Iron Bars",
+        "img": "/public/items/iron_bars.png",
+        "price": 40376,
+        "probability": 32.63,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "name": "Enchanter Case",
+    "slug": "enchanter-case",
+    "img": "/public/cases/enchanter-case.png",
+    "featured": true,
+    "price": 16666667,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 757,
+        "name": "Enchanted Book",
+        "img": "/public/items/enchanted_book.png",
+        "price": 279340958,
+        "probability": 4.549,
+        "super": true
+      },
+      {
+        "id": 758,
+        "name": "Enchanting Table",
+        "img": "/public/items/enchanting_table.png",
+        "price": 43668006,
+        "probability": 5.47,
+        "super": true
+      },
+      {
+        "id": 759,
+        "name": "Bottle o' Enchanting",
+        "img": "/public/items/experience_bottle.png",
+        "price": 7836218,
+        "probability": 5.607,
+        "super": false
+      },
+      {
+        "id": 760,
+        "name": "Enchanted Diamond Helmet",
+        "img": "/public/items/diamond_helmet.png",
+        "price": 4818325,
+        "probability": 1.653,
+        "super": false
+      },
+      {
+        "id": 761,
+        "name": "Block of Lapis Lazuli",
+        "img": "/public/items/lapis_block.png",
+        "price": 878323,
+        "probability": 6.674,
+        "super": false
+      },
+      {
+        "id": 762,
+        "name": "Chiseled Bookshelf",
+        "img": "/public/items/chiseled_bookshelf.png",
+        "price": 817364,
+        "probability": 6.613,
+        "super": false
+      },
+      {
+        "id": 763,
+        "name": "Book and Quill",
+        "img": "/public/items/writable_book.png",
+        "price": 431005,
+        "probability": 12.248,
+        "super": false
+      },
+      {
+        "id": 764,
+        "name": "Lapis Lazuli",
+        "img": "/public/items/lapis_lazuli.png",
+        "price": 92726,
+        "probability": 57.186,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "name": "Shipwreck Case",
+    "slug": "shipwreck-case",
+    "img": "/public/cases/shipwreck-case.png",
+    "featured": false,
+    "price": 8333333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 749,
+        "name": "Heart of the Sea",
+        "img": "/public/items/heart_of_the_sea.png",
+        "price": 27813008,
+        "probability": 18.046,
+        "super": true
+      },
+      {
+        "id": 750,
+        "name": "Drowned Spawn Egg",
+        "img": "/public/items/drowned_spawn_egg.png",
+        "price": 8049641,
+        "probability": 5.339,
+        "super": false
+      },
+      {
+        "id": 751,
+        "name": "Compass",
+        "img": "/public/items/compass.png",
+        "price": 5602652,
+        "probability": 7.184,
+        "super": false
+      },
+      {
+        "id": 752,
+        "name": "Empty Map",
+        "img": "/public/items/map.png",
+        "price": 4397793,
+        "probability": 26.945,
+        "super": false
+      },
+      {
+        "id": 753,
+        "name": "Oak Boat with Chest",
+        "img": "/public/items/oak_chest_boat.png",
+        "price": 2907572,
+        "probability": 9.785,
+        "super": false
+      },
+      {
+        "id": 754,
+        "name": "Iron Nugget",
+        "img": "/public/items/iron_nugget.png",
+        "price": 2121576,
+        "probability": 7.136,
+        "super": false
+      },
+      {
+        "id": 755,
+        "name": "Dried Kelp",
+        "img": "/public/items/dried_kelp.png",
+        "price": 1840665,
+        "probability": 22.591,
+        "super": false
+      },
+      {
+        "id": 756,
+        "name": "Kelp",
+        "img": "/public/items/kelp.png",
+        "price": 957880,
+        "probability": 2.974,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "name": "Wither Case",
+    "slug": "wither-case",
+    "img": "/public/cases/wither-case.png",
+    "featured": false,
+    "price": 33333333,
+    "modifiedAt": "2026-10-03T20:53:24.000Z",
+    "items": [
+      {
+        "id": 787,
+        "name": "Nether Star",
+        "img": "/public/items/nether_star.png",
+        "price": 200000000,
+        "probability": 2,
+        "super": true
+      },
+      {
+        "id": 788,
+        "name": "Wither Spawn Egg",
+        "img": "/public/items/wither_spawn_egg.png",
+        "price": 100000000,
+        "probability": 5,
+        "super": true
+      },
+      {
+        "id": 789,
+        "name": "Wither Skeleton Skull",
+        "img": "/public/items/wither_skeleton_skull.png",
+        "price": 60000000,
+        "probability": 8,
+        "super": false
+      },
+      {
+        "id": 790,
+        "name": "Wither Skeleton Spawn Egg",
+        "img": "/public/items/wither_skeleton_spawn_egg.png",
+        "price": 40000000,
+        "probability": 10,
+        "super": false
+      },
+      {
+        "id": 791,
+        "name": "Wither Rose",
+        "img": "/public/items/wither_rose.png",
+        "price": 30000000,
+        "probability": 15,
+        "super": false
+      },
+      {
+        "id": 792,
+        "name": "Soul Lantern",
+        "img": "/public/items/soul_lantern.png",
+        "price": 23333333,
+        "probability": 20,
+        "super": false
+      },
+      {
+        "id": 793,
+        "name": "Soul Sand",
+        "img": "/public/items/soul_sand.png",
+        "price": 16666667,
+        "probability": 20,
+        "super": false
+      },
+      {
+        "id": 794,
+        "name": "Soul Soil",
+        "img": "/public/items/soul_soil.png",
+        "price": 6833333,
+        "probability": 20,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "name": "Netherite Case",
+    "slug": "netherite-case",
+    "img": "/public/cases/netherite-case.png",
+    "featured": false,
+    "price": 50000000,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 773,
+        "name": "Enchanted Netherite Sword",
+        "img": "/public/items/netherite_sword.png",
+        "price": 311471922,
+        "probability": 12.081,
+        "super": true
+      },
+      {
+        "id": 774,
+        "name": "Netherite Chestplate",
+        "img": "/public/items/netherite_chestplate.png",
+        "price": 67429520,
+        "probability": 11.322,
+        "super": true
+      },
+      {
+        "id": 775,
+        "name": "Block of Netherite",
+        "img": "/public/items/netherite_block.png",
+        "price": 16007244,
+        "probability": 9.249,
+        "super": false
+      },
+      {
+        "id": 776,
+        "name": "Netherite Ingot",
+        "img": "/public/items/netherite_ingot.png",
+        "price": 4076851,
+        "probability": 10.026,
+        "super": false
+      },
+      {
+        "id": 777,
+        "name": "Ancient Debris",
+        "img": "/public/items/ancient_debris.png",
+        "price": 1092986,
+        "probability": 16.294,
+        "super": false
+      },
+      {
+        "id": 778,
+        "name": "Netherite Scrap",
+        "img": "/public/items/netherite_scrap.png",
+        "price": 411611,
+        "probability": 41.028,
+        "super": false
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "name": "Dragon Case",
+    "slug": "dragon-case",
+    "img": "/public/cases/dragon-case.png",
+    "featured": false,
+    "price": 83333333,
+    "modifiedAt": "2026-09-30T15:06:52.000Z",
+    "items": [
+      {
+        "id": 779,
+        "name": "Dragon Egg",
+        "img": "/public/items/dragon_egg.png",
+        "price": 223595347,
+        "probability": 24.227,
+        "super": true
+      },
+      {
+        "id": 780,
+        "name": "Dragon Head",
+        "img": "/public/items/dragon_head.png",
+        "price": 73697452,
+        "probability": 8.157,
+        "super": false
+      },
+      {
+        "id": 781,
+        "name": "Elytra",
+        "img": "/public/items/elytra.png",
+        "price": 63334998,
+        "probability": 15.516,
+        "super": false
+      },
+      {
+        "id": 782,
+        "name": "End Crystal",
+        "img": "/public/items/end_crystal.png",
+        "price": 52441218,
+        "probability": 9.161,
+        "super": false
+      },
+      {
+        "id": 783,
+        "name": "Shulker Shell",
+        "img": "/public/items/shulker_shell.png",
+        "price": 14168155,
+        "probability": 14.726,
+        "super": false
+      },
+      {
+        "id": 784,
+        "name": "Dragon's Breath",
+        "img": "/public/items/dragon_breath.png",
+        "price": 11425105,
+        "probability": 7.687,
+        "super": false
+      },
+      {
+        "id": 785,
+        "name": "Popped Chorus Fruit",
+        "img": "/public/items/popped_chorus_fruit.png",
+        "price": 7505777,
+        "probability": 6.133,
+        "super": false
+      },
+      {
+        "id": 786,
+        "name": "Chorus Fruit",
+        "img": "/public/items/chorus_fruit.png",
+        "price": 6451128,
+        "probability": 14.393,
+        "super": false
+      }
+    ]
+  }
+]

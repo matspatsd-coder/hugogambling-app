@@ -1,0 +1,537 @@
+/* Exact 1:1 HugoGambling Roulette (from roulette_d1225a0a.css) + Tick-Synced Spin & Winning Glow */
+.rl-container {
+  width: 100%;
+  max-width: 1175px;
+  height: fit-content;
+  padding: 30px 0;
+  margin: 0 auto;
+}
+
+/* Header: Previous 10 Rolls | Countdown Bar | Last 100 */
+.rl-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin: 30px 0;
+}
+
+.rl-lastten {
+  display: flex;
+  gap: 10px;
+}
+
+.rl-desc {
+  color: #ADA3EF;
+  font-size: 14px;
+  font-weight: 700;
+  position: absolute;
+  top: -25px;
+}
+
+.rl-rolling {
+  color: #ADA3EF;
+  font-size: 13px;
+  font-weight: 700;
+  width: 105px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.rl-timer-container {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-left: auto;
+}
+
+.rl-timer {
+  min-width: 132px;
+  max-width: 132px;
+  width: 132px;
+  height: 9px;
+  border-radius: 2px;
+  background: #242140;
+  overflow: hidden;
+}
+
+.rl-bar {
+  height: 100%;
+  border-radius: 2px;
+  background: #FCA31E;
+  transition: width 80ms linear;
+}
+
+.rl-title {
+  color: #ADA3EF;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 20px;
+}
+
+.rl-stats {
+  display: flex;
+  gap: 15px;
+}
+
+.rl-stat {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+/* Tile Styling (small 35x40 & large 80x100) */
+.rl-icon-tile {
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-size: 56px auto !important;
+  transition: filter .35s ease, box-shadow .35s ease, transform .35s ease;
+}
+
+.rl-icon-tile.small {
+  min-width: 35px;
+  width: 35px;
+  height: 40px;
+  background-size: 26px auto !important;
+}
+
+.rl-icon-tile.large {
+  min-width: 80px;
+  width: 80px;
+  height: 100px;
+}
+
+.rl-icon-tile.gold {
+  background: rgba(217, 171, 25, 0.04);
+  background-image: url(/assets/icons/goldh.svg);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 46px 46px;
+  border: 1px solid #D9AB19;
+}
+
+.rl-icon-tile.red {
+  border: 1px solid #C53852;
+  background: rgba(197, 56, 82, 0.04);
+  background-image: url(/assets/icons/redtotem.png);
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.rl-icon-tile.green {
+  border: 1px solid #41D163;
+  background: rgba(65, 209, 99, 0.04);
+  background-image: url(/assets/icons/greentotem.png);
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.rl-icon-tile.dimmed,
+.rl-num-tile.dimmed {
+  filter: grayscale(100%);
+  opacity: 0.42;
+}
+
+.rl-icon-tile.winner-glow.gold {
+  box-shadow: 0 0 22px rgba(252, 163, 30, 0.55), inset 0 0 18px rgba(252, 163, 30, 0.25);
+  transform: scale(1.04);
+}
+
+.rl-icon-tile.winner-glow.green {
+  box-shadow: 0 0 22px rgba(65, 209, 99, 0.55), inset 0 0 18px rgba(65, 209, 99, 0.25);
+  transform: scale(1.04);
+}
+
+.rl-icon-tile.winner-glow.red {
+  box-shadow: 0 0 22px rgba(240, 75, 105, 0.55), inset 0 0 18px rgba(240, 75, 105, 0.25);
+  transform: scale(1.04);
+}
+
+/* Dual-Track Spinner */
+.rl-spinner-wrap {
+  width: 100%;
+  height: fit-content;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.rl-selector {
+  position: absolute;
+  transform: translateX(-8px);
+  top: -10px;
+  left: 50%;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(252, 163, 30, 0.5));
+}
+
+.rl-icons-box {
+  width: 100%;
+  height: 125px;
+  border-radius: 7px 7px 0 0;
+  background: rgba(27, 24, 46, 0.50);
+  overflow: hidden;
+  position: relative;
+}
+
+.rl-icons-box:after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: 7px 7px 0 0;
+  box-shadow: 50px 0 36px -10px rgba(18, 15, 36, 0.72) inset, -50px 0 36px -10px rgba(18, 15, 36, 0.72) inset;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.rl-numbers-box {
+  width: 100%;
+  height: 45px;
+  margin-top: 1px;
+  border-radius: 0 0 7px 7px;
+  background: #2B2750;
+  box-shadow: 0 2px 0 0 rgba(28, 26, 43, 0.45);
+  overflow: hidden;
+  position: relative;
+}
+
+.rl-track {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-1910px);
+}
+
+.rl-num-tile {
+  min-width: 80px;
+  width: 80px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-weight: 600;
+  transition: filter .35s ease, opacity .35s ease;
+}
+
+.rl-num-tile.gold {
+  border-radius: 2px;
+  background: linear-gradient(37deg, rgba(255, 153, 0, 0.25) 30.03%, rgba(249, 172, 57, 0.25) 42.84%);
+  border: 1px solid #D9AB19;
+  color: #D9AB19;
+}
+
+.rl-num-tile.red {
+  border-radius: 2px;
+  border: 1px dashed #C53852;
+  background: rgba(77, 39, 63, 0.55);
+  color: #C53852;
+}
+
+.rl-num-tile.green {
+  border-radius: 2px;
+  border: 1px dashed #41D163;
+  background: rgba(44, 77, 68, 0.55);
+  color: #41D163;
+}
+
+/* Bet Amount Controls Bar */
+.rl-bet-bar {
+  min-height: 75px;
+  border-radius: 7px;
+  border: 1px solid #4C4981;
+  background: rgba(11, 9, 26, 0.15);
+  margin: 35px 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #9F9AC8;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 20px;
+}
+
+.rl-amount-wrap {
+  border-radius: 3px;
+  border: 1px solid #3E3771;
+  background: #2D2953;
+  display: flex;
+  align-items: center;
+  width: 200px;
+  height: 45px;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.rl-amount-wrap input {
+  width: 100%;
+  height: 100%;
+  border: unset;
+  outline: unset;
+  background: unset;
+  color: #FFF;
+  font-size: 14px;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-weight: 700;
+}
+
+.rl-ctrl {
+  height: 45px;
+  flex-grow: 1;
+  padding: 0 10px;
+  border: unset;
+  outline: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #FFF;
+  font-size: 14px;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-weight: 700;
+  border-radius: 3px;
+  background: #413976;
+  box-shadow: 0 1px 0 0 #242044, 0 -1px 0 0 #5B509E;
+  transition: background-color .18s ease, transform .12s ease;
+}
+
+.rl-ctrl:hover {
+  background: #4C438A;
+}
+
+.rl-ctrl:active {
+  box-shadow: 0 1px 0 #282445;
+  transform: translateY(1px);
+}
+
+/* 3 Translucent Glowing Bet Columns */
+.rl-colors {
+  display: flex;
+  width: 100%;
+  gap: 20px;
+}
+
+.rl-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  transition: opacity .35s ease, filter .35s ease;
+}
+
+.rl-col.gray {
+  opacity: 0.45;
+  mix-blend-mode: luminosity;
+}
+
+.rl-color-btn {
+  color: #FFF !important;
+  font-size: 15px;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-weight: 700;
+  outline: unset;
+  border: unset;
+  min-height: 70px;
+  max-height: 70px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  cursor: pointer;
+  transition: transform .16s cubic-bezier(.22, 1, .36, 1), filter .2s ease, box-shadow .2s ease;
+}
+
+.rl-color-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+.rl-color-btn:active {
+  transform: translateY(1px);
+}
+
+.rl-color-btn.green {
+  border-radius: 7px;
+  border: 1px solid #41D163;
+  background: rgba(65, 209, 99, 0.25);
+  box-shadow: 0 1px 5px 0 rgba(0, 0, 0, 0.15);
+}
+
+.rl-color-btn.gold {
+  border-radius: 7px;
+  border: 1px solid #FF9900;
+  background: linear-gradient(37deg, rgba(255, 153, 0, 0.25) 30.03%, rgba(249, 172, 57, 0.25) 42.84%);
+  box-shadow: 0 1px 5px 0 rgba(0, 0, 0, 0.15);
+}
+
+.rl-color-btn.red {
+  border-radius: 7px;
+  border: 1px solid #F04B69;
+  background: rgba(197, 56, 82, 0.25);
+  box-shadow: 0 1px 5px 0 rgba(0, 0, 0, 0.15);
+}
+
+.rl-color-btn.green img {
+  filter: drop-shadow(0 0 15px #41D163);
+}
+
+.rl-color-btn.gold img {
+  filter: drop-shadow(0 0 15px #FCA31E);
+}
+
+.rl-color-btn.red img {
+  filter: drop-shadow(0 0 15px #C53852);
+}
+
+.rl-win-label {
+  margin-left: auto;
+}
+
+.rl-win-label.green {
+  color: #59E878;
+}
+
+.rl-win-label.gold {
+  color: var(--gold);
+}
+
+.rl-win-label.red {
+  color: #C53852;
+}
+
+.rl-bets-header {
+  margin-top: 35px;
+  min-height: 30px;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(238deg, #6159B0 0%, #43378D 100%);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 15px;
+  color: #9F9AC8;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.rl-bet-row {
+  background: #403B73;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 15px;
+  min-height: 50px;
+  color: #FFF;
+  font-size: 14px;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-weight: 700;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  font-variant-numeric: tabular-nums;
+  animation: fadein .25s ease;
+}
+
+.rl-bet-row.green-top {
+  background: rgba(65, 209, 99, 0.10);
+}
+
+.rl-bet-row.gold-top {
+  background: linear-gradient(37deg, rgba(255, 153, 0, 0.10) 30.03%, rgba(249, 172, 57, 0.10) 42.84%);
+}
+
+.rl-bet-row.red-top {
+  background: rgba(240, 75, 105, 0.10);
+}
+
+.rl-bet-row.green-top .rl-total {
+  color: #41D163;
+}
+
+.rl-bet-row.gold-top .rl-total {
+  color: var(--gold);
+}
+
+.rl-bet-row.red-top .rl-total {
+  color: #F04B69;
+}
+
+.rl-top-badge {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.rl-bet-row.green-top .rl-top-badge {
+  color: #41D163;
+  text-shadow: 0 0 15px #41D163;
+}
+
+.rl-bet-row.gold-top .rl-top-badge {
+  color: var(--gold);
+  text-shadow: 0 0 15px #FE9F12;
+}
+
+.rl-bet-row.red-top .rl-top-badge {
+  color: #F04B69;
+  text-shadow: 0 0 15px #F04B69;
+}
+
+.rl-user {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+
+.rl-total {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+@media only screen and (max-width: 1000px) {
+  .rl-container {
+    padding-bottom: 90px;
+  }
+}
+
+@media only screen and (max-width: 875px) {
+  .rl-colors {
+    flex-direction: column;
+    gap: 30px;
+  }
+  .rl-bets-header {
+    margin-top: 14px;
+  }
+}
+
+@media only screen and (max-width: 700px) {
+  .rl-header .rl-lastten,
+  .rl-header .rl-prev-label,
+  .rl-desktop-only {
+    display: none;
+  }
+  .rl-bet-bar {
+    margin: 18px 0;
+    padding: 8px;
+    gap: 6px;
+  }
+  .rl-amount-wrap {
+    flex: 1;
+    width: auto;
+    height: 40px;
+  }
+  .rl-ctrl {
+    height: 40px;
+    font-size: 12px;
+  }
+}

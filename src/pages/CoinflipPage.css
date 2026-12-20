@@ -1,0 +1,1486 @@
+/* 1:1 HugoGambling Coinflip Stylesheet (ported from coinflips_965d1d7e.css + coinflipitem_bb00ae7e.css)
+ * Enhanced with smooth spring/pop/spin animations and zero crypto/fiat references.
+ */
+
+.cf-page {
+  width: 100%;
+  max-width: 1175px;
+  height: fit-content;
+  box-sizing: border-box;
+  padding: 30px 0;
+  margin: 0 auto;
+  animation: hrPageEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Header */
+.cf-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.cf-header-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex-grow: 1;
+  gap: 11px;
+}
+
+.cf-header-section.right {
+  justify-content: flex-end;
+}
+
+.cf-title {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.02em;
+}
+
+.cf-pool-cost {
+  height: 30px;
+  padding: 0 12px;
+  min-width: 104px;
+  gap: 6px;
+}
+
+.cf-pool-cost p {
+  margin-top: -1px;
+}
+
+.cf-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #ada3ef;
+  font-size: 12px;
+  font-weight: 700;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-family: 'Geogrotesque Wide', sans-serif;
+  transition: color 0.2s ease, transform 0.15s ease;
+}
+
+.cf-toggle:hover {
+  color: #fff;
+}
+
+.cf-toggle.active {
+  color: #fff;
+}
+
+.cf-toggle-box {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  background: rgba(90, 84, 153, 0.38);
+  border: 1px solid rgba(173, 163, 239, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cf-toggle.active .cf-toggle-box {
+  background: #fca31e;
+  border-color: #ffbd59;
+  box-shadow: 0 0 10px rgba(252, 163, 30, 0.55);
+}
+
+.cf-toggle-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: #fff;
+  transform: scale(0);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cf-toggle.active .cf-toggle-dot {
+  transform: scale(1);
+}
+
+.cf-sort {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ada3ef;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cf-sort button {
+  background: none;
+  border: none;
+  color: #ada3ef;
+  font-family: 'Geogrotesque Wide', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+  transition: color 0.25s ease;
+}
+
+.cf-sort button:hover {
+  color: #dcd6ff;
+}
+
+.cf-sort button.active {
+  color: #fff;
+}
+
+.cf-stat {
+  height: 31px;
+  line-height: 31px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 15px;
+  border-radius: 3px;
+  background: rgba(89, 232, 120, 0.24);
+  white-space: nowrap;
+}
+
+.cf-create-btn {
+  width: 130px;
+  height: 35px;
+  position: relative;
+  font-size: 14px;
+}
+
+.cf-divider {
+  width: 100%;
+  height: 1px;
+  background: #5a5499;
+  margin: 25px 0;
+}
+
+/* Lobby List */
+.cf-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.cf-empty {
+  padding: 46px 20px;
+  text-align: center;
+  background: rgba(90, 84, 153, 0.18);
+  border-radius: 6px;
+  color: #ada3ef;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cf-preview-row {
+  width: 100%;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 20px;
+  position: relative;
+  background: rgba(90, 84, 153, 0.27);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  animation: cfRowIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cf-preview-row:nth-child(2n) {
+  background: rgba(90, 84, 153, 0.15);
+}
+
+.cf-preview-row:hover {
+  background: rgba(105, 98, 175, 0.34);
+}
+
+@keyframes cfRowIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cf-row-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 225px;
+  color: #ada3ef;
+  font-size: 14px;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.cf-row-username {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+}
+
+.cf-row-items {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Exact 1:1 CoinflipItem rarity badge (coinflipitem_bb00ae7e.css) */
+.cf-item-badge {
+  height: 55px;
+  min-width: 65px;
+  width: 65px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  z-index: 0;
+  padding: 1px;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cf-preview-row:hover .cf-item-badge {
+  transform: scale(1.06);
+}
+
+.cf-item-badge.gray {
+  background: linear-gradient(45deg, rgba(169, 181, 210, 0.55), rgba(169, 181, 210, 0) 70%);
+}
+.cf-item-badge.blue {
+  background: linear-gradient(45deg, rgba(65, 118, 255, 0.55), rgba(65, 118, 255, 0) 70%);
+}
+.cf-item-badge.pink {
+  background: linear-gradient(45deg, rgba(220, 95, 222, 0.55), rgba(220, 95, 222, 0) 70%);
+}
+.cf-item-badge.red {
+  background: linear-gradient(45deg, rgba(255, 81, 65, 0.55), rgba(255, 81, 65, 0) 70%);
+}
+.cf-item-badge.gold {
+  background: linear-gradient(45deg, rgba(255, 153, 1, 0.6), rgba(255, 153, 1, 0) 70%);
+}
+
+.cf-item-badge::before {
+  position: absolute;
+  content: '';
+  border-radius: 10px;
+  z-index: -1;
+  background: radial-gradient(104.74% 70.25% at 50% 76.9%, rgba(169, 181, 210, 0.14) 0%, rgba(169, 181, 210, 0) 100%), rgba(0, 0, 0, 0.3);
+  top: 1px;
+  left: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+}
+
+.cf-item-badge.blue::before {
+  background: radial-gradient(104.74% 70.25% at 50% 76.9%, rgba(65, 118, 255, 0.16) 0%, rgba(65, 118, 255, 0) 100%), rgba(0, 0, 0, 0.3);
+}
+.cf-item-badge.pink::before {
+  background: radial-gradient(104.74% 70.25% at 50% 76.9%, rgba(220, 95, 222, 0.16) 0%, rgba(220, 95, 222, 0) 100%), rgba(0, 0, 0, 0.3);
+}
+.cf-item-badge.red::before {
+  background: radial-gradient(104.74% 70.25% at 50% 76.9%, rgba(255, 81, 65, 0.16) 0%, rgba(255, 81, 65, 0) 100%), rgba(0, 0, 0, 0.3);
+}
+.cf-item-badge.gold::before {
+  background: radial-gradient(104.74% 70.25% at 50% 76.9%, rgba(252, 163, 30, 0.18) 0%, rgba(0, 0, 0, 0) 100%), rgba(0, 0, 0, 0.21);
+}
+
+.cf-vs-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(26, 21, 56, 0.45);
+  border: 1px solid rgba(122, 114, 198, 0.22);
+  font-size: 12px;
+  font-weight: 700;
+  color: #ada3ef;
+}
+
+.cf-row-cost {
+  height: 30px;
+  padding: 0 12px;
+  margin-left: auto;
+}
+
+.cf-row-controls {
+  display: flex;
+  min-width: 190px;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.cf-winner-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 3px;
+  height: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  max-width: 150px;
+}
+
+.cf-winner-pill p {
+  margin-top: -1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cf-winner-pill.ice {
+  color: #4171ec;
+  border: 1px solid #1e4dd1;
+  background: rgba(30, 77, 209, 0.15);
+}
+
+.cf-winner-pill.fire {
+  color: #ec4b45;
+  border: 1px solid #de362f;
+  background: rgba(222, 54, 47, 0.15);
+}
+
+.cf-countdown-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: 3px;
+  height: 30px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fca31e;
+  border: 1px solid rgba(252, 163, 30, 0.55);
+  background: rgba(252, 163, 30, 0.16);
+  animation: hrGoldPulse 0.8s ease-in-out infinite;
+}
+
+.cf-join-btn {
+  height: 30px;
+  width: 75px;
+  font-size: 12px;
+}
+
+.cf-bot-btn {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.cf-view-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  width: 30px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+ * CREATE MODAL (1:1 port of coinflips_965d1d7e.css Component 2/4)
+ * ============================================================================ */
+.cf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(24, 23, 47, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+  animation: fadein 0.18s ease;
+}
+
+.cf-create-modal {
+  max-width: 780px;
+  width: 100%;
+  background: #2c2952;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58);
+  animation: hrModalPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.cf-create-header,
+.cf-create-footer {
+  width: 100%;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 20px;
+  background: #322f5f;
+}
+
+.cf-create-header {
+  background: linear-gradient(109deg, rgba(252, 163, 30, 0.11) 0%, rgba(156, 101, 19, 0.07) 19.78%, rgba(0, 0, 0, 0) 100%), #322f5f;
+}
+
+.cf-create-footer {
+  min-height: 60px;
+}
+
+.cf-exit-btn {
+  width: 25px;
+  height: 25px;
+  background: rgba(85, 76, 125, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cf-create-title {
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.cf-color-btn {
+  display: flex;
+  background: unset;
+  outline: unset;
+  border: unset;
+  align-items: center;
+  cursor: pointer;
+  padding: unset;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cf-color-btn:hover {
+  transform: scale(1.04);
+}
+
+.cf-color-coin {
+  z-index: 1;
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+.cf-color-btn.active .cf-color-coin {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.25));
+}
+
+.cf-coinname {
+  border-radius: 28px;
+  padding: 0 0 0 25px;
+  line-height: 30px;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.35);
+  background: rgba(90, 84, 153, 0.35);
+  position: relative;
+  z-index: 0;
+  width: 85px;
+  height: 30px;
+  margin-left: -30px;
+  transition: all 0.28s ease;
+  font-family: 'Geogrotesque Wide', sans-serif;
+}
+
+.cf-coinname::before {
+  border-radius: 28px;
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  content: '';
+  height: calc(100% - 2px);
+  width: calc(100% - 2px);
+  z-index: -1;
+}
+
+.cf-color-btn.blue.active .cf-coinname {
+  background: linear-gradient(to left, rgba(30, 77, 209, 1), rgba(0, 0, 0, 0));
+  color: #5b8cff;
+}
+
+.cf-color-btn.blue.active .cf-coinname::before {
+  background: linear-gradient(rgba(30, 77, 209, 0.2), rgba(30, 77, 209, 0.2)), #322f5f;
+}
+
+.cf-color-btn.red.active .cf-coinname {
+  background: linear-gradient(to left, rgba(236, 75, 69, 1), rgba(0, 0, 0, 0));
+  color: #ff625c;
+}
+
+.cf-color-btn.red.active .cf-coinname::before {
+  background: linear-gradient(rgba(236, 75, 69, 0.2), rgba(236, 75, 69, 0.2)), #322f5f;
+}
+
+.cf-min-pill {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 700;
+  font-size: 10px;
+  color: #ada3ef;
+  border-radius: 3px;
+  background: rgba(90, 84, 153, 0.35);
+  padding: 9px 12px;
+}
+
+.cf-create-body {
+  padding: 20px 22px;
+  display: grid;
+  grid-template-columns: 268px 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.cf-stake-vault {
+  border-radius: 10px;
+  border: 1px solid rgba(110, 99, 196, 0.38);
+  background: linear-gradient(215deg, rgba(24, 15, 48, 0.6) 0%, rgba(56, 48, 108, 0.42) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cf-stake-vault.fire {
+  border-color: rgba(255, 92, 74, 0.35);
+  box-shadow: inset 0 0 28px rgba(236, 75, 69, 0.08);
+}
+
+.cf-stake-vault.ice {
+  border-color: rgba(74, 156, 255, 0.35);
+  box-shadow: inset 0 0 28px rgba(65, 130, 245, 0.08);
+}
+
+.cf-stake-vault.gold {
+  border-color: rgba(252, 163, 30, 0.35);
+  box-shadow: inset 0 0 28px rgba(252, 163, 30, 0.08);
+}
+
+.cf-coin-stage {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cf-vault-aura {
+  position: absolute;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  filter: blur(18px);
+  opacity: 0.42;
+  pointer-events: none;
+  transition: background 0.28s ease;
+}
+
+.cf-vault-aura.fire {
+  background: radial-gradient(circle, #ff5b45 0%, rgba(255, 91, 69, 0) 70%);
+}
+
+.cf-vault-aura.ice {
+  background: radial-gradient(circle, #3e9cff 0%, rgba(62, 156, 255, 0) 70%);
+}
+
+.cf-vault-aura.gold {
+  background: radial-gradient(circle, #fca31e 0%, rgba(252, 163, 30, 0) 70%);
+}
+
+.cf-spiral {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  animation: cfSpinSpiral 14s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes cfSpinSpiral {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cf-coin-center {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 4px 12px rgba(252, 163, 30, 0.42));
+  animation: hrFloatSlow 3.4s ease-in-out infinite;
+}
+
+.cf-slider-block {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cf-slider-wrap {
+  border-radius: 5px;
+  background: linear-gradient(0deg, rgba(255, 190, 24, 0.16) 0%, rgba(255, 190, 24, 0.16) 100%),
+    linear-gradient(230deg, #1a0e33 0%, #3d3673 100%);
+  border: 1px solid rgba(252, 163, 30, 0.22);
+  width: 100%;
+  height: 26px;
+  padding: 0 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cf-slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #8f87c9;
+  padding: 0 2px;
+}
+
+.cf-range {
+  -webkit-appearance: none;
+  appearance: none;
+  outline: unset;
+  border-radius: 25px;
+  background: rgba(252, 163, 30, 0.26);
+  height: 5px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.cf-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  background: #fff;
+  cursor: pointer;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(252, 163, 30, 0.8);
+}
+
+.cf-range::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: none;
+  background: #fff;
+  cursor: pointer;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(252, 163, 30, 0.8);
+}
+
+.cf-stake-input-row {
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+}
+
+.cf-selected-gems {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 5px;
+}
+
+.cf-gems-input {
+  background: unset;
+  border: unset;
+  outline: unset;
+  flex: 1;
+  min-width: 0;
+  font-family: 'Geogrotesque Wide', sans-serif;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.cf-max-only-btn {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+/* Redesigned Clean Live Duel & Pot Share Preview Panel */
+.cf-duel-preview {
+  border-radius: 10px;
+  border: 1px solid rgba(110, 99, 196, 0.32);
+  background: linear-gradient(180deg, rgba(31, 26, 62, 0.72) 0%, rgba(23, 19, 49, 0.72) 100%);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cf-preview-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cf-preview-title {
+  color: #ada3ef;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.cf-fair-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #59e878;
+  background: rgba(89, 232, 120, 0.12);
+  border: 1px solid rgba(89, 232, 120, 0.25);
+  border-radius: 4px;
+  padding: 3px 8px;
+}
+
+.cf-duel-stage {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.cf-duel-fighter {
+  border-radius: 8px;
+  padding: 12px 11px;
+  background: rgba(45, 39, 88, 0.48);
+  border: 1px solid rgba(118, 108, 196, 0.26);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.cf-duel-fighter.fire {
+  border-color: rgba(255, 92, 74, 0.42);
+  background: linear-gradient(180deg, rgba(236, 75, 69, 0.14) 0%, rgba(40, 34, 78, 0.5) 100%);
+}
+
+.cf-duel-fighter.ice {
+  border-color: rgba(74, 156, 255, 0.42);
+  background: linear-gradient(180deg, rgba(62, 134, 245, 0.14) 0%, rgba(40, 34, 78, 0.5) 100%);
+}
+
+.cf-duel-fighter.opp {
+  border-style: dashed;
+  opacity: 0.9;
+}
+
+.cf-duel-avatar-wrap {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: #231e47;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cf-duel-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 7px;
+  image-rendering: pixelated;
+  object-fit: cover;
+}
+
+.cf-duel-q {
+  font-size: 20px;
+  font-weight: 800;
+  color: #6b64a8;
+}
+
+.cf-duel-side-icon {
+  position: absolute;
+  right: -7px;
+  bottom: -6px;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55));
+}
+
+.cf-duel-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+}
+
+.cf-duel-role {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cf-duel-side-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.cf-duel-side-label.fire {
+  color: #ff6e62;
+}
+
+.cf-duel-side-label.ice {
+  color: #63a4ff;
+}
+
+.cf-duel-stake {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(18, 14, 40, 0.55);
+  border-radius: 4px;
+  padding: 3px 8px;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cf-duel-vs {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fca31e 0%, #c86d10 100%);
+  box-shadow: 0 0 14px rgba(252, 163, 30, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.cf-duel-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cf-metric-cell {
+  border-radius: 6px;
+  background: rgba(54, 48, 99, 0.42);
+  border: 1px solid rgba(114, 104, 190, 0.22);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cf-metric-k {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #968ed1;
+}
+
+.cf-metric-v {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Jackpot Pot Share Preview inside Join Modal */
+.cf-jp-meter-card {
+  border-radius: 8px;
+  background: rgba(45, 39, 88, 0.5);
+  border: 1px solid rgba(252, 163, 30, 0.24);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cf-jp-meter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cf-jp-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cf-jp-sub {
+  font-size: 10.5px;
+  color: #9e96d6;
+  font-weight: 600;
+}
+
+.cf-jp-pct {
+  font-size: 22px;
+  font-weight: 900;
+  color: #fca31e;
+  font-variant-numeric: tabular-nums;
+}
+
+.cf-jp-bar-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(18, 14, 40, 0.72);
+  overflow: hidden;
+  border: 1px solid rgba(120, 108, 200, 0.25);
+}
+
+.cf-jp-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fca31e 0%, #59e878 100%);
+  box-shadow: 0 0 12px rgba(252, 163, 30, 0.45);
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cf-footer-info {
+  height: 30px;
+  padding: 0 10px;
+  margin-left: auto;
+  border-radius: 2px;
+  background: rgba(90, 84, 153, 0.35);
+  line-height: 30px;
+  color: #ada3ef;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cf-footer-bar {
+  height: 13px;
+  width: 1px;
+  background: #534f96;
+  margin: 0 4px;
+}
+
+.cf-done-btn {
+  height: 32px;
+  width: 108px;
+  font-size: 13px;
+}
+
+/* ============================================================================
+ * SPECTATE / FLIP ARENA MODAL (1:1 port of coinflips_965d1d7e.css Component 3/4)
+ * ============================================================================ */
+.cf-spectate-modal {
+  max-width: 940px;
+  width: 100%;
+  min-height: 440px;
+  max-height: 560px;
+  background: #2c2952;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.65);
+  animation: hrModalPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.cf-spec-header {
+  border-radius: 15px 15px 0 0;
+  background: #322f5f;
+  width: 100%;
+  height: 70px;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  position: relative;
+  padding: 0 35px;
+  z-index: 2;
+}
+
+.cf-spec-user {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex: 1 1 0;
+  min-width: 0;
+  transition: opacity 0.4s ease, filter 0.4s ease;
+}
+
+.cf-spec-user.right {
+  justify-content: flex-end;
+}
+
+.cf-spec-user.loser {
+  mix-blend-mode: luminosity;
+  opacity: 0.48;
+  filter: grayscale(1);
+}
+
+.cf-spec-avatar-wrap {
+  min-width: 125px;
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: #322f5f;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  transition: box-shadow 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cf-spec-avatar-wrap.winner-glow {
+  box-shadow: 0 0 0 3px #fca31e, 0 0 30px rgba(252, 163, 30, 0.55);
+  transform: scale(1.04);
+}
+
+.cf-spec-avatar-img {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  background: #232048;
+}
+
+.cf-spec-coin-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border-radius: 50%;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+}
+
+.cf-spec-coin-badge.left {
+  left: 6px;
+  right: unset;
+}
+
+.cf-spec-nouser {
+  line-height: 125px;
+  color: #4e4a8a;
+  font-size: 36px;
+  font-weight: 700;
+  user-select: none;
+}
+
+.cf-spec-percent {
+  min-width: 64px;
+  height: 25px;
+  border-radius: 3px;
+  background: rgba(90, 84, 153, 0.35);
+  color: #ada3ef;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 25px;
+  font-variant-numeric: tabular-nums;
+  padding: 0 8px;
+}
+
+.cf-spec-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.cf-spec-name p {
+  max-width: 110px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cf-spec-center {
+  min-width: 165px;
+  max-width: 165px;
+  height: 165px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(to right, rgba(252, 163, 30, 0.08), rgba(156, 101, 19, 0.04), rgba(0, 0, 0, 0)), #322f5f;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.25));
+  color: #fff;
+  font-size: 26px;
+  font-weight: 700;
+  overflow: hidden;
+  position: relative;
+  border: 6px solid #2c2952;
+}
+
+.cf-spec-center.countdown-ring {
+  border-color: rgba(252, 163, 30, 0.65);
+  box-shadow: 0 0 28px rgba(252, 163, 30, 0.35);
+}
+
+.cf-spec-center.winner-fire {
+  background: linear-gradient(109deg, rgba(188, 40, 32, 0.42) 0%, rgba(192, 28, 29, 0.32) 35%, rgba(0, 0, 0, 0) 100%), #232048;
+  border: 8px solid #322f5f;
+  box-shadow: 0 0 32px rgba(236, 75, 69, 0.45);
+}
+
+.cf-spec-center.winner-ice {
+  background: linear-gradient(109deg, rgba(30, 77, 209, 0.42) 0%, rgba(65, 113, 236, 0.32) 35%, rgba(0, 0, 0, 0) 100%), #232048;
+  border: 8px solid #322f5f;
+  box-shadow: 0 0 32px rgba(65, 113, 236, 0.45);
+}
+
+.cf-countdown-num {
+  font-size: 56px;
+  font-weight: 900;
+  color: #fca31e;
+  text-shadow: 0 0 24px rgba(252, 163, 30, 0.6);
+  animation: cfCountPop 0.95s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+@keyframes cfCountPop {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.4;
+  }
+  40% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.96);
+    opacity: 0.92;
+  }
+}
+
+.cf-winner-coin-pop {
+  animation: cfWinCoinPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.cf-coin3d-stage {
+  width: 144px;
+  height: 144px;
+  perspective: 720px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cf-coin3d-body {
+  width: 128px;
+  height: 128px;
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.cf-coin3d-body.to-fire {
+  animation: cfFlipToFire 4.05s cubic-bezier(0.12, 0.82, 0.2, 1) forwards;
+}
+
+.cf-coin3d-body.to-ice {
+  animation: cfFlipToIce 4.05s cubic-bezier(0.12, 0.82, 0.2, 1) forwards;
+}
+
+.cf-coin3d-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cf-coin3d-face.front {
+  transform: translateZ(4px);
+}
+
+.cf-coin3d-face.back {
+  transform: rotateY(180deg) translateZ(4px);
+}
+
+.cf-coin3d-rim {
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffd76a 0%, #fca31e 50%, #995206 100%);
+  transform: translateZ(0px);
+}
+
+@keyframes cfFlipToFire {
+  0% {
+    transform: scale(0.84) rotateY(0deg) rotateX(12deg);
+  }
+  25% {
+    transform: scale(1.12) rotateY(1260deg) rotateX(-10deg);
+  }
+  65% {
+    transform: scale(1.04) rotateY(2340deg) rotateX(6deg);
+  }
+  90% {
+    transform: scale(1.02) rotateY(2898deg) rotateX(-2deg);
+  }
+  100% {
+    transform: scale(1) rotateY(2880deg) rotateX(0deg);
+  }
+}
+
+@keyframes cfFlipToIce {
+  0% {
+    transform: scale(0.84) rotateY(0deg) rotateX(12deg);
+  }
+  25% {
+    transform: scale(1.12) rotateY(1350deg) rotateX(-10deg);
+  }
+  65% {
+    transform: scale(1.04) rotateY(2430deg) rotateX(6deg);
+  }
+  90% {
+    transform: scale(1.02) rotateY(3078deg) rotateX(-2deg);
+  }
+  100% {
+    transform: scale(1) rotateY(3060deg) rotateX(0deg);
+  }
+}
+
+@keyframes cfWinCoinPop {
+  from {
+    transform: scale(0.4) rotate(-25deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.cf-user-items {
+  width: 100%;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  background: rgba(82, 76, 147, 0.18);
+}
+
+.cf-side-col {
+  padding: 58px 24px 24px;
+  background: rgba(20, 17, 42, 0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.4s ease, filter 0.4s ease;
+}
+
+.cf-side-col.loser {
+  mix-blend-mode: luminosity;
+  opacity: 0.48;
+  filter: grayscale(1);
+}
+
+.cf-gems-stack-card {
+  height: 174px;
+  width: 164px;
+  border-radius: 7px;
+  border: 1px solid rgba(82, 76, 147, 0.38);
+  background: linear-gradient(230deg, rgba(26, 14, 51, 0.34) 0%, rgba(66, 60, 122, 0.28) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  color: #fca31e;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 12px 15px;
+}
+
+.cf-join-panel {
+  width: 340px;
+  max-width: 100%;
+  min-height: 110px;
+  border-radius: 7px;
+  border: 1px solid rgba(82, 76, 147, 0.38);
+  background: linear-gradient(228deg, rgba(67, 64, 120, 0.28) 0%, rgba(55, 47, 104, 0.28) 100%);
+  color: #ada3ef;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+.cf-join-panel-btns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.cf-join-modal-btn {
+  min-width: 115px;
+  height: 35px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+
+.cf-winner-banner {
+  padding: 10px 20px;
+  background: linear-gradient(90deg, rgba(89, 232, 120, 0.08), rgba(89, 232, 120, 0.2), rgba(89, 232, 120, 0.08));
+  border-top: 1px solid rgba(89, 232, 120, 0.3);
+  border-bottom: 1px solid rgba(89, 232, 120, 0.3);
+  text-align: center;
+  font-weight: 800;
+  font-size: 13px;
+  color: #59e878;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  animation: fadein 0.3s ease;
+}
+
+.cf-spec-footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #9f9ac8;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 12px 25px;
+  background: #26224a;
+  border-radius: 0 0 16px 16px;
+}
+
+.cf-seed {
+  max-width: 340px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cf-close-btn {
+  font-weight: 700;
+  width: 90px;
+  height: 30px;
+  margin-left: auto;
+}
+
+@media only screen and (max-width: 1180px) {
+  .cf-stat {
+    display: none;
+  }
+}
+
+@media only screen and (max-width: 960px) {
+  .cf-toggle {
+    display: none;
+  }
+}
+
+@media only screen and (max-width: 720px) {
+  .cf-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cf-header-section.right {
+    justify-content: space-between;
+  }
+  .cf-preview-row {
+    height: 70px;
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .cf-row-items {
+    display: none;
+  }
+  .cf-create-body {
+    grid-template-columns: 1fr;
+  }
+  .cf-spec-header {
+    height: auto;
+    padding: 16px 12px;
+    gap: 8px;
+  }
+  .cf-spec-user {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cf-spec-avatar-wrap {
+    width: 68px;
+    height: 68px;
+    min-width: 68px;
+  }
+  .cf-spec-avatar-img {
+    width: 50px;
+    height: 50px;
+  }
+  .cf-spec-center {
+    min-width: 90px;
+    max-width: 90px;
+    height: 90px;
+  }
+  .cf-side-col {
+    padding: 18px 10px;
+  }
+}

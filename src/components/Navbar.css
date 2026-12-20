@@ -1,0 +1,502 @@
+/* Exact 1:1 HugoGambling Navbar, Games Dropdown, Notifications, User Dropdown & Mobile Bottom Navbar */
+.nb-wrap {
+  width: 100%;
+  height: fit-content;
+  z-index: 25;
+  position: sticky;
+  top: 0;
+}
+
+.nb-header {
+  width: 100%;
+  height: 43px;
+  background: #262147;
+  display: flex;
+  align-items: center;
+  padding: 0 25px;
+}
+
+.nb-main {
+  width: 100%;
+  height: 85px;
+  background: rgba(45, 39, 85, 0.94);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 3px 4px rgba(123, 120, 182, 0.1);
+  display: flex;
+  align-items: center;
+  padding: 0 25px;
+  position: relative;
+}
+
+.nb-content {
+  width: 100%;
+  max-width: 1175px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+}
+
+.nb-content.between {
+  justify-content: space-between;
+}
+
+.nb-totalbets {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #9A90D1;
+  font-variant-numeric: tabular-nums;
+}
+
+.nb-rewards-btn {
+  border-radius: 3px;
+  border: 1px solid #B17818;
+  background: linear-gradient(0deg, rgba(255,190,24,0.25) 0%, rgba(255,190,24,0.25) 100%), linear-gradient(253deg, #1A0E33 -27.53%, #423C7A 175.86%);
+  height: 25px;
+  padding: 0 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.nb-rewards-btn span {
+  background: linear-gradient(53deg, #F90 54.58%, #F9AC39 69.11%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.nb-extralinks {
+  display: flex;
+  margin-left: auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.nb-link {
+  font-weight: 700;
+  font-size: 13px;
+  color: #9A90D1;
+  opacity: 0.78;
+  transition: opacity .25s;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: Geogrotesque Wide, sans-serif;
+}
+
+.nb-link:hover {
+  opacity: 1;
+}
+
+.nb-link.leaderboard {
+  background: linear-gradient(53.13deg, #FF9900 54.58%, #F9AC39 69.11%);
+  opacity: 1;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.nb-link.affiliates {
+  color: #59E878;
+  opacity: 1;
+}
+
+.nb-link.admin {
+  color: #C084FC;
+  opacity: 1;
+}
+
+.nb-link.logout {
+  opacity: 0.55;
+}
+
+.nb-bar {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, #7435FA 0%, #435DE8 163.22%);
+}
+
+/* Main row buttons */
+.nb-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nb-home {
+  height: 43px;
+  width: 43px;
+  background-image: url(/assets/icons/house.svg);
+  background-repeat: no-repeat;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nb-games-wrap {
+  position: relative;
+}
+
+.nb-games-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  width: 143px;
+  padding: 0 15px;
+  gap: 10px;
+  height: 43px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #ADA3EF;
+}
+
+.nb-games-btn.active {
+  color: #fff;
+}
+
+.nb-games-btn.active .nb-cube {
+  fill: #FCA31E;
+}
+
+.nb-games-dd {
+  position: absolute;
+  width: clamp(460px, 52vw, 720px);
+  max-width: calc(100vw - 24px);
+  top: 62px;
+  left: 0;
+  z-index: 40;
+  animation: hrDropdownPop .2s cubic-bezier(.22, 1, .36, 1);
+}
+
+.nb-games-grid {
+  padding: 12px;
+  border: 1px solid #3A336D;
+  background: #26214A;
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  max-height: calc(100vh - 150px);
+  overflow-y: auto;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.nb-game-card {
+  width: 100%;
+  aspect-ratio: 218 / 98;
+  border-radius: 6px;
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: transform .25s cubic-bezier(.22, 1, .36, 1), border-color .25s ease, filter .25s ease, box-shadow .25s ease;
+  overflow: hidden;
+  border: 1px solid rgba(134, 111, 234, 0.25);
+}
+
+.nb-game-card:hover {
+  transform: translateY(-1px) scale(1.03);
+  filter: brightness(1.08);
+  border-color: #FCA31E;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.nb-game-name {
+  width: 100%;
+  height: 28px;
+  background: rgba(0, 0, 0, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  left: 0;
+  bottom: 0;
+  position: absolute;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Center Balance Pill */
+.nb-balance {
+  height: 45px;
+  min-width: 175px;
+  padding: 0 2px 0 15px;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+  align-items: center;
+  display: flex;
+  border-radius: 5px;
+  border: 1px solid #866FEA;
+  background: radial-gradient(60% 60% at 50% 50%, rgba(147,126,236,0.15) 0%, rgba(102,83,184,0.15) 100%), linear-gradient(253deg, #1A0E33 -27.53%, #423C7A 175.86%);
+  box-shadow: 0 0 35px 0 rgba(180,22,255,0.10), 0 1px 5px 0 rgba(0,0,0,0.25) inset;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+
+.nb-balance.win-flash {
+  animation: hrBalanceWin .85s ease;
+}
+
+.nb-bal-hover {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+  min-width: 90px;
+}
+
+.nb-bal-gems, .nb-bal-mc {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: opacity .25s;
+}
+
+.nb-bal-mc {
+  position: absolute;
+  opacity: 0;
+  font-size: 12px;
+  color: #59E878;
+  white-space: nowrap;
+}
+
+.nb-bal-hover:hover .nb-bal-gems {
+  opacity: 0;
+}
+
+.nb-bal-hover:hover .nb-bal-mc {
+  opacity: 1;
+}
+
+.nb-wallet-btn {
+  outline: unset;
+  border: unset;
+  height: 39px;
+  width: 40px;
+  min-width: 40px;
+  border-radius: 4px;
+  background: radial-gradient(60% 60% at 50% 50%, #937EEC 0%, #6653B8 100%);
+  box-shadow: 0 1.8px 0 0 #4E408B, 0 -1.8px 0 0 #8470DF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.nb-wallet-dd {
+  position: absolute;
+  top: 56px;
+  right: 0;
+  width: 170px;
+  background: #26214A;
+  border: 1px solid #3A336D;
+  padding: 10px;
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 14px 30px rgba(0,0,0,0.5);
+  z-index: 40;
+  animation: hrDropdownPop .2s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Right User Controls */
+.nb-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+
+.nb-noti-btn {
+  height: 43px;
+  width: 43px;
+  border-radius: 4px;
+  border: 1px solid #B17818;
+  background: linear-gradient(0deg, rgba(255,190,24,0.25) 0%, rgba(255,190,24,0.25) 100%), linear-gradient(253deg, #1A0E33 -27.53%, #423C7A 175.86%);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.nb-noti-alert {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 50%;
+  background: #FC4747;
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nb-noti-dd {
+  position: absolute;
+  width: 320px;
+  max-height: 290px;
+  top: 56px;
+  right: 48px;
+  padding: 10px;
+  border: 1px solid #3A336D;
+  background: #26214A;
+  border-radius: 6px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 14px 30px rgba(0,0,0,0.55);
+  z-index: 40;
+}
+
+.nb-noti-card {
+  border-radius: 4px;
+  border: 1px solid #3A326F;
+  background: rgba(49, 42, 94, 0.55);
+  padding: 8px 10px;
+  font-size: 12px;
+  position: relative;
+}
+
+.nb-user-btn {
+  display: flex;
+  align-items: center;
+  height: 43px;
+  gap: 8px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.nb-avatar-frame {
+  background: #413976;
+  border: 1px solid rgba(62, 53, 128, 0.45);
+  box-shadow: 0 -1px 0 #5B509E, 0 1px 0 #282445;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 43px;
+  width: 43px;
+}
+
+.nb-user-dd {
+  position: absolute;
+  width: 190px;
+  top: 56px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #3A336D;
+  background: #26214A;
+  border-radius: 6px;
+  box-shadow: 0 14px 30px rgba(0,0,0,0.55);
+  z-index: 40;
+}
+
+.nb-signin-btn {
+  height: 43px;
+  width: 115px;
+  font-size: 14px;
+}
+
+.nb-mobile-logo {
+  display: none;
+  cursor: pointer;
+}
+
+/* Mobile Bottom Navbar */
+.nb-bottom {
+  display: none;
+}
+
+@media only screen and (max-width: 1250px) {
+  .nb-bottom {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    z-index: 60;
+    height: 60px;
+    width: 100%;
+    background: #262147;
+    box-shadow: 0 -5px 15px 0 rgba(0, 0, 0, 0.35);
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 20px;
+  }
+  .nb-bottom-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    color: #ADA3EF;
+    font-family: Geogrotesque Wide, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nb-bottom-btn.active {
+    color: #FCA31E;
+  }
+}
+
+@media only screen and (max-width: 1000px) {
+  .nb-header, .nb-left {
+    display: none;
+  }
+  .nb-mobile-logo {
+    display: block;
+  }
+  .nb-main {
+    padding: 0 12px;
+    height: 64px;
+  }
+  .nb-balance {
+    position: relative;
+    left: unset;
+    transform: unset;
+    min-width: unset;
+    height: 36px;
+    font-size: 12px;
+    padding: 0 2px 0 8px;
+  }
+  .nb-wallet-btn {
+    height: 30px;
+    width: 32px;
+    min-width: 32px;
+  }
+  .nb-noti-btn, .nb-avatar-frame {
+    width: 36px;
+    height: 36px;
+  }
+}

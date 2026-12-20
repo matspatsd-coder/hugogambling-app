@@ -1,0 +1,14 @@
+node_modules
+dist
+server/data
+server/data/*
+*.enc
+*.tmp
+.local-secrets.json
+.env
+.env.*
+.git
+.gitignore
+scripts
+*.log
+*.bak

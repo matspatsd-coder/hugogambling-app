@@ -1,0 +1,132 @@
+/* Exact 1:1 HugoGambling Footer (100% Crypto-Free & Real-Money-Free) */
+.ft-container {
+  width: 100%;
+  min-height: 50px;
+  padding: 50px 50px 25px 50px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(180deg, #1F1D3A 0%, #1F1B40 129.86%);
+  margin-top: 40px;
+}
+
+.ft-links-section, .ft-disclaimer {
+  width: 100%;
+  max-width: 1175px;
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.ft-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.ft-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 75px;
+}
+
+.ft-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: #FFF;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ft-disclaimer {
+  margin-top: 40px;
+  border-radius: 7px;
+  background: linear-gradient(277deg, rgba(97,89,176,0.10) -69.8%, rgba(67,55,141,0.10) 144.89%);
+  padding: 15px 20px;
+  color: #ADA3EF;
+  font-size: 12px;
+  font-weight: 400;
+  align-items: center;
+  line-height: 1.5;
+}
+
+.ft-divider {
+  min-width: 1px;
+  height: 60px;
+  background: linear-gradient(0deg, rgba(90,84,153,0) 0%, rgba(90,84,153,0.35) 50%, rgba(90,84,153,0) 100%);
+}
+
+.ft-rate {
+  isolation: isolate;
+  min-width: 315px;
+  height: 60px;
+  border-radius: 7px;
+  background: linear-gradient(270deg, rgba(90,84,153,0) 0%, rgba(90,84,153,0.31) 91.9%, rgba(90,84,153,0) 100%);
+  margin-left: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #FFF;
+  font-size: 14px;
+  font-weight: 700;
+  position: relative;
+  padding: 0 18px 0 36px;
+}
+
+.ft-rate-swords {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  opacity: 0.11;
+  background-image: url(/assets/art/rainH.svg);
+  background-position: center;
+  background-size: 44px 44px;
+  background-repeat: repeat;
+  border-radius: 8px;
+}
+
+.ft-rate-coin {
+  position: absolute;
+  left: -34px;
+  z-index: 2;
+}
+
+@media only screen and (max-width: 1000px) {
+  .ft-container {
+    padding: 32px 16px 24px;
+  }
+  .ft-links-section {
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+  .ft-links {
+    gap: 28px;
+    justify-content: center;
+  }
+  .ft-disclaimer {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+  .ft-divider {
+    width: 100%;
+    height: 1px;
+  }
+  .ft-rate {
+    margin-left: 0;
+    min-width: 0;
+    width: 100%;
+    padding: 0 14px;
+  }
+  .ft-rate-coin {
+    position: static;
+    height: 28px;
+  }
+}

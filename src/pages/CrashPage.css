@@ -1,0 +1,476 @@
+/* Exact 1:1 HugoGambling Crash (from crash_4752c9cb.css) + Glowing Curve & Rocket Motion */
+.cr-container {
+  width: 100%;
+  max-width: 1175px;
+  height: fit-content;
+  box-sizing: border-box;
+  padding: 30px 0;
+  margin: 0 auto;
+}
+
+.cr-header {
+  width: 100%;
+  min-height: 45px;
+  height: 45px;
+  border-radius: 5px 5px 0 0;
+  background: #2B2455;
+  box-shadow: 0 -1.5px 0 0 #413972;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  color: #FFF;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.cr-content {
+  width: 100%;
+  min-height: 575px;
+  height: 575px;
+  display: flex;
+  background: linear-gradient(238deg, #242043 0%, #251F4E 100%);
+}
+
+.cr-footer {
+  width: 100%;
+  min-height: 65px;
+  height: 65px;
+  border-radius: 0 0 5px 5px;
+  background: #1B1639;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9F9AC8;
+}
+
+/* Left Betting Panel (275px) */
+.cr-betting {
+  min-width: 275px;
+  width: 275px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  flex-shrink: 0;
+}
+
+.cr-options {
+  display: flex;
+  width: 100%;
+}
+
+.cr-option {
+  outline: unset;
+  border: unset;
+  flex: 1 1 0;
+  height: 43px;
+  line-height: 43px;
+  text-align: center;
+  background: #413976;
+  box-shadow: 0 1px 0 0 #1B1734, 0 -1px 0 0 #5B509E;
+  font-family: Geogrotesque Wide, sans-serif;
+  color: #ADA3EF;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.cr-option.active {
+  color: #fff;
+  background: #1E1A3A;
+  box-shadow: unset;
+}
+
+.cr-inputs {
+  display: flex;
+  flex-direction: column;
+  padding: 0 10px;
+  gap: 12px;
+}
+
+.cr-split {
+  display: flex;
+  gap: 8px;
+}
+
+.cr-split > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.cr-input-wrapper {
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.cr-input-header {
+  width: 100%;
+  height: 30px;
+  background: #413976;
+  color: #9F9AC8;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+}
+
+.cr-input-container {
+  height: 40px;
+  border-radius: 0 0 3px 3px;
+  border: 1px solid #3E3771;
+  background: #1F1A3C;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+}
+
+.cr-input-container input {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  border: unset;
+  outline: unset;
+  background: unset;
+  color: #fff;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cr-bet-btn {
+  height: 40px;
+  width: 100%;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  transition: all .25s ease;
+}
+
+.cr-bet-btn.active {
+  outline: unset;
+  box-shadow: 0 0 18px rgba(252, 163, 30, 0.22);
+  border-radius: 3px;
+  border: 1px solid #FCA31E;
+  background: rgba(252, 163, 30, 0.25);
+  color: #FCA31E;
+}
+
+.cr-bet-btn.active:hover {
+  background: rgba(252, 163, 30, 0.36);
+  color: #FFD37A;
+}
+
+/* Players Bet List */
+.cr-bets-box {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cr-bets-header {
+  width: 100%;
+  height: 30px;
+  min-height: 30px;
+  color: #9F9AC8;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  background: linear-gradient(238deg, #48428B 0%, #251F4E 100%);
+}
+
+.cr-bets-list {
+  overflow-y: auto;
+  flex: 1;
+  scrollbar-width: none;
+}
+
+.cr-bets-list::-webkit-scrollbar {
+  display: none;
+}
+
+.cr-bet-row {
+  width: 100%;
+  height: 40px;
+  background: #1D183C;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  gap: 8px;
+  font-family: Geogrotesque Wide, sans-serif;
+  color: #FFF;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: opacity .25s ease;
+}
+
+.cr-bet-row:nth-child(2n-1) {
+  background: unset;
+}
+
+.cr-bet-row.crashed {
+  mix-blend-mode: luminosity;
+  opacity: 0.65;
+}
+
+.cr-row-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cr-row-multi {
+  text-shadow: 0 1px 0 rgba(255, 153, 1, 0.30);
+  font-size: 14px;
+  font-weight: 700;
+  background: linear-gradient(37deg, #F90 30.03%, #F9AC39 42.84%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Right End-Dimension Stage */
+.cr-stage {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background-image: url(/assets/art/end.png), radial-gradient(71.59% 50% at 50% 50%, #1e0b38 0, #050114 100%);
+  background-size: cover, cover;
+  background-position: bottom center, center;
+  background-repeat: no-repeat, no-repeat;
+  position: relative;
+  padding: 10px 120px 10px 50px;
+  overflow: hidden;
+}
+
+.cr-stage.shake {
+  animation: crCrashShake .42s cubic-bezier(.36, .07, .19, .97);
+}
+
+.cr-ruler {
+  background: linear-gradient(238deg, rgba(255, 0, 6, 0.15) 0%, rgba(255, 122, 0, 0.15) 100%), #0F0B21;
+  box-shadow: -2px 0 5px 0 rgba(0, 0, 0, 0.35);
+  height: 100%;
+  width: 70px;
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+.cr-canvas-wrap {
+  top: 0;
+  left: 0;
+  z-index: 1;
+  position: absolute;
+  display: flex;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+}
+
+/* History Plates Strip (95x45px exact goldplate / greenplate / silver) */
+.cr-history {
+  width: 100%;
+  height: fit-content;
+  display: flex;
+  overflow: hidden;
+  gap: 10px;
+  position: relative;
+  z-index: 3;
+}
+
+.cr-plate {
+  width: 95px;
+  min-width: 95px;
+  height: 45px;
+  position: relative;
+  z-index: 0;
+  background: url(/assets/icons/goldplate.png);
+  background-size: cover;
+  opacity: 0.5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  animation: fadein .3s ease;
+}
+
+.cr-plate:first-child {
+  opacity: 1;
+}
+
+.cr-plate.gold p {
+  background: linear-gradient(180deg, #FCA31E 42.21%, #FDC470 57.73%, #FFD596 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cr-plate.green {
+  background: url(/assets/icons/greenplate.png);
+  background-size: cover;
+}
+
+.cr-plate.green p {
+  background: linear-gradient(180deg, #6BC349 42.21%, #85DA65 57.73%, #ABFB8C 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cr-plate.silver {
+  filter: grayscale(100%);
+}
+
+.cr-plate.silver p {
+  color: #D6D1E5 !important;
+}
+
+/* Top-left Round Info & Huge 84px Gold Multiplier */
+.cr-round-info {
+  color: #FFF;
+  font-size: 24px;
+  font-weight: 700;
+  position: relative;
+  z-index: 3;
+  margin: 70px 0 0 0;
+  pointer-events: none;
+}
+
+.cr-countdown {
+  color: #FCA31E;
+  font-size: 44px;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  margin-top: 4px;
+}
+
+.cr-multi {
+  background: linear-gradient(37deg, #F90 30.03%, #F9AC39 42.84%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 0 rgba(255, 153, 1, 0.30));
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 84px;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.cr-stage.crashed .cr-multi {
+  background: unset;
+  background-clip: unset;
+  -webkit-background-clip: unset;
+  -webkit-text-fill-color: unset;
+  color: #EC4040;
+  filter: drop-shadow(0 5px 0 #45141B);
+}
+
+/* Dragon / Rocket Container */
+.cr-dragon {
+  bottom: -40px;
+  left: -40px;
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.cr-dragon-bob {
+  animation: crRocketHover 1.6s ease-in-out infinite;
+}
+
+@keyframes crRocketHover {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes crCrashShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-7px, 3px); }
+  40% { transform: translate(7px, -3px); }
+  60% { transform: translate(-5px, 2px); }
+  80% { transform: translate(4px, -2px); }
+}
+
+@media only screen and (max-width: 1000px) {
+  .cr-container {
+    padding-bottom: 90px;
+  }
+}
+
+@media only screen and (max-width: 800px) {
+  .cr-container {
+    padding-top: 16px;
+  }
+  .cr-header {
+    min-height: 38px;
+    height: 38px;
+    font-size: 14px;
+    padding: 0 14px;
+  }
+  .cr-content {
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+  .cr-stage {
+    order: -1;
+    height: 300px;
+    padding: 10px 14px;
+  }
+  .cr-dragon {
+    left: 0;
+    bottom: -8px;
+  }
+  .cr-dragon video,
+  .cr-dragon img {
+    zoom: 0.4;
+  }
+  .cr-round-info {
+    margin-top: 28px;
+    font-size: 16px;
+  }
+  .cr-countdown {
+    font-size: 30px;
+  }
+  .cr-multi {
+    font-size: 52px;
+  }
+  .cr-betting {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    gap: 12px;
+  }
+  .cr-bets-box {
+    max-height: 300px;
+  }
+  .cr-footer {
+    min-height: 36px;
+    height: auto;
+    padding: 10px 14px;
+  }
+}
