@@ -55,7 +55,7 @@ const PlinkoBallEl: React.FC<{ ball: ActiveBall }> = ({ ball }) => {
       sum += dir;
       const nx = (2 * sum - (r + 1)) * (H_GAP / 2);
       const isLast = r === ball.rows - 1;
-      const ny = isLast ? ball.rows * V_GAP + 40 : (r + 1) * V_GAP + 28;
+      const ny = isLast ? ball.rows * V_GAP + 46 : (r + 1) * V_GAP + 28;
       const mx = (cx + nx) / 2;
       const my = cy - 13;
       frames.push({ transform: `translate(${mx}px, ${my}px) scale(1.04)`, easing: 'ease-in' });
@@ -193,9 +193,12 @@ export const PlinkoPage: React.FC = () => {
     if (aliveRef.current) setAutoRunning(false);
   };
 
-  const boardW = (rows + 1) * H_GAP;
-  const boardH = (rows + 1) * V_GAP + 62;
-  const scale = Math.max(0.45, Math.min(1.18, (wrapW - 44) / boardW));
+  const boardW = (rows + 1) * H_GAP + 20;
+  const slotsTop = rows * V_GAP + 46;
+  const boardH = slotsTop + 36;
+  const maxBoardH = 490;
+  const scale = Math.max(0.45, Math.min(1.12, (wrapW - 36) / boardW, maxBoardH / boardH));
+  const scaledH = Math.ceil(boardH * scale);
 
   return (
     <div className="xg-page dlp-page">
@@ -348,7 +351,7 @@ export const PlinkoPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="pk2-board-center" style={{ height: Math.max(360, boardH * scale + 24) }}>
+          <div className="pk2-board-center" style={{ height: scaledH + 20, minHeight: scaledH + 20 }}>
             <div
               className="pk2-board-scaled"
               style={{
@@ -382,7 +385,8 @@ export const PlinkoPage: React.FC = () => {
                     style={{
                       width: H_GAP - 4,
                       left: `calc(50% + ${xPos}px)`,
-                      top: rows * V_GAP + 44,
+                      top: slotsTop,
+                      fontSize: rows === 16 && m >= 100 ? 9.5 : 11,
                     }}
                   >
                     {m}x
