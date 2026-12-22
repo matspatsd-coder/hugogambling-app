@@ -191,8 +191,9 @@ interface DispState {
   under: UnoCardObj | null;
   topRot?: number;
   color: string | null;
+  dir: number;
   hand: UnoCardObj[];
-  counts: [number, number];
+  counts: number[];
   drawCount: number;
   turn: number | null;
 }
@@ -216,6 +217,7 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
   const discardRef = useRef<HTMLDivElement>(null);
   const myFanRef = useRef<HTMLDivElement>(null);
   const oppFanRef = useRef<HTMLDivElement>(null);
+  const seatCardRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   const [disp, setDispState] = useState<DispState | null>(null);
   const dispRef = useRef<DispState | null>(null);
@@ -224,6 +226,7 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
       top: null,
       under: null,
       color: null,
+      dir: 1,
       hand: [],
       counts: [0, 0],
       drawCount: 108,
@@ -285,21 +288,28 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
     });
   }, [subscribeWs, gameId, fetchGame]);
 
+  const P: any[] = useMemo(() => (Array.isArray(game?.players) ? game.players : []), [game?.players]);
+  const playerCount = Math.max(2, P.length || game?.max_players || 2);
+  const isMulti = playerCount > 2;
   const me: number | null = game?.you ?? null;
-  const isPlayer = me === 0 || me === 1;
+  const isPlayer = me !== null && me >= 0 && me < playerCount;
   const B = isPlayer ? me : 0;
-  const T = 1 - B;
+  const T = (B + 1) % playerCount;
+  const oppOrder = useMemo(
+    () => Array.from({ length: Math.max(1, playerCount - 1) }, (_, i) => (B + 1 + i) % playerCount),
+    [B, playerCount]
+  );
   const st = useMemo(() => game?.state || {}, [game?.state]);
   const playing = game?.status === 'playing';
   const finished = game?.status === 'finished';
   const events = useMemo(() => playEvents(game?.log), [game?.log]);
   const wide = TW >= 640;
-  const handSize = wide ? 'lg' : 'md';
-  const cw = wide ? 92 : 72;
+  const handSize = isMulti ? 'md' : wide ? 'lg' : 'md';
+  const cw = isMulti ? 72 : wide ? 92 : 72;
   const seed = hashStr(gameId || 'uno');
 
-  const latest = useRef({ st, events, finished, B, T, isPlayer });
-  latest.current = { st, events, finished, B, T, isPlayer };
+  const latest = useRef({ st, events, finished, B, T, isPlayer, P, playerCount, isMulti });
+  latest.current = { st, events, finished, B, T, isPlayer, P, playerCount, isMulti };
 
   const flyDone = useCallback((id: string) => {
     setFlies((fs) => fs.filter((f) => f.id !== id));
@@ -331,11 +341,13 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
 
   const handTarget = useCallback(
     (side: number): BoxRect | null => {
-      const isMe = side === latest.current.B;
-      const rc = rectOf(isMe ? myFanRef.current : oppFanRef.current);
+      const L = latest.current;
+      const isMe = side === L.B;
+      const el = isMe ? myFanRef.current : L.isMulti ? seatCardRefs.current[side] || null : oppFanRef.current;
+      const rc = rectOf(el);
       if (!rc) return null;
-      const w = isMe ? cw : 50;
-      const h = isMe ? (cw * 136) / 92 : 74;
+      const w = isMe ? cw : L.isMulti ? 42 : 50;
+      const h = isMe ? (cw * 136) / 92 : L.isMulti ? 62 : 74;
       const x = isMe ? rc.x + rc.w / 2 + Math.min(rc.w / 2 - w / 2, 40) : rc.x + rc.w / 2;
       return { x: x - w / 2, y: rc.y + rc.h / 2 - h / 2, w, h };
     },
@@ -362,13 +374,15 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
     const L = latest.current;
     const s = L.st;
     if (!s || !s.top) return;
-    const counts = s.hand_counts || [0, 0];
+    const rawCounts: number[] = Array.isArray(s.hand_counts) ? s.hand_counts : [];
+    const counts = Array.from({ length: L.playerCount }, (_, i) => Number(rawCounts[i] || 0));
     setDisp({
       top: s.top,
       color: s.color,
+      dir: s.dir === -1 ? -1 : 1,
       under: s.under || dispRef.current?.under || null,
       hand: L.isPlayer ? sortHand(s.hand) : [],
-      counts: [counts[0] || 0, counts[1] || 0],
+      counts,
       drawCount: Number(s.draw_pile) || 0,
       turn: s.turn,
     });
@@ -377,77 +391,141 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
   const intro = useCallback(async () => {
     const L = latest.current;
     const s = L.st;
-    const pairs: number[][] = Array.isArray(s.dice) && s.dice.length ? s.dice : [[6, 1]];
+    const n = L.playerCount;
     const finalHand: UnoCardObj[] = L.isPlayer ? s.hand || [] : [];
-    setDisp({ top: null, color: null, under: null, hand: [], counts: [0, 0], drawCount: 108, turn: null });
-    for (let i = 0; i < pairs.length; i += 1) {
-      const [a, b] = pairs[i];
-      const last = i === pairs.length - 1;
-      setDice({ a, b, rolling: true, i });
-      dlSfx.diceRoll(last ? 0.7 : 0.55);
-      await sleep(last ? 680 : 520);
-      if (!alive.current) return;
-      dlSfx.diceLand();
-      setDice({ a, b, rolling: false, i, winner: last ? s.starter : null });
-      await sleep(last ? 280 : 200);
+    const zeroCounts = Array.from({ length: n }, () => 0);
+    setDisp({ top: null, color: null, dir: 1, under: null, hand: [], counts: zeroCounts, drawCount: 108, turn: null });
+
+    if (!L.isMulti) {
+      const pairs: number[][] = Array.isArray(s.dice) && s.dice.length ? s.dice : [[6, 1]];
+      for (let i = 0; i < pairs.length; i += 1) {
+        const [a, b] = pairs[i];
+        const last = i === pairs.length - 1;
+        setDice({ a, b, rolling: true, i });
+        dlSfx.diceRoll(last ? 0.7 : 0.55);
+        await sleep(last ? 680 : 520);
+        if (!alive.current) return;
+        dlSfx.diceLand();
+        setDice({ a, b, rolling: false, i, winner: last ? s.starter : null });
+        await sleep(last ? 280 : 200);
+      }
+      setDice(null);
+      dlSfx.shuffle();
+      await nextFrame();
+      const from = at(rectOf(drawRef.current));
+      const jobs: Promise<void>[] = [];
+      let mine = 0;
+      for (let k = 0; k < 14; k += 1) {
+        const side = k % 2;
+        const isMe = side === L.B;
+        const tg = handTarget(side);
+        const card = isMe && L.isPlayer ? finalHand[mine] || null : null;
+        if (isMe && L.isPlayer) mine += 1;
+        const delay = k * 72;
+        jobs.push(
+          fly({ card, flip: Boolean(card), from, to: at(tg, isMe ? 0 : 180), dur: 280, delay, arc: 28 }).then(() => {
+            if (!alive.current) return;
+            dlSfx.cardSlide(isMe ? -0.2 : 0.2);
+            setDisp((d) => {
+              const counts = d.counts.slice();
+              counts[side] = (counts[side] || 0) + 1;
+              return {
+                counts,
+                drawCount: Math.max(0, d.drawCount - 1),
+                hand: card ? sortHand([...d.hand, card]) : d.hand,
+              };
+            });
+          })
+        );
+      }
+      await Promise.all(jobs);
+    } else {
+      const starterName = L.P[s.starter]?.username || `Seat #${(s.starter ?? 0) + 1}`;
+      say(`⚡ ${n}-Player Table · ${starterName} starts!`, 1400);
+      dlSfx.shuffle();
+      await nextFrame();
+      const from = at(rectOf(drawRef.current));
+      const jobs: Promise<void>[] = [];
+      // Deal 7 crisp visual cards to YOU + 2 rapid fanned waves to each opponent (keeps 10P deal silky 60fps!)
+      let step = 0;
+      const myCount = L.isPlayer ? finalHand.length : 0;
+      for (let cIdx = 0; cIdx < myCount; cIdx += 1) {
+        const card = finalHand[cIdx];
+        const delay = step * 48;
+        step += 1;
+        jobs.push(
+          fly({ card, flip: true, from, to: at(handTarget(L.B), 0), dur: 240, delay, arc: 24 }).then(() => {
+            if (!alive.current) return;
+            dlSfx.cardSlide(-0.2);
+            setDisp((d) => {
+              const counts = d.counts.slice();
+              counts[L.B] = (counts[L.B] || 0) + 1;
+              return {
+                counts,
+                drawCount: Math.max(0, d.drawCount - 1),
+                hand: sortHand([...d.hand, card]),
+              };
+            });
+          })
+        );
+      }
+      for (let wave = 0; wave < 2; wave += 1) {
+        for (let sIdx = 0; sIdx < n; sIdx += 1) {
+          if (L.isPlayer && sIdx === L.B) continue;
+          const delay = 80 + wave * 180 + sIdx * 28;
+          const addCards = wave === 0 ? 3 : 4;
+          jobs.push(
+            fly({ card: null, flip: false, from, to: at(handTarget(sIdx), 180), dur: 220, delay, arc: 22 }).then(() => {
+              if (!alive.current) return;
+              if (wave === 0) dlSfx.cardSlide(0.2);
+              setDisp((d) => {
+                const counts = d.counts.slice();
+                counts[sIdx] = Math.min(7, (counts[sIdx] || 0) + addCards);
+                return {
+                  counts,
+                  drawCount: Math.max(0, d.drawCount - addCards),
+                };
+              });
+            })
+          );
+        }
+      }
+      await Promise.all(jobs);
     }
-    setDice(null);
-    dlSfx.shuffle();
-    await nextFrame();
-    const from = at(rectOf(drawRef.current));
-    const jobs: Promise<void>[] = [];
-    let mine = 0;
-    for (let k = 0; k < 14; k += 1) {
-      const side = k % 2;
-      const isMe = side === L.B;
-      const tg = handTarget(side);
-      const card = isMe && L.isPlayer ? finalHand[mine] || null : null;
-      if (isMe && L.isPlayer) mine += 1;
-      const delay = k * 72;
-      jobs.push(
-        fly({ card, flip: Boolean(card), from, to: at(tg, isMe ? 0 : 180), dur: 280, delay, arc: 28 }).then(() => {
-          if (!alive.current) return;
-          dlSfx.cardSlide(isMe ? -0.2 : 0.2);
-          setDisp((d) => {
-            const counts: [number, number] = [d.counts[0], d.counts[1]];
-            counts[side] += 1;
-            return {
-              counts,
-              drawCount: Math.max(0, d.drawCount - 1),
-              hand: card ? sortHand([...d.hand, card]) : d.hand,
-            };
-          });
-        })
-      );
-    }
-    await Promise.all(jobs);
+
     if (!alive.current) return;
-    await fly({ card: s.top, flip: true, from, to: at(rectOf(discardRef.current), (seed % 9) - 4), dur: 280, arc: 20 });
+    await fly({ card: s.top, flip: true, from: at(rectOf(drawRef.current)), to: at(rectOf(discardRef.current), (seed % 9) - 4), dur: 260, arc: 20 });
     if (!alive.current) return;
     dlSfx.cardPlace();
     syncFromState();
-  }, [setDisp, rectOf, handTarget, fly, syncFromState, seed]);
+  }, [setDisp, rectOf, handTarget, fly, syncFromState, say, seed]);
 
   const playGroup = useCallback(
     async (group: { events: any[] }, newCards: UnoCardObj[]) => {
       const L = latest.current;
       const evs = group.events;
+      const fast = L.isMulti;
+      const ultraFast = L.playerCount >= 7;
+      const nameOf = (sIdx: number) =>
+        L.isPlayer && sIdx === L.B ? 'You' : L.P[sIdx]?.username || `Seat #${sIdx + 1}`;
+
       for (let i = 0; i < evs.length; i += 1) {
         const e = evs[i];
         if (!alive.current) return;
         const side = Number(e.side);
         const isMe = L.isPlayer && side === L.B;
+        const actor = nameOf(side);
         setDisp({ turn: side });
 
         if (e.t === 'draw') {
           const card = isMe ? newCards.shift() || null : null;
           const from = at(rectOf(drawRef.current));
           dlSfx.cardSlide(isMe ? -0.3 : 0.3);
-          await fly({ card, flip: Boolean(card), from, to: at(handTarget(side), isMe ? 0 : 180), dur: 380, arc: 32 });
+          await fly({ card, flip: Boolean(card), from, to: at(handTarget(side), isMe ? 0 : 180), dur: ultraFast ? 170 : fast ? 230 : 380, arc: 28 });
           if (!alive.current) return;
           setDisp((d) => {
-            const counts: [number, number] = [d.counts[0], d.counts[1]];
-            counts[side] += 1;
+            const counts = d.counts.slice();
+            counts[side] = (counts[side] || 0) + 1;
             return {
               counts,
               drawCount: Math.max(0, d.drawCount - 1),
@@ -458,10 +536,10 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
             const waiting = card && latest.current.st?.drawn?.id === card.id && latest.current.st.turn === side;
             say(waiting ? 'Playable card drawn — play it or keep it!' : 'You drew a card', waiting ? 1700 : 1100);
           } else {
-            say('Opponent drew a card', 1000);
+            say(`${actor} drew a card`, fast ? 800 : 1000);
           }
         } else if (e.t === 'pass') {
-          say(isMe ? 'You kept the card' : 'Opponent passed', 1000);
+          say(isMe ? 'You kept the card' : `${actor} kept card`, 900);
         } else if (e.t === 'play') {
           const card: UnoCardObj = e.card;
           let from: FlyPt;
@@ -473,46 +551,74 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
             from = at(handTarget(side), 180);
           }
           setDisp((d) => {
-            const counts: [number, number] = [d.counts[0], d.counts[1]];
-            counts[side] = Math.max(0, counts[side] - 1);
+            const counts = d.counts.slice();
+            counts[side] = Math.max(0, (counts[side] || 0) - 1);
             return { counts };
           });
           const rot = ((seed + UID * 7) % 21) - 10;
           dlSfx.cardSlide(isMe ? -0.2 : 0.2);
-          await fly({ card, flip: !isMe, from, to: at(rectOf(discardRef.current), rot), dur: 340, arc: 44 });
+          await fly({ card, flip: !isMe, from, to: at(rectOf(discardRef.current), rot), dur: ultraFast ? 165 : fast ? 220 : 340, arc: 38 });
           if (!alive.current) return;
           dlSfx.cardPlace();
-          setDisp((d) => ({ under: d.top, top: card, topRot: rot, color: e.color || card.color }));
+          setDisp((d) => ({
+            under: d.top,
+            top: card,
+            topRot: rot,
+            color: e.color || card.color,
+            dir: e.dir === -1 ? -1 : e.dir === 1 ? 1 : d.dir,
+          }));
           const v = card.value;
           const col = UNO_COLORS[e.color] || '#fff';
-          if (v === 'skip' || v === 'reverse') {
+          if (v === 'reverse') {
             dlSfx.skip();
-            addFx({ kind: v, color: col }, 800);
-            say(`${isMe ? 'You go' : 'Opponent goes'} again!`, 1000);
-            await sleep(220);
+            addFx({ kind: 'reverse', color: col }, 750);
+            if (L.playerCount === 2) {
+              say(`${isMe ? 'You go' : `${actor} goes`} again!`, 950);
+            } else {
+              say(`${actor} reversed → ${e.dir === -1 ? '↺ Counter-Clockwise' : '↻ Clockwise'}!`, 1100);
+            }
+            await sleep(ultraFast ? 60 : fast ? 120 : 220);
+          } else if (v === 'skip') {
+            dlSfx.skip();
+            addFx({ kind: 'skip', color: col }, 750);
+            if (typeof e.skipped === 'number') {
+              addFx({ kind: 'skipped', side: e.skipped }, 900);
+              say(`${nameOf(e.skipped)} skipped!`, 950);
+            } else {
+              say(`${isMe ? 'You go' : `${actor} goes`} again!`, 950);
+            }
+            await sleep(ultraFast ? 60 : fast ? 120 : 220);
           } else if (v === 'draw2' || v === 'wild4') {
-            addFx({ kind: v, color: col }, 800);
+            addFx({ kind: v, color: col }, 750);
           }
           if (card.color === 'wild') {
-            addFx({ kind: 'wheel', color: col }, 900);
-            say(`Wild Color → ${COLOR_NAME[e.color] || e.color}`, 1200);
+            addFx({ kind: 'wheel', color: col }, 850);
+            say(`${actor} chose ${COLOR_NAME[e.color] || e.color}`, 1050);
           }
         } else if (e.t === 'penalty') {
-          const n = Math.max(0, Math.min(8, Number(e.count) || 0));
-          if (!n) continue;
-          dlSfx.penalty(Math.min(4, n));
+          const nPen = Math.max(0, Math.min(8, Number(e.count) || 0));
+          if (!nPen) continue;
+          dlSfx.penalty(Math.min(4, nPen));
           const isTargetMe = L.isPlayer && side === L.B;
           const from = at(rectOf(drawRef.current));
           const jobs: Promise<void>[] = [];
-          for (let k = 0; k < n; k += 1) {
+          for (let k = 0; k < nPen; k += 1) {
             const card = isTargetMe ? newCards.shift() || null : null;
             jobs.push(
-              fly({ card, flip: Boolean(card), from, to: at(handTarget(side), isTargetMe ? 0 : 180), dur: 320, delay: k * 150, arc: 28 }).then(() => {
+              fly({
+                card,
+                flip: Boolean(card),
+                from,
+                to: at(handTarget(side), isTargetMe ? 0 : 180),
+                dur: ultraFast ? 160 : fast ? 210 : 320,
+                delay: k * (ultraFast ? 55 : fast ? 85 : 150),
+                arc: 24,
+              }).then(() => {
                 if (!alive.current) return;
                 dlSfx.cardSlide(isTargetMe ? -0.3 : 0.3);
                 setDisp((d) => {
-                  const counts: [number, number] = [d.counts[0], d.counts[1]];
-                  counts[side] += 1;
+                  const counts = d.counts.slice();
+                  counts[side] = (counts[side] || 0) + 1;
                   return {
                     counts,
                     drawCount: Math.max(0, d.drawCount - 1),
@@ -522,11 +628,13 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
               })
             );
           }
-          addFx({ kind: 'plus', n, side }, 900);
+          addFx({ kind: 'plus', n: nPen, side }, 900);
+          say(`${nameOf(side)} draws +${nPen}!`, 950);
           await Promise.all(jobs);
         } else if (e.t === 'uno') {
           dlSfx.unoCall();
           addFx({ kind: 'uno', side }, 1150);
+          say(`🔥 ${actor} shouted UNO!`, 1150);
         }
       }
     },
@@ -544,7 +652,8 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
       while (alive.current) {
         const gs = groupsOf(latest.current.events);
         if (seenCount.current >= gs.length) break;
-        if (gs.length - seenCount.current > 3) {
+        const maxBacklog = latest.current.isMulti ? 6 : 3;
+        if (gs.length - seenCount.current > maxBacklog) {
           seenCount.current = gs.length;
           syncFromState();
           continue;
@@ -645,7 +754,13 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
   if (game.status === 'waiting') {
     return (
       <div className="xg-page dlp-page">
-        <DlPvpWaitingRoom kind="uno" routeBase={UNO_PATH} title="UNO 1v1" game={game} onRefresh={fetchGame} />
+        <DlPvpWaitingRoom
+          kind="uno"
+          routeBase={UNO_PATH}
+          title={playerCount > 2 ? `UNO (${playerCount}P)` : 'UNO'}
+          game={game}
+          onRefresh={fetchGame}
+        />
       </div>
     );
   }
@@ -662,13 +777,13 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
     );
   }
 
-  const P = [game.players?.[0], game.players?.[1]];
   const d: DispState = disp || {
     top: st.top,
     under: st.under || null,
     color: st.color,
+    dir: st.dir === -1 ? -1 : 1,
     hand: isPlayer ? sortHand(st.hand) : [],
-    counts: st.hand_counts || [0, 0],
+    counts: Array.isArray(st.hand_counts) ? st.hand_counts : Array.from({ length: playerCount }, () => 0),
     drawCount: st.draw_pile || 0,
     turn: st.turn,
   };
@@ -682,6 +797,12 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
   const iWon = isPlayer && winner === me;
   const finalHands = finished ? st.final_hands || null : null;
   const curColor = UNO_COLORS[d.color || 'wild'] || '#937eec';
+  const curDir = d.dir === -1 ? -1 : 1;
+  const activeTurn = anim ? d.turn : st.turn;
+  const nextSeatIdx =
+    activeTurn !== null && activeTurn !== undefined
+      ? (((activeTurn + curDir) % playerCount) + playerCount) % playerCount
+      : null;
 
   async function act(move: 'play' | 'draw' | 'pass', cardId: number | null = null, color: string | null = null) {
     if (!canAct) return;
@@ -723,10 +844,10 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
     setRematching(true);
     dlSfx.chip();
     try {
-      const vsBot = Boolean(P[1 - (me ?? 0)]?.is_bot);
+      const hasAnyBot = P.some((pl) => pl?.is_bot);
       const res = await apiFetch('/api/dl-pvp/uno/create', {
         method: 'POST',
-        body: JSON.stringify({ amount: game.bet, vsBot }),
+        body: JSON.stringify({ amount: game.bet, maxPlayers: playerCount, vsBot: hasAnyBot }),
       });
       if (typeof res.balance === 'number') setBalanceLocal(res.balance);
       if (res?.game?.game_id) navigate(`${UNO_PATH}/${res.game.game_id}`);
@@ -743,12 +864,12 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
   const overlap = hand.length > 1 ? Math.max(cw * 0.18, Math.min(cw - 12, cw - (fanW - cw) / (hand.length - 1))) : 0;
   const oppCount = d.counts[T] || 0;
   const oppShown = Math.min(oppCount, 14);
-  const oppCards: UnoCardObj[] | null = finalHands ? finalHands[T] || null : null;
+  const oppCards: UnoCardObj[] | null = !isMulti && finalHands ? finalHands[T] || null : null;
   const oppOverlap = oppCards && oppCards.length > 1 ? Math.max(24, Math.min(44, 50 - (fanW - 50) / (oppCards.length - 1))) : 0;
 
   const seat = (side: number) => {
     const p = P[side];
-    const turnNow = playing && !ended && (anim ? d.turn === side : st.turn === side);
+    const turnNow = playing && !ended && activeTurn === side;
     const count = d.counts[side] || 0;
     return (
       <div className={`uno-seat ${turnNow ? 'uno-seat--turn' : ''}`}>
@@ -757,7 +878,7 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
         </div>
         <div style={{ minWidth: 0 }}>
           <div className="uno-seat-name">
-            <span>{p?.username || 'Player'}</span>
+            <span>{p?.username || `Player #${side + 1}`}</span>
             {p?.is_bot && <span className="dl-bot-tag">BOT</span>}
             {me === side && <span className="dl-you-tag">YOU</span>}
           </div>
@@ -777,13 +898,15 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
       <div className="xg-topbar">
         <div className="xg-title-row">
           <img src="/assets/icons/uno.svg" width={26} height={26} alt="" />
-          <h1>UNO 1v1</h1>
-          <span className="xg-rtp-pill">108-CARD DECK · FIRST TO 0 WINS · 1.88x</span>
+          <h1>{isMulti ? `UNO · ${playerCount} PLAYERS` : 'UNO'}</h1>
+          <span className="xg-rtp-pill">
+            {playerCount}P · FIRST TO 0 WINS ALL · {playerCount}x POT
+          </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span className="xg-chip">
             <img src="/assets/icons/coin.png" width={14} height={14} alt="" />
-            POT <strong className="gold">{formatGems(game.payout)}</strong>
+            WINNER TAKES ALL <strong className="gold">{formatGems(game.payout)}</strong>
           </span>
           <Link to={UNO_PATH} className="bevel" style={{ padding: '7px 14px', fontSize: 12, fontWeight: 800 }}>
             ← LOBBY
@@ -791,68 +914,155 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
         </div>
       </div>
 
-      <div ref={setTableEl} className="uno-table">
+      <div ref={setTableEl} className={`uno-table ${isMulti ? 'uno-table--multi' : ''}`}>
         <div className="uno-felt" />
         <div className="uno-table-inner">
-          {/* Top opponent seat */}
-          <div className="uno-top-row">
-            {seat(T)}
-            {fx
-              .filter((f) => (f.kind === 'uno' || f.kind === 'plus') && f.side === T)
-              .map((f) =>
-                f.kind === 'uno' ? (
-                  <div key={f.id} className="uno-shout" style={{ top: '125%' }}>
-                    UNO!
+          {isMulti ? (
+            /* 3–10 Player Opponents Ring Grid (Clockwise Turn Order) */
+            <div className="uno-opps-grid">
+              {oppOrder.map((side) => {
+                const p = P[side];
+                const count = d.counts[side] || 0;
+                const turnNow = playing && !ended && activeTurn === side;
+                const isNext = playing && !ended && nextSeatIdx === side && !turnNow;
+                const isWinSeat = ended && winner === side;
+                const miniBacks = Math.min(4, count);
+                const seatFx = fx.filter((f) => ['uno', 'plus', 'skipped'].includes(f.kind) && f.side === side);
+                return (
+                  <div
+                    key={side}
+                    ref={(el) => {
+                      seatCardRefs.current[side] = el;
+                    }}
+                    className={`uno-opp-card ${turnNow ? 'is-turn' : ''} ${isNext ? 'is-next' : ''} ${isWinSeat ? 'is-winner' : ''}`}
+                  >
+                    <div className="uno-opp-top">
+                      <div className="uno-opp-avatar-ring">
+                        <Avatar username={p?.username || '?'} xp={p?.xp || 0} size={28} />
+                      </div>
+                      <div className="uno-opp-info">
+                        <div className="uno-opp-name">
+                          <span className="uno-opp-seat-num">#{side + 1}</span>
+                          <span className="uno-opp-uname" title={p?.username || `Seat #${side + 1}`}>
+                            {p?.username || `Seat #${side + 1}`}
+                          </span>
+                          {p?.is_bot && <span className="dl-bot-tag uno-opp-bot">BOT</span>}
+                        </div>
+                        <div className="uno-opp-sub">
+                          <span className={`uno-count ${count === 1 && !ended ? 'uno-count--one' : ''}`}>
+                            {isWinSeat ? '🏆 WIN' : count === 1 && !ended ? '1 · UNO!' : `${count}c`}
+                          </span>
+                          <div className="uno-opp-mini-cards" aria-hidden="true">
+                            {Array.from({ length: miniBacks }, (_, k) => (
+                              <span key={k} className="uno-mini-back" style={{ marginLeft: k ? -8 : 0 }} />
+                            ))}
+                          </div>
+                          {turnNow && <span className="uno-turn-lbl">TURN</span>}
+                          {isNext && <span className="uno-next-lbl">NEXT</span>}
+                        </div>
+                      </div>
+                    </div>
+                    {seatFx.map((f) =>
+                      f.kind === 'uno' ? (
+                        <div key={f.id} className="uno-shout uno-shout--sm">
+                          UNO!
+                        </div>
+                      ) : f.kind === 'skipped' ? (
+                        <div key={f.id} className="uno-burst uno-burst--sm" style={{ '--uc': '#fca31e' } as React.CSSProperties}>
+                          ⊘
+                        </div>
+                      ) : (
+                        <div key={f.id} className="uno-burst uno-burst--sm" style={{ '--uc': '#ff5141' } as React.CSSProperties}>
+                          +{f.n}
+                        </div>
+                      )
+                    )}
                   </div>
-                ) : (
-                  <div key={f.id} className="uno-burst" style={{ left: '50%', top: '125%', '--uc': '#ff5141', fontSize: 44 } as React.CSSProperties}>
-                    +{f.n}
-                  </div>
-                )
-              )}
-          </div>
+                );
+              })}
+            </div>
+          ) : (
+            <>
+              {/* Classic 1v1 Top Opponent Seat */}
+              <div className="uno-top-row">
+                {seat(T)}
+                {fx
+                  .filter((f) => (f.kind === 'uno' || f.kind === 'plus') && f.side === T)
+                  .map((f) =>
+                    f.kind === 'uno' ? (
+                      <div key={f.id} className="uno-shout" style={{ top: '125%' }}>
+                        UNO!
+                      </div>
+                    ) : (
+                      <div key={f.id} className="uno-burst" style={{ left: '50%', top: '125%', '--uc': '#ff5141', fontSize: 44 } as React.CSSProperties}>
+                        +{f.n}
+                      </div>
+                    )
+                  )}
+              </div>
 
-          {/* Opponent fan */}
-          <div className="uno-fan-wrap">
-            <div ref={oppFanRef} style={{ minWidth: 60, minHeight: 74, display: 'flex', justifyContent: 'center' }}>
-              {oppCards ? (
-                <div className="uno-fan">
-                  {oppCards.map((c, i) => (
-                    <div
-                      key={c.id}
-                      className="uno-slot"
-                      style={{
-                        marginLeft: i ? -oppOverlap : 0,
-                        transform: `rotate(${(i - (oppCards.length - 1) / 2) * 3}deg)`,
-                      }}
-                    >
-                      <UnoCard card={c} size="sm" />
+              {/* Classic 1v1 Opponent Fan */}
+              <div className="uno-fan-wrap">
+                <div ref={oppFanRef} style={{ minWidth: 60, minHeight: 74, display: 'flex', justifyContent: 'center' }}>
+                  {oppCards ? (
+                    <div className="uno-fan">
+                      {oppCards.map((c, i) => (
+                        <div
+                          key={c.id}
+                          className="uno-slot"
+                          style={{
+                            marginLeft: i ? -oppOverlap : 0,
+                            transform: `rotate(${(i - (oppCards.length - 1) / 2) * 3}deg)`,
+                          }}
+                        >
+                          <UnoCard card={c} size="sm" />
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="uno-fan">
-                  {Array.from({ length: oppShown }, (_, i) => (
-                    <div
-                      key={i}
-                      className="uno-slot"
-                      style={{
-                        marginLeft: i ? (oppShown > 9 ? -38 : -30) : 0,
-                        transform: `rotate(${180 + (i - (oppShown - 1) / 2) * 3}deg) translateY(${Math.abs(i - (oppShown - 1) / 2) * 1.5}px)`,
-                      }}
-                    >
-                      <UnoBack size="sm" />
+                  ) : (
+                    <div className="uno-fan">
+                      {Array.from({ length: oppShown }, (_, i) => (
+                        <div
+                          key={i}
+                          className="uno-slot"
+                          style={{
+                            marginLeft: i ? (oppShown > 9 ? -38 : -30) : 0,
+                            transform: `rotate(${180 + (i - (oppShown - 1) / 2) * 3}deg) translateY(${Math.abs(i - (oppShown - 1) / 2) * 1.5}px)`,
+                          }}
+                        >
+                          <UnoBack size="sm" />
+                        </div>
+                      ))}
+                      {oppCount > oppShown && (
+                        <span className="uno-count" style={{ alignSelf: 'center', marginLeft: 8 }}>
+                          +{oppCount - oppShown}
+                        </span>
+                      )}
                     </div>
-                  ))}
-                  {oppCount > oppShown && (
-                    <span className="uno-count" style={{ alignSelf: 'center', marginLeft: 8 }}>
-                      +{oppCount - oppShown}
-                    </span>
                   )}
                 </div>
+              </div>
+            </>
+          )}
+
+          {isMulti && playing && !ended && (
+            <div className="uno-dir-bar">
+              <span className={`uno-dir-pill ${curDir === -1 ? 'rev' : ''}`}>
+                <i className="uno-dir-arrow">{curDir === -1 ? '↺' : '↻'}</i>
+                {curDir === -1 ? 'COUNTER-CLOCKWISE' : 'CLOCKWISE'}
+              </span>
+              {activeTurn !== null && activeTurn !== undefined && (
+                <span className="uno-dir-turn">
+                  NOW: <strong>{activeTurn === me ? 'YOU' : P[activeTurn]?.username || `Seat #${activeTurn + 1}`}</strong>
+                  {nextSeatIdx !== null && (
+                    <>
+                      {' '}· NEXT: <span>{nextSeatIdx === me ? 'YOU' : P[nextSeatIdx]?.username || `Seat #${nextSeatIdx + 1}`}</span>
+                    </>
+                  )}
+                </span>
               )}
             </div>
-          </div>
+          )}
 
           {/* Center Draw & Discard Piles */}
           <div className="uno-center-zone">
@@ -887,8 +1097,8 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
               ref={drawRef}
               className={`uno-pile ${mustDraw && canDraw && canAct ? 'uno-pile--live' : ''} ${canDraw && !mustDraw && canAct ? 'uno-pile--opt' : ''}`}
               style={{
-                width: wide ? 92 : 72,
-                height: wide ? 136 : 106,
+                width: isMulti || !wide ? 72 : 92,
+                height: isMulti || !wide ? 106 : 136,
                 display: dice ? 'none' : undefined,
               }}
               onClick={() => {
@@ -899,7 +1109,7 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
               {[2, 1, 0].map((k) => (
                 <UnoBack
                   key={k}
-                  size={wide ? 'lg' : 'md'}
+                  size={isMulti || !wide ? 'md' : 'lg'}
                   style={{ transform: `translate(${-k * 2}px, ${-k * 2}px)` }}
                 />
               ))}
@@ -910,21 +1120,21 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
               <div
                 ref={discardRef}
                 className="uno-discard"
-                style={{ width: wide ? 112 : 92, height: wide ? 164 : 136, '--uc': curColor } as React.CSSProperties}
+                style={{ width: isMulti || !wide ? 92 : 112, height: isMulti || !wide ? 136 : 164, '--uc': curColor } as React.CSSProperties}
               >
                 <div className="uno-discard__halo" />
                 {d.under && (
                   <div className="uno-discard__under" style={{ transform: 'rotate(-7deg)', opacity: 0.85 }}>
-                    <UnoCard card={d.under} size={wide ? 'xl' : 'lg'} />
+                    <UnoCard card={d.under} size={isMulti || !wide ? 'lg' : 'xl'} />
                   </div>
                 )}
                 {d.top && (
                   <div style={{ position: 'absolute', inset: 0, transform: `rotate(${d.topRot || 0}deg)` }}>
-                    <UnoCard card={d.top} size={wide ? 'xl' : 'lg'} />
+                    <UnoCard card={d.top} size={isMulti || !wide ? 'lg' : 'xl'} />
                   </div>
                 )}
                 {fx
-                  .filter((f) => !['uno', 'plus'].includes(f.kind))
+                  .filter((f) => !['uno', 'plus', 'skipped'].includes(f.kind))
                   .map((f) => {
                     if (f.kind === 'wheel') {
                       return (
@@ -959,8 +1169,8 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
           </div>
 
           {/* Player Hand Fan */}
-          <div className="uno-fan-wrap" style={{ paddingTop: 12 }}>
-            <div ref={myFanRef} className="uno-fan" style={{ minHeight: wide ? 136 : 106, minWidth: 120 }}>
+          <div className="uno-fan-wrap" style={{ paddingTop: isMulti ? 4 : 12 }}>
+            <div ref={myFanRef} className="uno-fan" style={{ minHeight: isMulti || !wide ? 106 : 136, minWidth: 120 }}>
               {isPlayer
                 ? hand.map((c, i) => {
                     const playable = canAct && legal.has(c.id);
@@ -1043,11 +1253,15 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
               </div>
             )}
             {fx
-              .filter((f) => (f.kind === 'uno' || f.kind === 'plus') && f.side === B)
+              .filter((f) => ['uno', 'plus', 'skipped'].includes(f.kind) && f.side === B)
               .map((f) =>
                 f.kind === 'uno' ? (
                   <div key={f.id} className="uno-shout" style={{ top: '-50%' }}>
                     UNO!
+                  </div>
+                ) : f.kind === 'skipped' ? (
+                  <div key={f.id} className="uno-burst" style={{ left: '50%', top: '-50%', '--uc': '#fca31e', fontSize: 44 } as React.CSSProperties}>
+                    ⊘ SKIPPED
                   </div>
                 ) : (
                   <div key={f.id} className="uno-burst" style={{ left: '50%', top: '-50%', '--uc': '#ff5141', fontSize: 44 } as React.CSSProperties}>
@@ -1102,14 +1316,27 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
           <div className="uno-end-overlay">
             {isPlayer ? (
               <>
-                <h2 className={iWon ? 'win' : 'lose'}>{iWon ? 'YOU WIN!' : 'YOU LOSE'}</h2>
+                <h2 className={iWon ? 'win' : 'lose'}>
+                  {iWon ? '🏆 YOU WIN ALL!' : `${P[winner]?.username || 'Opponent'} WINS ALL!`}
+                </h2>
+                <div className="uno-end-sub">
+                  {iWon
+                    ? `You emptied your hand first and took the entire ${playerCount}-player pot!`
+                    : `${P[winner]?.username || 'Winner'} claimed the full ${formatGems(game.payout)} Gems pot (${playerCount}P)`}
+                </div>
                 <div className="rr-end-amt" style={{ color: iWon ? '#59e878' : '#ff6b6b' }}>
                   <img src="/assets/icons/coin.png" width={20} height={20} alt="" />
                   <span>{iWon ? `+${formatGems(game.payout)}` : `-${formatGems(game.bet)}`}</span>
                 </div>
               </>
             ) : (
-              <h2 className="win">{P[winner]?.username || 'Winner'} WINS!</h2>
+              <>
+                <h2 className="win">🏆 {P[winner]?.username || 'Winner'} WINS ALL!</h2>
+                <div className="rr-end-amt" style={{ color: '#fca31e' }}>
+                  <img src="/assets/icons/coin.png" width={20} height={20} alt="" />
+                  <span>+{formatGems(game.payout)} GEMS</span>
+                </div>
+              </>
             )}
             <div className="uno-end-btns">
               {isPlayer && user && (
@@ -1120,7 +1347,7 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
                   disabled={rematching}
                   onClick={() => void rematch()}
                 >
-                  {rematching ? 'CREATING…' : '⚡ PLAY AGAIN'}
+                  {rematching ? 'CREATING…' : `⚡ PLAY AGAIN (${playerCount}P)`}
                 </button>
               )}
               <Link to={UNO_PATH} className="bevel-purple" style={{ padding: '10px 18px', fontSize: 13, fontWeight: 900 }}>
@@ -1136,8 +1363,8 @@ const UnoMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
           SEED HASH: <code>{String(game.server_seed_hash || '').slice(0, 28)}…</code>
         </span>
         <span>
-          Stake: <strong className="white">{formatGems(game.bet)}</strong> · Win Pot:{' '}
-          <strong className="gold">{formatGems(game.payout)} Gems</strong>
+          {playerCount} Players · Stake: <strong className="white">{formatGems(game.bet)}</strong> · Winner Takes All:{' '}
+          <strong className="gold">{formatGems(game.payout)} Gems ({playerCount}x)</strong>
         </span>
       </div>
 
@@ -1154,9 +1381,11 @@ export const UnoPage: React.FC = () => {
       kind="uno"
       routeBase={UNO_PATH}
       title="UNO"
-      subtitle="1v1 · 108-CARD DECK · 1.88x POT"
+      subtitle="2–10 PLAYERS & BOTS · WINNER TAKES ALL"
       icon="/assets/icons/uno.svg"
-      rulesHint="Classic 1v1 UNO with Skip, Reverse, +2 & Wild +4. Empty your hand first to claim 1.88x Gems!"
+      maxSelectablePlayers={10}
+      winnerTakesAll
+      rulesHint="Play UNO with 2 to 10 players or bots (e.g. 2 players + 8 bots). Classic Skip, Reverse, +2 & Wild +4 — first to 0 cards takes 100% of the entire table pot!"
       previewNode={
         <div className="dlp-preview-art" style={{ display: 'flex', gap: 8 }}>
           <UnoCard card={{ id: 1, color: 'red', value: '7' }} size="sm" style={{ transform: 'rotate(-10deg)' }} />

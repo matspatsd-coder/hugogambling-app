@@ -32,14 +32,25 @@ const BOT_IDENTITIES = [
   { id: 'bot_514', username: 'CreeperBot', skin: 'bot-ghoul', xp: 4_100_000 },
   { id: 'bot_678', username: 'WardenBot', skin: 'bot-vampire', xp: 11_500_000 },
   { id: 'bot_803', username: 'BlazeBot', skin: 'bot-scarecrow', xp: 6_200_000 },
+  { id: 'bot_911', username: 'EndermanBot', skin: 'bot-ghoul', xp: 9_600_000 },
+  { id: 'bot_942', username: 'AlexBot', skin: 'bot-mummy', xp: 5_300_000 },
+  { id: 'bot_975', username: 'WitherBot', skin: 'bot-vampire', xp: 16_800_000 },
+  { id: 'bot_988', username: 'PiglinBot', skin: 'bot-scarecrow', xp: 3_900_000 },
+  { id: 'bot_994', username: 'GhastBot', skin: 'bot-ghoul', xp: 7_400_000 },
+  { id: 'bot_999', username: 'ShulkerBot', skin: 'bot-mummy', xp: 10_100_000 },
 ];
 
-function makeBotPlayer(side = 1) {
-  const pick = BOT_IDENTITIES[Math.floor(Math.random() * BOT_IDENTITIES.length)];
+function makeBotPlayer(side = 1, usedNames = new Set()) {
+  const available = BOT_IDENTITIES.filter((b) => !usedNames.has(b.username));
+  const pool = available.length ? available : BOT_IDENTITIES;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  let username = pick.username;
+  if (usedNames.has(username)) username = `${pick.username}${side + 1}`;
+  usedNames.add(username);
   return {
     side,
     id: `${pick.id}_${randomHex(2)}`,
-    username: pick.username,
+    username,
     is_bot: true,
     xp: pick.xp,
     level: xpToLevel(pick.xp),
@@ -97,12 +108,12 @@ function computeMolePositions(serverSeed, clientSeed, nonce, level, count) {
   return pool.slice(0, count).sort((a, b) => a - b);
 }
 
-/* ==================== UNO 108-CARD DECK & RULES ==================== */
+/* ==================== UNO 108-CARD DECK & 2–10 PLAYER RULES ==================== */
 const UNO_STD_COLORS = ['red', 'yellow', 'green', 'blue'];
 
-function buildUnoDeck(rng) {
+function buildUnoDeck(rng, startId = 1) {
   const deck = [];
-  let id = 1;
+  let id = startId;
   for (const color of UNO_STD_COLORS) {
     deck.push({ id: id++, color, value: '0' });
     for (let copy = 0; copy < 2; copy++) {
@@ -139,17 +150,60 @@ function unoMajorityColor(hand) {
   return UNO_STD_COLORS.slice().sort((a, b) => counts[b] - counts[a])[0] || 'red';
 }
 
+function unoNextSeat(st, from, steps = 1) {
+  const n = st.hands.length;
+  const dir = st.dir === -1 ? -1 : 1;
+  return (((from + dir * steps) % n) + n) % n;
+}
+
+function unoBotDelayMs(playerCount, isDrawnPlay = false) {
+  if (isDrawnPlay) return playerCount >= 7 ? 240 : playerCount >= 4 ? 360 : playerCount >= 3 ? 480 : 750;
+  return playerCount >= 7 ? 320 : playerCount >= 4 ? 480 : playerCount >= 3 ? 650 : 980;
+}
+
+function unoBotPickCard(st, side) {
+  const hand = st.hands[side] || [];
+  const playable = hand.filter((c) => unoCardPlayable(c, st.top, st.color));
+  if (!playable.length) return null;
+  const nextSeat = unoNextSeat(st, side, 1);
+  const nextCount = st.hands[nextSeat]?.length ?? 7;
+  // If next player is about to win, aggressively prioritize +4 / +2 / Skip / Reverse
+  if (nextCount <= 2) {
+    const aggroRank = { wild4: 5, draw2: 4, skip: 3, reverse: 2 };
+    const aggro = playable
+      .filter((c) => aggroRank[c.value])
+      .sort((a, b) => (aggroRank[b.value] || 0) - (aggroRank[a.value] || 0));
+    if (aggro.length) return aggro[0];
+  }
+  // Otherwise save wilds and play colored cards (preferring action/high numbers to shed risk)
+  const nonWild = playable.filter((c) => c.color !== 'wild');
+  if (nonWild.length) {
+    const score = (c) => (c.value === 'draw2' ? 14 : c.value === 'skip' ? 13 : c.value === 'reverse' ? 12 : Number(c.value) || 0);
+    return nonWild.slice().sort((a, b) => score(b) - score(a))[0];
+  }
+  // Prefer plain wild before wild4 when not under pressure
+  const plainWild = playable.find((c) => c.value === 'wild');
+  return plainWild || playable[0];
+}
+
 function unoRefillDrawPile(st) {
   if (st.draw_cards.length > 0) return;
-  if (st.discard_pile.length <= 1) return;
-  const top = st.discard_pile.pop();
-  const recycled = st.discard_pile.splice(0);
-  for (let i = recycled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [recycled[i], recycled[j]] = [recycled[j], recycled[i]];
+  if (st.discard_pile.length > 1) {
+    const top = st.discard_pile.pop();
+    const recycled = st.discard_pile.splice(0);
+    for (let i = recycled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [recycled[i], recycled[j]] = [recycled[j], recycled[i]];
+    }
+    st.draw_cards = recycled;
+    st.discard_pile = [top];
+    return;
   }
-  st.draw_cards = recycled;
-  st.discard_pile = [top];
+  // Extreme 10-player fallback: if all cards are currently in hands, shuffle a fresh supplemental deck
+  const startId = st.next_card_id || 109;
+  const extra = buildUnoDeck(() => Math.random(), startId);
+  st.next_card_id = startId + extra.length;
+  st.draw_cards = extra;
 }
 
 function unoDrawN(st, n) {
@@ -524,7 +578,7 @@ export function registerDlGameRoutes(app, deps) {
 
     const db = getDb();
     const betGameName = GAME_NAME_FOR_BET[g.kind] || g.kind;
-    for (let side = 0; side < 2; side++) {
+    for (let side = 0; side < g.players.length; side++) {
       const p = g.players[side];
       if (!p || p.is_bot) continue;
       const u = db.users.find((x) => x.id === p.id);
@@ -551,13 +605,10 @@ export function registerDlGameRoutes(app, deps) {
   }
 
   function sanitizePvpGame(g, viewerUserId) {
-    const you = viewerUserId
-      ? g.players[0]?.id === viewerUserId
-        ? 0
-        : g.players[1]?.id === viewerUserId
-          ? 1
-          : null
-      : null;
+    const youIdx = viewerUserId
+      ? g.players.findIndex((p) => p && !p.is_bot && p.id === viewerUserId)
+      : -1;
+    const you = youIdx >= 0 ? youIdx : null;
     const finished = g.status === 'finished';
 
     const base = {
@@ -570,7 +621,10 @@ export function registerDlGameRoutes(app, deps) {
       server_time: Date.now(),
       bet: g.bet,
       payout: g.payout,
+      max_players: g.max_players || g.players.length,
+      seated_count: g.players.filter(Boolean).length,
       you,
+      is_creator: Boolean(viewerUserId && g.creatorId === viewerUserId),
       players: g.players.map((p) =>
         p
           ? {
@@ -626,7 +680,8 @@ export function registerDlGameRoutes(app, deps) {
 
     if (g.kind === 'uno') {
       const st = g.state;
-      const myHand = you !== null ? st.hands[you] || [] : [];
+      const handsArr = Array.isArray(st.hands) ? st.hands : [];
+      const myHand = you !== null ? handsArr[you] || [] : [];
       const isMyTurn = g.status === 'playing' && you === st.turn;
       let legal = [];
       if (isMyTurn) {
@@ -642,20 +697,22 @@ export function registerDlGameRoutes(app, deps) {
         log: g.log || [],
         state: {
           turn: st.turn,
+          dir: st.dir === -1 ? -1 : 1,
+          player_count: handsArr.length,
           starter: st.starter,
           dice: st.dice,
           top: st.top,
-          under: st.discard_pile.length >= 2 ? st.discard_pile[st.discard_pile.length - 2] : null,
+          under: st.discard_pile && st.discard_pile.length >= 2 ? st.discard_pile[st.discard_pile.length - 2] : null,
           color: st.color,
-          draw_pile: st.draw_cards.length,
-          hand_counts: [st.hands[0].length, st.hands[1].length],
+          draw_pile: st.draw_cards ? st.draw_cards.length : 0,
+          hand_counts: handsArr.map((h) => h.length),
           hand: myHand,
           legal,
           can_draw: isMyTurn && !st.drawn,
           must_draw: isMyTurn && !st.drawn && legal.length === 0,
           drawn: isMyTurn ? st.drawn : null,
           can_pass: isMyTurn && Boolean(st.drawn),
-          final_hands: finished ? st.hands : null,
+          final_hands: finished ? handsArr : null,
         },
       };
     }
@@ -713,13 +770,22 @@ export function registerDlGameRoutes(app, deps) {
         schedulePvpTimer(g.game_id, 2100, () => runBotTurn(g));
       }
     } else if (g.kind === 'uno') {
-      const { dice, starter } = diceIntroPair(rng);
-      const deck = buildUnoDeck(rng);
-      const hand0 = [];
-      const hand1 = [];
+      const n = g.players.length;
+      let dice = [];
+      let starter = 0;
+      if (n === 2) {
+        const rolled = diceIntroPair(rng);
+        dice = rolled.dice;
+        starter = rolled.starter;
+      } else {
+        starter = Math.floor(rng() * n);
+      }
+      const deck = buildUnoDeck(rng, 1);
+      const hands = Array.from({ length: n }, () => []);
       for (let i = 0; i < 7; i++) {
-        hand0.push(deck.pop());
-        hand1.push(deck.pop());
+        for (let s = 0; s < n; s++) {
+          hands[s].push(deck.pop());
+        }
       }
       // First discard card should be a colored number card
       let startIdx = deck.findIndex((c) => c.color !== 'wild' && /^[0-9]$/.test(c.value));
@@ -729,17 +795,19 @@ export function registerDlGameRoutes(app, deps) {
       g.log = [];
       g.state = {
         turn: starter,
+        dir: 1,
         starter,
         dice,
         draw_cards: deck,
         discard_pile: [startCard],
         top: startCard,
         color: startCard.color === 'wild' ? 'red' : startCard.color,
-        hands: [hand0, hand1],
+        hands,
         drawn: null,
+        next_card_id: 109,
       };
       if (g.players[starter]?.is_bot) {
-        schedulePvpTimer(g.game_id, 2200, () => runBotTurn(g));
+        schedulePvpTimer(g.game_id, n > 2 ? 1550 : 2200, () => runBotTurn(g));
       }
     } else if (g.kind === 'pool') {
       const { dice, starter } = diceIntroPair(rng);
@@ -833,24 +901,26 @@ export function registerDlGameRoutes(app, deps) {
     return { ok: true };
   }
 
-  /* ---- UNO Action ---- */
+  /* ---- UNO Action (2–10 Players, Winner Takes All) ---- */
   function applyUnoMove(g, side, move, cardId, chosenColor) {
     const st = g.state;
     if (g.status !== 'playing' || st.turn !== side) return { error: 'Not your turn.' };
+    const n = st.hands.length;
     const hand = st.hands[side];
-    const opp = 1 - side;
+    const next1 = unoNextSeat(st, side, 1);
+    const next2 = unoNextSeat(st, side, 2);
     const at = Date.now();
 
     if (move === 'pass') {
       if (!st.drawn) return { error: 'Draw a card first before passing.' };
       st.drawn = null;
-      st.turn = opp;
+      st.turn = next1;
       g.turn += 1;
       g.version += 1;
       g.log.push({ t: 'pass', side, at });
       emitPvpUpdate(g);
       if (g.players[st.turn]?.is_bot) {
-        schedulePvpTimer(g.game_id, 950, () => runBotTurn(g));
+        schedulePvpTimer(g.game_id, unoBotDelayMs(n), () => runBotTurn(g));
       }
       return { ok: true };
     }
@@ -859,10 +929,13 @@ export function registerDlGameRoutes(app, deps) {
       if (st.drawn) return { error: 'Play or keep your drawn card.' };
       const [card] = unoDrawN(st, 1);
       if (!card) {
-        st.turn = opp;
+        st.turn = next1;
         g.turn += 1;
         g.version += 1;
         emitPvpUpdate(g);
+        if (g.players[st.turn]?.is_bot) {
+          schedulePvpTimer(g.game_id, unoBotDelayMs(n), () => runBotTurn(g));
+        }
         return { ok: true };
       }
       hand.push(card);
@@ -874,17 +947,19 @@ export function registerDlGameRoutes(app, deps) {
         st.drawn = card;
         emitPvpUpdate(g);
         if (g.players[side]?.is_bot) {
-          schedulePvpTimer(g.game_id, 750, () => {
-            applyUnoMove(g, side, 'play', card.id, card.color === 'wild' ? unoMajorityColor(hand) : undefined);
+          schedulePvpTimer(g.game_id, unoBotDelayMs(n, true), () => {
+            if (g.status === 'playing' && g.state.turn === side && g.state.drawn?.id === card.id) {
+              applyUnoMove(g, side, 'play', card.id, card.color === 'wild' ? unoMajorityColor(hand) : undefined);
+            }
           });
         }
         return { ok: true };
       }
 
-      st.turn = opp;
+      st.turn = next1;
       emitPvpUpdate(g);
       if (g.players[st.turn]?.is_bot) {
-        schedulePvpTimer(g.game_id, 1050, () => runBotTurn(g));
+        schedulePvpTimer(g.game_id, unoBotDelayMs(n), () => runBotTurn(g));
       }
       return { ok: true };
     }
@@ -908,28 +983,59 @@ export function registerDlGameRoutes(app, deps) {
       st.discard_pile.push(card);
       st.top = card;
       st.color = nextColor;
-      g.log.push({ t: 'play', side, card, color: nextColor, at });
+
+      // Compute direction & skipped target for multiplayer rules
+      let nextTurn = next1;
+      let skippedSide = null;
+      if (hand.length > 0) {
+        if (n === 2) {
+          if (card.value === 'skip' || card.value === 'reverse') {
+            nextTurn = side; // 2-player official UNO: Skip & Reverse skip opponent -> go again
+            skippedSide = next1;
+          } else if (card.value === 'draw2' || card.value === 'wild4') {
+            skippedSide = next1;
+            nextTurn = side;
+          }
+        } else {
+          if (card.value === 'reverse') {
+            st.dir = st.dir === -1 ? 1 : -1;
+            nextTurn = unoNextSeat(st, side, 1);
+          } else if (card.value === 'skip') {
+            skippedSide = next1;
+            nextTurn = next2;
+          } else if (card.value === 'draw2' || card.value === 'wild4') {
+            skippedSide = next1;
+            nextTurn = next2;
+          }
+        }
+      }
+
+      g.log.push({
+        t: 'play',
+        side,
+        card,
+        color: nextColor,
+        dir: st.dir,
+        ...(skippedSide !== null ? { skipped: skippedSide } : {}),
+        at,
+      });
 
       if (hand.length === 1) {
         g.log.push({ t: 'uno', side, at });
       }
 
-      // Check immediate win (0 cards!)
+      // Check immediate win (0 cards -> Winner Takes All!)
       if (hand.length === 0) {
         finishPvpGame(g, side, 'empty_hand');
         return { ok: true };
       }
 
-      // 1v1 special card rules
-      let nextTurn = opp;
-      if (card.value === 'skip' || card.value === 'reverse') {
-        nextTurn = side; // 1v1: opponent skipped -> you go again!
-      } else if (card.value === 'draw2' || card.value === 'wild4') {
+      // Apply +2 / +4 draw penalty to target seat
+      if (card.value === 'draw2' || card.value === 'wild4') {
         const pen = card.value === 'wild4' ? 4 : 2;
         const drawnPen = unoDrawN(st, pen);
-        st.hands[opp].push(...drawnPen);
-        g.log.push({ t: 'penalty', side: opp, count: drawnPen.length, at });
-        nextTurn = side; // Opponent loses turn after drawing penalty!
+        st.hands[next1].push(...drawnPen);
+        g.log.push({ t: 'penalty', side: next1, count: drawnPen.length, at });
       }
 
       st.turn = nextTurn;
@@ -938,7 +1044,7 @@ export function registerDlGameRoutes(app, deps) {
       emitPvpUpdate(g);
 
       if (g.players[st.turn]?.is_bot) {
-        schedulePvpTimer(g.game_id, 1100, () => runBotTurn(g));
+        schedulePvpTimer(g.game_id, unoBotDelayMs(n), () => runBotTurn(g));
       }
       return { ok: true };
     }
@@ -1130,13 +1236,10 @@ export function registerDlGameRoutes(app, deps) {
       const s = g.state.turn;
       if (!g.players[s]?.is_bot) return;
       const hand = g.state.hands[s] || [];
-      const playable = hand.filter((c) => unoCardPlayable(c, g.state.top, g.state.color));
-      if (playable.length === 0) {
+      const pick = unoBotPickCard(g.state, s);
+      if (!pick) {
         applyUnoMove(g, s, 'draw');
       } else {
-        // Prefer colored action/number cards before spending wilds
-        const nonWild = playable.filter((c) => c.color !== 'wild');
-        const pick = nonWild.length ? nonWild[0] : playable[0];
         applyUnoMove(g, s, 'play', pick.id, pick.color === 'wild' ? unoMajorityColor(hand) : undefined);
       }
       return;
@@ -1179,6 +1282,8 @@ export function registerDlGameRoutes(app, deps) {
   app.get('/api/dl-pvp/:kind/lobbies', (req, res) => {
     const kind = validateKind(req, res);
     if (!kind) return;
+    const sess = getAuthSession ? getAuthSession(req) : null;
+    const viewerId = req.user?.id || sess?.user?.id || null;
     const all = Array.from(pvpGames.values())
       .filter((g) => g.kind === kind && g.status !== 'cancelled')
       .sort((a, b) => b.createdAt - a.createdAt);
@@ -1189,6 +1294,10 @@ export function registerDlGameRoutes(app, deps) {
       status: g.status,
       bet: g.bet,
       payout: g.payout,
+      max_players: g.max_players || g.players.length,
+      seated_count: g.players.filter(Boolean).length,
+      is_creator: Boolean(viewerId && g.creatorId === viewerId),
+      is_seated: Boolean(viewerId && g.players.some((p) => p && !p.is_bot && p.id === viewerId)),
       players: g.players.map((p) => (p ? { side: p.side, username: p.username, is_bot: Boolean(p.is_bot), level: p.level || 1, xp: p.xp || 0 } : null)),
       result: g.result || null,
       createdAt: g.createdAt,
@@ -1202,7 +1311,7 @@ export function registerDlGameRoutes(app, deps) {
     });
   });
 
-  // Create new PvP or Play-vs-Bot match
+  // Create new PvP or Play-vs-Bot match (UNO supports 2–10 seats, 100% Winner Takes All!)
   app.post(
     '/api/dl-pvp/:kind/create',
     limitBet,
@@ -1212,9 +1321,19 @@ export function registerDlGameRoutes(app, deps) {
       if (!kind) return;
       const amount = parseSafeIntBet(req.body?.amount, CONFIG.GAME_CONFIG.MIN_BET);
       if (amount === null) return res.status(400).json({ error: 'INVALID_BET_AMOUNT' });
+      const rawMax = kind === 'uno' ? Number(req.body?.maxPlayers ?? req.body?.max_players ?? 2) : 2;
+      const maxPlayers = kind === 'uno' && Number.isFinite(rawMax) ? Math.max(2, Math.min(10, Math.floor(rawMax))) : 2;
+      if (!Number.isSafeInteger(amount * maxPlayers)) return res.status(400).json({ error: 'INVALID_BET_AMOUNT' });
       if (req.user.balance < amount) return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
 
       const vsBot = Boolean(req.body?.vsBot);
+      const requestedBots =
+        kind === 'uno' && Number.isFinite(Number(req.body?.botCount))
+          ? Math.max(0, Math.min(maxPlayers - 1, Math.floor(Number(req.body.botCount))))
+          : vsBot
+            ? maxPlayers - 1
+            : 0;
+
       req.user.balance -= amount;
       const serverSeed = randomHex(32);
       const clientSeed = String(req.body?.client_seed || req.user.clientSeed || randomHex(8)).slice(0, 64);
@@ -1229,7 +1348,14 @@ export function registerDlGameRoutes(app, deps) {
         level: xpToLevel(req.user.xp || 0),
         skin_key: null,
       };
-      const p1 = vsBot ? makeBotPlayer(1) : null;
+      const players = Array.from({ length: maxPlayers }, () => null);
+      players[0] = p0;
+      const usedNames = new Set([p0.username]);
+      for (let i = 1; i <= requestedBots; i++) {
+        players[i] = makeBotPlayer(i, usedNames);
+      }
+
+      const payout = kind === 'uno' ? Math.floor(amount * maxPlayers) : Math.floor(amount * 2 * PVP_RTP);
 
       const g = {
         game_id: gameId,
@@ -1239,9 +1365,10 @@ export function registerDlGameRoutes(app, deps) {
         turn: 0,
         turn_sec: kind === 'pool' ? 35 : kind === 'uno' ? 20 : 10,
         bet: amount,
-        payout: Math.floor(amount * 2 * PVP_RTP),
+        payout,
+        max_players: maxPlayers,
         creatorId: req.user.id,
-        players: [p0, p1],
+        players,
         server_seed: serverSeed,
         server_seed_hash: sha256(serverSeed),
         client_seed: clientSeed,
@@ -1264,7 +1391,7 @@ export function registerDlGameRoutes(app, deps) {
       saveDb();
       emitToUser(req.user.id, 'balance', 'set', Math.floor(req.user.balance), 0);
 
-      if (vsBot) {
+      if (players.every(Boolean)) {
         startPvpMatch(g);
       } else {
         emitPvpUpdate(g);
@@ -1274,7 +1401,7 @@ export function registerDlGameRoutes(app, deps) {
     })
   );
 
-  // Join an open PvP lobby
+  // Join an open PvP lobby (takes next available seat; auto-starts when full!)
   app.post(
     '/api/dl-pvp/:kind/join',
     limitBet,
@@ -1284,13 +1411,17 @@ export function registerDlGameRoutes(app, deps) {
       if (!kind) return;
       const g = pvpGames.get(String(req.body?.game_id || ''));
       if (!g || g.kind !== kind) return res.status(404).json({ error: 'Match not found.' });
-      if (g.status !== 'waiting' || g.players[1]) return res.status(400).json({ error: 'Match is no longer open.' });
-      if (g.players[0]?.id === req.user.id) return res.status(400).json({ error: 'You are already in this match.' });
+      if (g.status !== 'waiting') return res.status(400).json({ error: 'Match is no longer open.' });
+      if (g.players.some((p) => p && !p.is_bot && p.id === req.user.id)) {
+        return res.status(400).json({ error: 'You are already in this match.' });
+      }
+      const emptyIdx = g.players.findIndex((p) => !p);
+      if (emptyIdx < 0) return res.status(400).json({ error: 'Match is already full.' });
       if (req.user.balance < g.bet) return res.status(400).json({ error: 'INSUFFICIENT_BALANCE' });
 
       req.user.balance -= g.bet;
-      g.players[1] = {
-        side: 1,
+      g.players[emptyIdx] = {
+        side: emptyIdx,
         id: req.user.id,
         username: req.user.anon ? 'Anonymous' : req.user.username,
         is_bot: false,
@@ -1300,12 +1431,17 @@ export function registerDlGameRoutes(app, deps) {
       };
       saveDb();
       emitToUser(req.user.id, 'balance', 'set', Math.floor(req.user.balance), 0);
-      startPvpMatch(g);
+      if (g.players.every(Boolean)) {
+        startPvpMatch(g);
+      } else {
+        g.version += 1;
+        emitPvpUpdate(g);
+      }
       res.json({ ok: true, game: sanitizePvpGame(g, req.user.id), balance: Math.floor(req.user.balance) });
     })
   );
 
-  // Creator calls a bot on demand to fill waiting seat 1
+  // Creator adds 1 bot OR fills all remaining empty seats with bots on demand
   app.post(
     '/api/dl-pvp/:kind/bot',
     limitBet,
@@ -1315,16 +1451,113 @@ export function registerDlGameRoutes(app, deps) {
       if (!kind) return;
       const g = pvpGames.get(String(req.body?.game_id || ''));
       if (!g || g.kind !== kind) return res.status(404).json({ error: 'Match not found.' });
-      if (g.status !== 'waiting' || g.players[1]) return res.status(400).json({ error: 'Match is already full.' });
-      if (g.creatorId !== req.user.id) return res.status(403).json({ error: 'Only the match creator can call a bot.' });
+      if (g.status !== 'waiting') return res.status(400).json({ error: 'Match already started.' });
+      const openIndices = g.players.map((p, idx) => (p ? -1 : idx)).filter((idx) => idx >= 0);
+      if (!openIndices.length) return res.status(400).json({ error: 'Match is already full.' });
+      if (g.creatorId !== req.user.id) return res.status(403).json({ error: 'Only the match creator can add bots.' });
 
-      g.players[1] = makeBotPlayer(1);
+      const fillAll = req.body?.fillAll !== undefined ? Boolean(req.body.fillAll) : true;
+      const reqCount = fillAll ? openIndices.length : Math.max(1, Math.min(openIndices.length, Math.floor(Number(req.body?.count) || 1)));
+      const usedNames = new Set(g.players.filter(Boolean).map((p) => p.username));
+      for (let i = 0; i < reqCount; i++) {
+        const seatIdx = openIndices[i];
+        g.players[seatIdx] = makeBotPlayer(seatIdx, usedNames);
+      }
+
+      if (g.players.every(Boolean)) {
+        startPvpMatch(g);
+      } else {
+        g.version += 1;
+        emitPvpUpdate(g);
+      }
+      res.json({ ok: true, game: sanitizePvpGame(g, req.user.id) });
+    })
+  );
+
+  // Creator removes a bot from a waiting room seat to free it up for a real friend
+  app.post(
+    '/api/dl-pvp/:kind/remove-bot',
+    limitBet,
+    requireAuth,
+    lockedUserRoute((req, res) => {
+      const kind = validateKind(req, res);
+      if (!kind) return;
+      const g = pvpGames.get(String(req.body?.game_id || ''));
+      if (!g || g.kind !== kind) return res.status(404).json({ error: 'Match not found.' });
+      if (g.status !== 'waiting') return res.status(400).json({ error: 'Match already started.' });
+      if (g.creatorId !== req.user.id) return res.status(403).json({ error: 'Only the match creator can remove bots.' });
+
+      let targetIdx = Number.isInteger(Number(req.body?.side)) ? Number(req.body.side) : -1;
+      if (targetIdx < 0 || targetIdx >= g.players.length || !g.players[targetIdx]?.is_bot) {
+        // Fallback: remove last seated bot
+        targetIdx = -1;
+        for (let i = g.players.length - 1; i >= 0; i--) {
+          if (g.players[i]?.is_bot) {
+            targetIdx = i;
+            break;
+          }
+        }
+      }
+      if (targetIdx < 0) return res.status(400).json({ error: 'No bot to remove.' });
+      g.players[targetIdx] = null;
+      g.version += 1;
+      emitPvpUpdate(g);
+      res.json({ ok: true, game: sanitizePvpGame(g, req.user.id) });
+    })
+  );
+
+  // Creator starts an UNO waiting room immediately with currently seated players (>= 2), trimming open seats
+  app.post(
+    '/api/dl-pvp/:kind/start',
+    limitBet,
+    requireAuth,
+    lockedUserRoute((req, res) => {
+      const kind = validateKind(req, res);
+      if (!kind) return;
+      if (kind !== 'uno') return res.status(400).json({ error: 'Early start is only available for multi-seat UNO.' });
+      const g = pvpGames.get(String(req.body?.game_id || ''));
+      if (!g || g.kind !== kind) return res.status(404).json({ error: 'Match not found.' });
+      if (g.status !== 'waiting') return res.status(400).json({ error: 'Match already started.' });
+      if (g.creatorId !== req.user.id) return res.status(403).json({ error: 'Only the host can start the match.' });
+
+      const seated = g.players.filter(Boolean);
+      if (seated.length < 2) return res.status(400).json({ error: 'At least 2 players or bots are required to start.' });
+
+      g.players = seated.map((p, idx) => ({ ...p, side: idx }));
+      g.max_players = g.players.length;
+      g.payout = Math.floor(g.bet * g.players.length);
       startPvpMatch(g);
       res.json({ ok: true, game: sanitizePvpGame(g, req.user.id) });
     })
   );
 
-  // Creator cancels waiting match & refunds stake
+  // Non-creator human leaves a waiting lobby and gets full stake refunded
+  app.post(
+    '/api/dl-pvp/:kind/leave',
+    limitBet,
+    requireAuth,
+    lockedUserRoute((req, res) => {
+      const kind = validateKind(req, res);
+      if (!kind) return;
+      const g = pvpGames.get(String(req.body?.game_id || ''));
+      if (!g || g.kind !== kind) return res.status(404).json({ error: 'Match not found.' });
+      if (g.status !== 'waiting') return res.status(400).json({ error: 'Cannot leave after match has started.' });
+      if (g.creatorId === req.user.id) return res.status(400).json({ error: 'Host must use Cancel & Refund instead.' });
+
+      const idx = g.players.findIndex((p) => p && !p.is_bot && p.id === req.user.id);
+      if (idx < 0) return res.status(400).json({ error: 'You are not seated in this lobby.' });
+
+      g.players[idx] = null;
+      req.user.balance += g.bet;
+      g.version += 1;
+      saveDb();
+      emitToUser(req.user.id, 'balance', 'set', Math.floor(req.user.balance), 0);
+      emitPvpUpdate(g);
+      res.json({ ok: true, game: sanitizePvpGame(g, req.user.id), balance: Math.floor(req.user.balance) });
+    })
+  );
+
+  // Creator cancels waiting match & refunds EVERY seated human player!
   app.post(
     '/api/dl-pvp/:kind/cancel',
     limitBet,
@@ -1339,9 +1572,16 @@ export function registerDlGameRoutes(app, deps) {
 
       g.status = 'cancelled';
       g.version += 1;
-      req.user.balance += g.bet;
+      const db = getDb();
+      for (const p of g.players) {
+        if (!p || p.is_bot) continue;
+        const u = p.id === req.user.id ? req.user : db.users.find((x) => x.id === p.id);
+        if (!u) continue;
+        u.balance += g.bet;
+        broadcast({ type: 'user:balance', userId: u.id, balance: Math.floor(u.balance) });
+        emitToUser(u.id, 'balance', 'set', Math.floor(u.balance), 0);
+      }
       saveDb();
-      emitToUser(req.user.id, 'balance', 'set', Math.floor(req.user.balance), 0);
       emitPvpUpdate(g);
       res.json({ ok: true, game: sanitizePvpGame(g, req.user.id), balance: Math.floor(req.user.balance) });
     })
@@ -1370,7 +1610,7 @@ export function registerDlGameRoutes(app, deps) {
       if (!g || g.kind !== kind) return res.status(404).json({ error: 'Match not found.' });
       if (g.status !== 'playing') return res.status(400).json({ error: 'Match is not active.' });
 
-      const side = g.players[0]?.id === req.user.id ? 0 : g.players[1]?.id === req.user.id ? 1 : -1;
+      const side = g.players.findIndex((p) => p && !p.is_bot && p.id === req.user.id);
       if (side < 0) return res.status(403).json({ error: 'You are not a player in this match.' });
 
       if (kind === 'rps') {
