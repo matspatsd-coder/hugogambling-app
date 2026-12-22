@@ -76,8 +76,13 @@ const ROUTE_SEO: Array<{ match: (p: string) => boolean; seo: SeoEntry }> = [
   { match: (p) => p === '/chicken', seo: { title: 'Chicken | HugoGambling Minecraft Casino', description: 'Cross the 2D Canvas highway past 56 speeding cars across 4 risk modes on HugoGambling.' } },
   { match: (p) => p === '/upgrader', seo: { title: 'Upgrader | HugoGambling Minecraft Casino', description: 'Spin the target wheel from 1.10x to 1,000x across 50 Minecraft 1.21 items on HugoGambling.' } },
   { match: (p) => p === '/slider', seo: { title: 'Slider | HugoGambling Minecraft Casino', description: 'Play Over/Under Slider (0.00–100.00) with 95% RTP on HugoGambling.' } },
-  { match: (p) => p === '/rps', seo: { title: 'Rock Paper Scissors | HugoGambling', description: 'Chain wins on the 0.95 × 2^N Rock Paper Scissors streak ladder on HugoGambling.' } },
+  { match: (p) => p === '/rps' || p.startsWith('/rps/'), seo: { title: 'Rock Paper Scissors | HugoGambling', description: 'Battle 1v1 Best-of-Three Rock Paper Scissors with pixel hands on HugoGambling.' } },
   { match: (p) => p === '/keno', seo: { title: 'Keno | HugoGambling Minecraft Casino', description: 'Pick 1–10 numbers on the 8×5 Keno grid up to 50,000x on HugoGambling.' } },
+  { match: (p) => p === '/pool' || p.startsWith('/pool/'), seo: { title: '8-Ball Pool | HugoGambling Minecraft Casino', description: 'Play 1v1 8-Ball Pool with real 3D spin physics against players or bots on HugoGambling.' } },
+  { match: (p) => p === '/russian-roulette' || p.startsWith('/russian-roulette/'), seo: { title: 'Russian Roulette | HugoGambling', description: '6-chamber 1v1 Minecraft Russian Roulette duels with Pass mechanic on HugoGambling.' } },
+  { match: (p) => p === '/uno' || p.startsWith('/uno/'), seo: { title: 'UNO 1v1 | HugoGambling Minecraft Casino', description: 'Play classic 1v1 108-card UNO against players or bots for 1.88x Gems on HugoGambling.' } },
+  { match: (p) => p === '/moles', seo: { title: 'Moles | HugoGambling Minecraft Casino', description: 'Whack hidden moles across 7 holes & 8 climbing levels up to 1,000x on HugoGambling.' } },
+  { match: (p) => p === '/slide', seo: { title: 'Slide | HugoGambling Minecraft Casino', description: 'Glide the 41-card multiplier strip from 1.01x to 1,000x with 94% RTP on HugoGambling.' } },
   {
     match: (p) => p === '/deposit',
     seo: {

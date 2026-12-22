@@ -1,345 +1,536 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { formatGems, formatGemsInputDisplay, parseGemsInput } from '../utils/format';
-import { playSound, synthRpsBeat, synthRpsOutcome } from '../utils/sound';
+import { formatGems } from '../utils/format';
+import { dlSfx } from '../utils/dlSfx';
+import { Avatar } from '../components/Avatar';
+import { DlPvpLobby, DlPvpWaitingRoom } from '../components/DlPvpLobby';
 import { LiveBetsTable } from '../components/LiveBetsTable';
+import { Hand } from '../games/rps/Hand';
 import './ExtraGames.css';
+import './DlGames.css';
 
-type RpsChoice = 'rock' | 'paper' | 'scissors';
+const RPS_PATH = '/rps';
+const MOVES: ['rock' | 'paper' | 'scissors', string][] = [
+  ['rock', 'ROCK'],
+  ['paper', 'PAPER'],
+  ['scissors', 'SCISSORS'],
+];
+const MOVE_LABEL: Record<string, string> = { rock: 'Rock', paper: 'Paper', scissors: 'Scissors' };
+const BEATS: Record<string, string> = { rock: 'scissors', paper: 'rock', scissors: 'paper' };
+const SLEEVES = ['#866fea', '#fca31e'];
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-// Exact 4 Inline SVG Hands verbatim from RpsHand.vue (0274)
-const RpsHandSvg: React.FC<{ hand: RpsChoice | null; size?: number }> = ({ hand, size = 64 }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    {hand === 'rock' ? (
-      <g>
-        <path d="M4.5 15 L6.5 8 L11.5 4.5 L17.5 6 L20.5 11.5 L19 17.5 L12.5 20 L6.5 19 Z" />
-        <path d="M11.5 4.5 L10.5 10 L14 12.5" />
-        <path d="M6.5 8 L10.5 10" />
-      </g>
-    ) : hand === 'paper' ? (
-      <g>
-        <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-        <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-        <path d="M9 9h1" />
-        <path d="M9 13h6" />
-        <path d="M9 17h6" />
-      </g>
-    ) : hand === 'scissors' ? (
-      <g>
-        <circle cx="6" cy="7" r="3" />
-        <circle cx="6" cy="17" r="3" />
-        <path d="M8.6 8.6l10.4 10.4" />
-        <path d="M8.6 15.4l10.4 -10.4" />
-      </g>
-    ) : (
-      <g>
-        <path d="M8 8a3.5 3 0 0 1 3.5 -3h1a3.5 3 0 0 1 3.5 3a3 3 0 0 1 -2 3a3 4 0 0 0 -2 4" />
-        <path d="M12 19l0 .01" />
-      </g>
-    )}
-  </svg>
+const ScorePips: React.FC<{ wins: number; color: string; align?: 'start' | 'end' }> = ({
+  wins,
+  color,
+  align = 'start',
+}) => (
+  <div style={{ display: 'flex', gap: 6, justifyContent: align === 'end' ? 'flex-end' : 'flex-start' }}>
+    {[0, 1].map((i) => (
+      <span
+        key={i}
+        style={{
+          width: 14,
+          height: 14,
+          borderRadius: '50%',
+          border: `2px solid ${color}`,
+          background: i < wins ? color : 'transparent',
+          boxShadow: i < wins ? `0 0 12px ${color}` : 'none',
+          transition: 'all 0.25s ease',
+        }}
+      />
+    ))}
+  </div>
 );
 
-const BEAT_HANDS: RpsChoice[] = ['rock', 'paper', 'scissors'];
+const RpsMatchView: React.FC<{ gameId: string }> = ({ gameId }) => {
+  const navigate = useNavigate();
+  const { user, apiFetch, toast, setBalanceLocal, subscribeWs, refreshUser } = useApp();
 
-function rpsMult(wins: number): number {
-  if (wins < 1) return 1;
-  return Math.floor(9500 * Math.pow(2, wins)) / 10000;
-}
-
-export const RpsPage: React.FC = () => {
-  const { user, apiFetch, toast, setBalanceLocal, setAuthModalOpen } = useApp();
-
-  const [betStr, setBetStr] = useState('1,000');
   const [game, setGame] = useState<any>(null);
-  const [throwing, setThrowing] = useState(false);
-  const [beat, setBeat] = useState(0);
-  const [displayPlayer, setDisplayPlayer] = useState<RpsChoice | null>(null);
-  const [displayHouse, setDisplayHouse] = useState<RpsChoice | null>(null);
-  const [lastOutcome, setLastOutcome] = useState<'win' | 'tie' | 'lose' | null>(null);
-  const [winPopup, setWinPopup] = useState<{ mult: number; payout: number } | null>(null);
-  const histRef = useRef<HTMLDivElement | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [shown, setShown] = useState<number | null>(null);
+  const [phase, setPhase] = useState<{ k: 'idle' | 'pump' | 'reveal' | 'outcome'; n?: number; i?: number; rd?: any }>({ k: 'idle' });
+  const [sending, setSending] = useState<string | null>(null);
+  const [ending, setEnding] = useState(false);
+  const [animating, setAnimating] = useState(false);
+  const [rematching, setRematching] = useState(false);
+
+  const animRef = useRef(false);
+  const queue = useRef<number[]>([]);
+  const nextIdx = useRef<number | null>(null);
+  const alive = useRef(true);
 
   useEffect(() => {
-    if (!user) return;
-    apiFetch('/api/rps/active')
+    alive.current = true;
+    setShown(null);
+    setPhase({ k: 'idle' });
+    setEnding(false);
+    setAnimating(false);
+    animRef.current = false;
+    queue.current = [];
+    nextIdx.current = null;
+    return () => {
+      alive.current = false;
+    };
+  }, [gameId]);
+
+  const fetchGame = useCallback(() => {
+    apiFetch(`/api/dl-pvp/rps/game/${gameId}`)
       .then((d) => {
-        if (d.game && d.game.state === 'created') setGame(d.game);
+        if (alive.current) {
+          setGame(d.game);
+          setMissing(false);
+        }
       })
-      .catch(() => {});
-  }, [user, apiFetch]);
+      .catch(() => {
+        if (alive.current) setMissing(true);
+      });
+  }, [apiFetch, gameId]);
 
   useEffect(() => {
-    if (histRef.current) {
-      histRef.current.scrollTo({ left: histRef.current.scrollWidth, behavior: 'smooth' });
-    }
-  }, [game?.history?.length]);
+    fetchGame();
+  }, [fetchGame]);
 
-  const betAmount = Math.max(0, Math.floor(parseGemsInput(betStr)));
-  const isActive = Boolean(game && game.state === 'created');
-  const wins = game?.wins || 0;
-
-  async function startGame() {
-    if (!user) return setAuthModalOpen(true);
-    if (betAmount < 1) return toast('Enter a valid bet amount.', 'error');
-    setWinPopup(null);
-    setLastOutcome(null);
-    setDisplayPlayer(null);
-    setDisplayHouse(null);
-    try {
-      const d = await apiFetch('/api/rps/start', {
-        method: 'POST',
-        body: JSON.stringify({ amount: betAmount }),
-      });
-      setGame(d.game);
-      setBalanceLocal(d.balance);
-      playSound('click', 0.45);
-    } catch (err: any) {
-      toast(err.message, 'error');
-    }
-  }
-
-  async function throwHand(pick: RpsChoice) {
-    if (!isActive || throwing) return;
-    setThrowing(true);
-    setLastOutcome(null);
-    setBeat(0);
-
-    // Fire server pick immediately while running the exact 900ms 3-beat choreography!
-    const reqPromise = apiFetch('/api/rps/pick', {
-      method: 'POST',
-      body: JSON.stringify({ pick }),
+  useEffect(() => {
+    return subscribeWs('dl-pvp:update', (msg: any) => {
+      if (msg?.kind === 'rps' && msg?.gameId === gameId) fetchGame();
     });
+  }, [subscribeWs, gameId, fetchGame]);
 
-    synthRpsBeat(0, 0.9);
-    const t1 = window.setTimeout(() => {
-      setBeat(1);
-      synthRpsBeat(1, 0.9);
-    }, 300);
-    const t2 = window.setTimeout(() => {
-      setBeat(2);
-      synthRpsBeat(2, 0.9);
-    }, 600);
+  const me: number | null = game?.you ?? null;
+  const isPlayer = me === 0 || me === 1;
+  const L = isPlayer ? me! : 0;
+  const R = 1 - L;
+  const st = game?.state || {};
+  const rounds = useMemo(() => st.rounds || [], [st.rounds]);
+  const finished = game?.status === 'finished';
+  const playing = game?.status === 'playing';
+  const latest = useRef({ rounds, finished });
+  latest.current = { rounds, finished };
 
+  useEffect(() => {
+    if (game && shown === null) setShown(rounds.length);
+  }, [game, shown, rounds.length]);
+
+  useEffect(() => {
+    if (shown === null) return;
+    if (nextIdx.current === null) nextIdx.current = shown;
+    while (nextIdx.current < rounds.length) {
+      queue.current.push(nextIdx.current);
+      nextIdx.current += 1;
+    }
+    if (animRef.current || !queue.current.length) return;
+    const run = async () => {
+      animRef.current = true;
+      setAnimating(true);
+      while (alive.current && queue.current.length) {
+        const i = queue.current.shift()!;
+        const rd = latest.current.rounds[i];
+        if (!rd) continue;
+        const last = i === latest.current.rounds.length - 1 && latest.current.finished;
+        for (let k = 0; k < 3; k += 1) {
+          setPhase({ k: 'pump', n: k, i });
+          dlSfx.pump(k);
+          await sleep(230);
+          if (!alive.current) return;
+        }
+        setPhase({ k: 'reveal', i, rd });
+        dlSfx.reveal();
+        await sleep(240);
+        if (!alive.current) return;
+        setPhase({ k: 'outcome', i, rd });
+        if (rd.winner === null || rd.winner === undefined) dlSfx.roundDraw();
+        else if (isPlayer) (rd.winner === me ? dlSfx.roundWin : dlSfx.roundLose)();
+        else dlSfx.roundWin();
+        await sleep(520);
+        if (!alive.current) return;
+        setShown(i + 1);
+        await sleep(last ? 280 : 620);
+      }
+      animRef.current = false;
+      if (!alive.current) return;
+      setPhase({ k: 'idle' });
+      setAnimating(false);
+    };
+    void run();
+  }, [rounds, shown, isPlayer, me]);
+
+  useEffect(() => {
+    if (!finished || shown === null || shown < rounds.length || animRef.current || animating || ending) return;
+    setEnding(true);
+    const w = game?.result?.winner;
+    if (isPlayer) {
+      setTimeout(() => {
+        if (w === me) {
+          dlSfx.win(2);
+          dlSfx.coins(10, 0.2);
+        } else {
+          dlSfx.lose();
+        }
+        refreshUser();
+      }, 120);
+    }
+  }, [finished, shown, rounds.length, ending, game, isPlayer, me, animating, refreshUser]);
+
+  if (missing) {
+    return (
+      <div className="xg-page dlp-page">
+        <div className="dlp-wait-card">
+          <h2>RPS match not found</h2>
+          <Link to={RPS_PATH} className="bevel-gold dlp-wait-btn">
+            BACK TO LOBBY
+          </Link>
+        </div>
+      </div>
+    );
+  }
+  if (!game) {
+    return (
+      <div className="xg-page dlp-page">
+        <div className="dlp-wait-card">
+          <h2>Loading RPS Arena…</h2>
+        </div>
+      </div>
+    );
+  }
+  if (game.status === 'waiting') {
+    return (
+      <div className="xg-page dlp-page">
+        <DlPvpWaitingRoom kind="rps" routeBase={RPS_PATH} title="ROCK PAPER SCISSORS" game={game} onRefresh={fetchGame} />
+      </div>
+    );
+  }
+  if (game.status === 'cancelled') {
+    return (
+      <div className="xg-page dlp-page">
+        <div className="dlp-wait-card">
+          <h2>Match cancelled &amp; stakes refunded.</h2>
+          <Link to={RPS_PATH} className="bevel-gold dlp-wait-btn">
+            BACK TO LOBBY
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const pL = game.players?.[L];
+  const pR = game.players?.[R];
+  const done = shown === null ? rounds.length : shown;
+  const score = [0, 0];
+  rounds.slice(0, done).forEach((r: any) => {
+    if (r.winner === 0 || r.winner === 1) score[r.winner] += 1;
+  });
+  const anim = phase.k !== 'idle';
+  const showRd = phase.rd;
+  const shapeOf = (side: number) =>
+    (phase.k === 'reveal' || phase.k === 'outcome') && showRd ? showRd.moves[side] : 'rock';
+  const outcomeW = phase.k === 'outcome' ? showRd?.winner : undefined;
+  const picked = st.picked || {};
+  const myPick = st.your_pick;
+  const canPick = isPlayer && playing && !anim && !myPick && !sending;
+  const roundNo = st.round || rounds.length + 1;
+  const winner = finished ? game.result?.winner : null;
+  const showEnd = finished && ending;
+  const iWon = isPlayer && winner === me;
+
+  async function pick(mv: 'rock' | 'paper' | 'scissors') {
+    if (!canPick || sending) return;
+    setSending(mv);
+    dlSfx.select();
     try {
-      const [d] = await Promise.all([reqPromise, new Promise((r) => setTimeout(r, 900))]);
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-      setThrowing(false);
-      setDisplayPlayer(d.throwResult.pick);
-      setDisplayHouse(d.throwResult.house);
-      setLastOutcome(d.throwResult.result);
-      setGame(d.game);
-      setBalanceLocal(d.balance);
-      synthRpsOutcome(d.throwResult.result, 0.9);
+      const res = await apiFetch('/api/dl-pvp/rps/action', {
+        method: 'POST',
+        body: JSON.stringify({ game_id: game.game_id, move: mv }),
+      });
+      if (res?.game) setGame(res.game);
     } catch (err: any) {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-      setThrowing(false);
+      dlSfx.error();
       toast(err.message, 'error');
+    } finally {
+      setSending(null);
     }
   }
 
-  async function cashoutStreak() {
-    if (!isActive || wins < 1 || throwing) return;
+  async function rematch() {
+    if (!user || rematching) return;
+    setRematching(true);
+    dlSfx.chip();
     try {
-      const d = await apiFetch('/api/rps/cashout', { method: 'POST' });
-      setGame(d.game);
-      setBalanceLocal(d.balance);
-      playSound('dp_cash', 0.8);
-      setWinPopup({ mult: d.multiplier, payout: d.payout });
+      const res = await apiFetch('/api/dl-pvp/rps/create', {
+        method: 'POST',
+        body: JSON.stringify({ amount: game.bet, vsBot: Boolean(pR?.is_bot) }),
+      });
+      if (typeof res.balance === 'number') setBalanceLocal(res.balance);
+      if (res?.game?.game_id) navigate(`${RPS_PATH}/${res.game.game_id}`);
     } catch (err: any) {
+      dlSfx.error();
       toast(err.message, 'error');
+    } finally {
+      setRematching(false);
     }
   }
 
-  // Sliding 8-step streak ladder (exact RpsGame.vue: start = Math.max(1, wins - 2))
-  const ladderStart = Math.max(1, wins - 2);
-  const ladderSteps = Array.from({ length: 8 }, (_, i) => ladderStart + i);
-  const shownPlayerHand = throwing ? BEAT_HANDS[beat % 3] : displayPlayer;
-  const shownHouseHand = throwing ? BEAT_HANDS[beat % 3] : displayHouse;
+  const handTransform = (s: number): React.CSSProperties => {
+    const isWin = outcomeW === s;
+    const isLose = outcomeW !== undefined && outcomeW !== null && outcomeW !== s;
+    const dir = s === L ? 1 : -1;
+    let tx = 0;
+    let ty = 0;
+    let rot = 0;
+    let sc = 1;
+    let op = 1;
+    if (phase.k === 'pump') {
+      ty = (phase.n ?? 0) % 2 === 0 ? -24 : -14;
+      rot = -dir * 6;
+    } else if (phase.k === 'reveal') {
+      tx = dir * 12;
+    } else if (phase.k === 'outcome') {
+      if (isWin) {
+        tx = dir * 32;
+        sc = 1.12;
+      } else if (isLose) {
+        tx = -dir * 18;
+        rot = -dir * 8;
+        sc = 0.9;
+        op = 0.52;
+      }
+    }
+    return {
+      transform: `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${sc})`,
+      opacity: op,
+      transition: phase.k === 'pump' ? 'transform 0.18s ease-in-out' : 'transform 0.28s cubic-bezier(.2,1.4,.4,1), opacity 0.25s ease',
+    };
+  };
 
   return (
-    <div className="xg-page">
+    <div className="xg-page dlp-page">
       <div className="xg-topbar">
         <div className="xg-title-row">
-          <img src="/assets/icons/rps.svg" width={24} height={24} alt="" />
+          <img src="/assets/icons/rps.svg" width={26} height={26} alt="" />
           <h1>ROCK PAPER SCISSORS</h1>
-          <span className="xg-rtp-pill">95% RTP · 0.95 × 2ⁿ STREAK LADDER</span>
+          <span className="xg-rtp-pill">1v1 · BEST OF 3 · FIRST TO 2 WINS · 1.88x</span>
         </div>
-        <Link to="/docs/provably" className="provably" style={{ width: 'auto', padding: '0 14px', borderRadius: 4 }}>
-          PROVABLY FAIR
-        </Link>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span className="xg-chip">
+            <img src="/assets/icons/coin.png" width={14} height={14} alt="" />
+            POT <strong className="gold">{formatGems(game.payout)}</strong>
+          </span>
+          <Link to={RPS_PATH} className="bevel" style={{ padding: '7px 14px', fontSize: 12, fontWeight: 800 }}>
+            ← LOBBY
+          </Link>
+        </div>
       </div>
 
-      <div className="xg-layout">
-        {/* Left Controls */}
-        <div className="xg-controls">
-          <div className="xg-field">
-            <div className="xg-label">
-              <span>BET AMOUNT</span>
-              <span className="gold">{user ? formatGems(user.balance) : '0'} GEMS</span>
-            </div>
-            <div className="xg-input-row">
-              <img src="/assets/icons/coin.png" width={16} height={16} alt="" />
-              <input
-                value={betStr}
-                disabled={isActive}
-                onChange={(e) => setBetStr(e.target.value)}
-                onBlur={() => setBetStr(formatGemsInputDisplay(betAmount || 1000))}
-              />
-              <div className="xg-quick-btns">
-                <button type="button" className="xg-qbtn" disabled={isActive} onClick={() => setBetStr(formatGemsInputDisplay(Math.max(1, Math.floor(betAmount / 2))))}>1/2</button>
-                <button type="button" className="xg-qbtn" disabled={isActive} onClick={() => setBetStr(formatGemsInputDisplay(Math.max(1, betAmount * 2)))}>2x</button>
-                <button type="button" className="xg-qbtn" disabled={isActive} onClick={() => user && setBetStr(formatGemsInputDisplay(user.balance))}>MAX</button>
+      <div className="rps2-arena">
+        {/* Header Scores */}
+        <div className="rps2-head">
+          <div className="rps2-player">
+            <Avatar username={pL?.username || '?'} xp={pL?.xp || 0} size={48} />
+            <div>
+              <div className="rps2-pname">
+                <strong>{pL?.username || 'Player'}</strong>
+                {me === L && <span className="dl-you-tag">YOU</span>}
+              </div>
+              <div className="rps2-pmeta">
+                <ScorePips wins={score[L]} color={SLEEVES[0]} />
+                {playing && !anim && (
+                  <span style={{ fontSize: 10, fontWeight: 900, color: picked[L] ? '#59e878' : '#8f86cc' }}>
+                    {picked[L] ? '✓ READY' : 'CHOOSING…'}
+                  </span>
+                )}
               </div>
             </div>
           </div>
 
-          <div className="xg-field">
-            <div className="xg-label">
-              <span>CHOOSE YOUR HAND</span>
-              <span className="gold">NEXT: {rpsMult(wins + 1).toFixed(2)}x</span>
+          <div className="rps2-scorebox">
+            <span className="rps2-rlabel">{finished ? 'FINAL' : `ROUND ${roundNo}`}</span>
+            <div className="rps2-scorenum">
+              <span>{score[L]}</span>
+              <span className="rps2-colon">:</span>
+              <span>{score[R]}</span>
             </div>
-            <div className="rps-hand-btns">
-              {(['rock', 'paper', 'scissors'] as RpsChoice[]).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  className="rps-pick-btn"
-                  disabled={!isActive || throwing}
-                  onClick={() => void throwHand(c)}
+            <span className="rps2-ft2">FIRST TO 2</span>
+          </div>
+
+          <div className="rps2-player rps2-player--right">
+            <Avatar username={pR?.username || '?'} xp={pR?.xp || 0} size={48} />
+            <div>
+              <div className="rps2-pname">
+                {pR?.is_bot && <span className="dl-bot-tag">BOT</span>}
+                {me === R && <span className="dl-you-tag">YOU</span>}
+                <strong>{pR?.username || 'Opponent'}</strong>
+              </div>
+              <div className="rps2-pmeta">
+                {playing && !anim && (
+                  <span style={{ fontSize: 10, fontWeight: 900, color: picked[R] ? '#59e878' : '#8f86cc' }}>
+                    {picked[R] ? '✓ READY' : 'CHOOSING…'}
+                  </span>
+                )}
+                <ScorePips wins={score[R]} color={SLEEVES[1]} align="end" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Pixel Hands Duel Stage */}
+        <div className="rps2-stage">
+          <div className="rps2-hand-wrap" style={handTransform(L)}>
+            <Hand shape={shapeOf(L)} sleeve={SLEEVES[0]} className="rps2-hand-svg" />
+          </div>
+          <div className="rps2-hand-wrap" style={handTransform(R)}>
+            <Hand shape={shapeOf(R)} sleeve={SLEEVES[1]} mirror className="rps2-hand-svg" />
+          </div>
+
+          <div className="rps2-center-text">
+            {phase.k === 'pump' ? (
+              <div className="rps2-pump-pill">{['ROCK', 'PAPER', 'SCISSORS'][phase.n ?? 0]}!</div>
+            ) : phase.k === 'outcome' ? (
+              <div className="rps2-outcome-wrap">
+                <div
+                  className={`rps2-pump-pill ${
+                    outcomeW === null || outcomeW === undefined
+                      ? ''
+                      : isPlayer
+                        ? outcomeW === me
+                          ? 'win'
+                          : 'lose'
+                        : 'gold'
+                  }`}
                 >
-                  <RpsHandSvg hand={c} size={28} />
-                  <span>{c.toUpperCase()}</span>
+                  {outcomeW === null || outcomeW === undefined
+                    ? 'DRAW!'
+                    : isPlayer
+                      ? outcomeW === me
+                        ? 'ROUND WON!'
+                        : 'ROUND LOST'
+                      : `${game.players?.[outcomeW]?.username} WINS`}
+                </div>
+                {showRd && outcomeW !== null && outcomeW !== undefined && (
+                  <span className="rps2-beat-sub">
+                    {MOVE_LABEL[showRd.moves[outcomeW]]} beats {BEATS[showRd.moves[outcomeW]]}
+                  </span>
+                )}
+              </div>
+            ) : !finished ? (
+              <span className="rps2-vs-bg">VS</span>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Bottom Picker or Final Result */}
+        {showEnd ? (
+          <div className="rps2-end-bar">
+            <h2 className={isPlayer ? (iWon ? 'win' : 'lose') : 'win'}>
+              {isPlayer ? (iWon ? 'VICTORY!' : 'DEFEAT') : `${game.players?.[winner]?.username || 'Winner'} WINS!`}
+            </h2>
+            {isPlayer && (
+              <div className="rr-end-amt" style={{ color: iWon ? '#59e878' : '#ff6b6b' }}>
+                <img src="/assets/icons/coin.png" width={20} height={20} alt="" />
+                <span>{iWon ? `+${formatGems(game.payout)}` : `-${formatGems(game.bet)}`}</span>
+              </div>
+            )}
+            <div style={{ display: 'flex', gap: 12, marginTop: 10 }}>
+              {isPlayer && user && (
+                <button
+                  type="button"
+                  className="bevel-gold"
+                  style={{ padding: '12px 24px', fontSize: 14, fontWeight: 900 }}
+                  disabled={rematching}
+                  onClick={() => void rematch()}
+                >
+                  {rematching ? 'STARTING…' : '⚡ PLAY AGAIN'}
                 </button>
-              ))}
+              )}
+              <Link to={RPS_PATH} className="bevel-purple" style={{ padding: '12px 22px', fontSize: 14, fontWeight: 900 }}>
+                BACK TO LOBBY
+              </Link>
             </div>
           </div>
-
-          <div className="xg-stat-box">
-            <span>WIN STREAK</span>
-            <strong className="green">{wins} WINS ({rpsMult(wins).toFixed(2)}x)</strong>
-          </div>
-
-          <div className="xg-stat-box">
-            <span>CURRENT PAYOUT</span>
-            <strong className="gold">
-              <img src="/assets/icons/coin.png" width={14} height={14} alt="" />
-              {formatGems(isActive ? game.payout : Math.floor(betAmount * 1.9))}
-            </strong>
-          </div>
-
-          {isActive ? (
-            <button
-              type="button"
-              className="xg-cashout-btn"
-              disabled={wins < 1 || throwing}
-              onClick={() => void cashoutStreak()}
-            >
-              CASH OUT {wins > 0 ? `${formatGems(game.payout)} GEMS` : '(WIN 1 ROUND)'}
-            </button>
-          ) : (
-            <button type="button" className="bevel-gold xg-primary-btn" onClick={() => void startGame()}>
-              PLACE BET &amp; START STREAK
-            </button>
-          )}
-        </div>
-
-        {/* Right VS Arena Stage */}
-        <div className="xg-stage rps-stage">
-          {/* Sliding 8-Step Streak Multiplier Ladder */}
-          <div className="rps-ladder">
-            {ladderSteps.map((stepNum) => {
-              const done = stepNum <= wins;
-              const next = stepNum === wins + 1;
-              const m = rpsMult(stepNum);
-              return (
-                <div key={stepNum} className={`rps-ladder-pill ${done ? 'done' : next ? 'next' : ''}`}>
-                  <span className="rps-step-idx">#{stepNum}</span>
-                  <strong>{m >= 100 ? `${m.toFixed(0)}x` : `${m.toFixed(2)}x`}</strong>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Twin VS Arena Hand Rings */}
-          <div className="rps-arena">
-            <div className={`rps-side ${lastOutcome === 'win' ? 'won' : lastOutcome === 'lose' ? 'lost' : lastOutcome === 'tie' ? 'tie' : ''}`}>
-              <span className="rps-side-lbl">YOU</span>
-              <div className={`rps-ring ${throwing ? 'shaking' : ''}`}>
-                <RpsHandSvg hand={shownPlayerHand} size={74} />
-              </div>
-              <span className="rps-hand-name">{shownPlayerHand ? shownPlayerHand.toUpperCase() : 'READY'}</span>
+        ) : isPlayer ? (
+          <div className="rps2-controls">
+            <div className="rps2-status-line">
+              {anim
+                ? 'REVEALING HANDS…'
+                : myPick
+                  ? `LOCKED ${myPick.toUpperCase()} · WAITING FOR ${pR?.username || 'OPPONENT'}…`
+                  : 'PICK YOUR MOVE FOR THIS ROUND'}
             </div>
-
-            <div className="rps-vs-badge">VS</div>
-
-            <div className={`rps-side ${lastOutcome === 'lose' ? 'won' : lastOutcome === 'win' ? 'lost' : lastOutcome === 'tie' ? 'tie' : ''}`}>
-              <span className="rps-side-lbl">HOUSE</span>
-              <div className={`rps-ring ${throwing ? 'shaking' : ''}`}>
-                <RpsHandSvg hand={shownHouseHand} size={74} />
-              </div>
-              <span className="rps-hand-name">{shownHouseHand ? shownHouseHand.toUpperCase() : 'WAITING'}</span>
+            <div className="rps2-pick-grid">
+              {MOVES.map(([k, lbl]) => {
+                const chosen = myPick === k || sending === k;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    className={`rps2-pick-btn ${chosen ? 'chosen' : ''}`}
+                    disabled={!canPick}
+                    onClick={() => void pick(k)}
+                    onMouseEnter={() => canPick && dlSfx.hover()}
+                  >
+                    <Hand shape={k} sleeve={chosen ? '#59e878' : '#6653b8'} className="rps2-pick-hand" />
+                    <span>{lbl}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
+        ) : (
+          <div className="rps2-status-line">SPECTATING LIVE MATCH</div>
+        )}
 
-          {/* Live Status / Beat Text */}
-          <div className={`rps-status-text ${lastOutcome || ''}`}>
-            {throwing
-              ? beat === 0
-                ? 'ROCK...'
-                : beat === 1
-                  ? 'PAPER...'
-                  : 'SCISSORS!'
-              : lastOutcome === 'win'
-                ? `YOU WIN! Streak ${wins} (${rpsMult(wins).toFixed(2)}x) — Cash out or double up!`
-                : lastOutcome === 'tie'
-                  ? 'TIE! No loss — throw again!'
-                  : lastOutcome === 'lose'
-                    ? 'HOUSE WINS! Place a new bet to start a fresh streak.'
-                    : isActive
-                      ? 'Pick Rock, Paper, or Scissors on the left!'
-                      : 'Place a bet to challenge the House!'}
+        {/* Round Pills */}
+        {rounds.length > 0 && (
+          <div className="rps2-rounds-strip">
+            {rounds.slice(0, done).map((r: any, i: number) => (
+              <span
+                key={i}
+                className={`rps2-rpill ${
+                  r.winner === null || r.winner === undefined ? 'draw' : r.winner === L ? 'left' : 'right'
+                }`}
+              >
+                R{r.round}: {String(r.moves[L] || '?')[0].toUpperCase()} vs {String(r.moves[R] || '?')[0].toUpperCase()}
+              </span>
+            ))}
           </div>
+        )}
+      </div>
 
-          {/* Scrollable Throw History */}
-          {game?.history?.length > 0 && (
-            <div className="rps-history" ref={histRef}>
-              {game.history.map((h: any, idx: number) => (
-                <div key={idx} className={`rps-hist-item ${h.result}`}>
-                  <span>{h.pick.toUpperCase()}</span>
-                  <span style={{ opacity: 0.6 }}>vs</span>
-                  <span>{h.house.toUpperCase()}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {winPopup && (
-            <div className="xg-win-popup">
-              <div className="xg-win-kicker">STREAK CASHED OUT!</div>
-              <div className="xg-win-mult">{winPopup.mult.toFixed(2)}x</div>
-              <div className="xg-win-amt">
-                <img src="/assets/icons/coin.png" width={16} height={16} alt="" />+{formatGems(winPopup.payout)}
-              </div>
-            </div>
-          )}
-        </div>
+      <div className="rr-fair-strip">
+        <span>
+          SEED HASH: <code>{String(game.server_seed_hash || '').slice(0, 28)}…</code>
+        </span>
+        <span>
+          Stake: <strong className="white">{formatGems(game.bet)}</strong> · Win Pot:{' '}
+          <strong className="gold">{formatGems(game.payout)} Gems</strong>
+        </span>
       </div>
 
       <LiveBetsTable compact />
     </div>
   );
 };
+
+export const RpsPage: React.FC = () => {
+  const { id } = useParams();
+  if (id) return <RpsMatchView gameId={id} />;
+  return (
+    <DlPvpLobby
+      kind="rps"
+      routeBase={RPS_PATH}
+      title="ROCK PAPER SCISSORS"
+      subtitle="1v1 · BEST OF 3 · 1.88x POT"
+      icon="/assets/icons/rps.svg"
+      rulesHint="Pick secretly in a 1v1 Best-of-Three pixel-hand showdown. First to 2 round wins takes 1.88x Gems!"
+      previewNode={
+        <div className="dlp-preview-art" style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
+          <Hand shape="rock" sleeve="#866fea" style={{ width: 92 }} />
+          <Hand shape="scissors" sleeve="#fca31e" mirror style={{ width: 92 }} />
+        </div>
+      }
+    />
+  );
+};
+
+export default RpsPage;

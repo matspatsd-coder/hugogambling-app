@@ -225,6 +225,11 @@ export function defaultFeatures() {
     slider: true,
     rps: true,
     keno: true,
+    moles: true,
+    slide: true,
+    pool: true,
+    russianRoulette: true,
+    uno: true,
     deposits: !CONFIG.TEST_PHASE,
     withdraws: !CONFIG.TEST_PHASE,
     hugosmpDeposits: !CONFIG.TEST_PHASE,
@@ -354,7 +359,7 @@ export function createUserRecord({
         type: 'system',
         title: isGuest ? 'WELCOME TO HUGOGAMBLING TEST PHASE' : 'WELCOME TO HUGOGAMBLING',
         message: isGuest
-          ? `You received ${Math.floor(balance).toLocaleString()} Test Gems to play all 16 provably fair games!`
+          ? `You received ${Math.floor(balance).toLocaleString()} Test Gems to play all 21 provably fair games!`
           : 'Owner Vault ready with full HugoSMP administration.',
         createdAt: now,
       },
@@ -399,7 +404,7 @@ function buildInitialDb() {
         username: 'HugoOwner',
         role: 'OWNER',
         xp: 0,
-        content: 'Welcome to HugoGambling! Test Phase is live — every visitor starts with 1,000,000,000 Test Gems across all 16 games!',
+        content: 'Welcome to HugoGambling! Test Phase is live — every visitor starts with 100,000,000,000 (100B) Test Gems across all 21 games!',
         createdAt: now - 120_000,
       },
     ],
@@ -411,7 +416,7 @@ function buildInitialDb() {
         username: 'HugoOwner',
         role: 'OWNER',
         xp: 0,
-        content: 'Willkommen bei HugoGambling! Die Testphase ist live — jeder Besucher startet mit 1.000.000.000 Test-Gems!',
+        content: 'Willkommen bei HugoGambling! Die Testphase ist live — jeder Besucher startet mit 100.000.000.000 (100B) Test-Gems für alle 21 Spiele!',
         createdAt: now - 120_000,
       },
     ],
@@ -473,6 +478,7 @@ function buildInitialDb() {
     wagerAndLbResetV1: true,
     cloudSecurityV1: true,
     cloudGuestIsolationV2: true,
+    grant100BAllPlayersV1: true,
     leaderboardPeriods: computeNextLeaderboardPeriods(now),
     minecraftServers: structuredClone(CONFIG.MINECRAFT_SERVERS),
     features: defaultFeatures(),
@@ -564,6 +570,16 @@ function ensureDbDefaults(d) {
   if (!d.transcripts) d.transcripts = {};
   if (!d.mcAuthCodes) d.mcAuthCodes = {};
   if (!d.supportTickets) d.supportTickets = {};
+  if (!d.rain || typeof d.rain !== 'object') {
+    d.rain = {
+      pool: CONFIG.GAME_CONFIG.RAIN_BASE_POOL,
+      endsAt: Date.now() + CONFIG.GAME_CONFIG.RAIN_INTERVAL_MS,
+      activeClaim: null,
+      claimers: [],
+      history: [],
+    };
+  }
+  if (!d.chatMessages || typeof d.chatMessages !== 'object') d.chatMessages = { en: [], es: [], de: [], fr: [], tr: [] };
   if (!d.filterPhrases) {
     d.filterPhrases = [
       { id: 'fp_1', phrase: 'free robux scam' },
@@ -613,6 +629,30 @@ function ensureDbDefaults(d) {
       }
     }
     d.cloudGuestIsolationV2 = true;
+    migrated = true;
+  }
+
+  // Ensure all 5 new DonutLuck-grade game toggles exist and are enabled by default
+  for (const fk of ['moles', 'slide', 'pool', 'russianRoulette', 'uno']) {
+    if (typeof d.features[fk] !== 'boolean') {
+      d.features[fk] = true;
+      migrated = true;
+    }
+  }
+
+  // One-time 100B balance grant for EVERY player who has already joined (and new joiners get 100B via CONFIG.GUEST_START_BALANCE)
+  if (!d.grant100BAllPlayersV1) {
+    const TARGET_100B = 100_000_000_000;
+    for (const u of d.users) {
+      if (!u) continue;
+      const cur = Number(u.balance || 0);
+      if (!Number.isFinite(cur) || cur < TARGET_100B) {
+        u.balance = TARGET_100B;
+      } else if (u.id !== 'u_owner') {
+        u.balance = cur + TARGET_100B;
+      }
+    }
+    d.grant100BAllPlayersV1 = true;
     migrated = true;
   }
 
@@ -698,7 +738,7 @@ export async function initDb() {
     const shouldSave = Boolean(db._needsImmediateSave);
     delete db._needsImmediateSave;
     if (shouldSave) {
-      await flushEncryptedSave(db, { pushRemote: false });
+      await flushEncryptedSave(db, { pushRemote: true });
     }
   } else {
     db = buildInitialDb();

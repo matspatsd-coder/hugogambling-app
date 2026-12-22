@@ -24,6 +24,11 @@ const GAME_ICON: Record<string, string> = {
   slider: '/assets/icons/slider.svg',
   rps: '/assets/icons/rps.svg',
   keno: '/assets/icons/keno.svg',
+  pool: '/assets/icons/pool.svg',
+  moles: '/assets/icons/moles.svg',
+  slide: '/assets/icons/slide.svg',
+  uno: '/assets/icons/uno.svg',
+  'russian-roulette': '/assets/icons/russian-roulette.svg',
 };
 
 export const LiveBetsTable: React.FC<{ compact?: boolean }> = ({ compact = false }) => {

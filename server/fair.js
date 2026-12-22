@@ -331,10 +331,30 @@ function comb(n, k) {
   return res;
 }
 
-export function getPlinkoTable(rows = 16, risk = 'medium') {
-  const r = Math.max(8, Math.min(16, Math.floor(Number(rows) || 16)));
+const EXACT_PLINKO_TABLES = {
+  low: {
+    8: [580, 220, 110, 93, 44, 93, 110, 220, 580],
+    12: [1000, 310, 160, 140, 110, 92, 46, 92, 110, 140, 160, 310, 1000],
+    16: [1600, 910, 200, 140, 140, 120, 110, 91, 46, 91, 110, 120, 140, 140, 200, 910, 1600],
+  },
+  medium: {
+    8: [1300, 300, 130, 69, 27, 69, 130, 300, 1300],
+    12: [3100, 1300, 380, 180, 110, 57, 25, 57, 110, 180, 380, 1300, 3100],
+    16: [10800, 4000, 980, 490, 290, 150, 98, 49, 18, 49, 98, 150, 290, 490, 980, 4000, 10800],
+  },
+  high: {
+    8: [2900, 390, 150, 30, 7, 30, 150, 390, 2900],
+    12: [16700, 2400, 790, 200, 69, 20, 6, 20, 69, 200, 790, 2400, 16700],
+    16: [97900, 12700, 2500, 880, 390, 200, 20, 20, 7, 20, 20, 200, 390, 880, 2500, 12700, 97900],
+  },
+};
+
+export function getPlinkoTable(rows = 12, risk = 'medium') {
+  const r = Math.max(8, Math.min(16, Math.floor(Number(rows) || 12)));
+  const rKey = EXACT_PLINKO_TABLES[risk] ? risk : 'medium';
+  if (EXACT_PLINKO_TABLES[rKey][r]) return EXACT_PLINKO_TABLES[rKey][r];
   const expMap = { low: 1.2, medium: 1.8, high: 2.6 };
-  const exp = expMap[risk] || 1.8;
+  const exp = expMap[rKey] || 1.8;
   const probs = [];
   const weights = [];
   for (let k = 0; k <= r; k++) {
@@ -342,7 +362,7 @@ export function getPlinkoTable(rows = 16, risk = 'medium') {
     weights.push(1 + Math.pow(Math.abs(k - r / 2), exp));
   }
   const expected = probs.reduce((acc, p, idx) => acc + p * weights[idx], 0);
-  return weights.map((w) => Math.round(((0.95 * w) / expected) * 100));
+  return weights.map((w) => Math.round(((0.94 * w) / expected) * 100));
 }
 
 export function computePlinkoPath(serverSeed, clientSeed, nonce, rows = 16, risk = 'medium') {

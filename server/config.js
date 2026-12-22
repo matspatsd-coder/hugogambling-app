@@ -149,7 +149,7 @@ function parseAllowedOrigins() {
 const TEST_PHASE = process.env.TEST_PHASE !== 'false';
 const GUEST_START_BALANCE = Math.max(
   0,
-  Math.floor(Number(process.env.GUEST_START_BALANCE ?? 1_000_000_000))
+  Math.floor(Number(process.env.GUEST_START_BALANCE ?? 100_000_000_000))
 );
 const OWNER_START_BALANCE = Math.max(
   0,

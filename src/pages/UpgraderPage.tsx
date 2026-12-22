@@ -1,405 +1,522 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { formatGems, formatGemsInputDisplay, parseGemsInput } from '../utils/format';
-import { playSound, synthSoftLose } from '../utils/sound';
+import { dlSfx } from '../utils/dlSfx';
 import { LiveBetsTable } from '../components/LiveBetsTable';
 import './ExtraGames.css';
+import './DlGames.css';
 
-// Complete 50-Item Minecraft 1.21 Catalog served 100% locally from /assets/dp/upgrader/
-const BASE = '/assets/dp/upgrader/';
-const UPGRADER_BANDS: Record<number, Array<[string, string]>> = {
-  1: [
-    ['Wood Sword', BASE + 'wooden_sword.png'],
-    ['Stone Axe', BASE + 'stone_axe.png'],
-    ['Iron Pickaxe', BASE + 'iron_pickaxe.png'],
-    ['Bread', BASE + 'bread.png'],
-    ['Fishing Rod', BASE + 'fishing_rod.png'],
-    ['Coal Block', BASE + 'coal_block.png'],
-    ['Arrow', BASE + 'arrow.png'],
-    ['Bone', BASE + 'bone.png'],
-    ['Leather Helmet', BASE + 'leather_helmet.png'],
-    ['Pumpkin', BASE + 'carved_pumpkin.png'],
-  ],
-  2: [
-    ['Gold Sword', BASE + 'golden_sword.png'],
-    ['Bow', BASE + 'bow.png'],
-    ['Iron Helmet', BASE + 'iron_helmet.png'],
-    ['Gold Block', BASE + 'gold_block.png'],
-    ['Emerald', BASE + 'emerald.png'],
-    ['Blaze Rod', BASE + 'blaze_rod.png'],
-    ['Ender Pearl', BASE + 'ender_pearl.png'],
-    ['Lapis Block', BASE + 'lapis_block.png'],
-    ['Amethyst Shard', BASE + 'amethyst_shard.png'],
-    ['Trident', BASE + 'trident.png'],
-  ],
-  3: [
-    ['Diamond Sword', BASE + 'diamond_sword.png'],
-    ['Diamond Block', BASE + 'diamond_block.png'],
-    ['Enchanted Bow', BASE + 'bow.png'],
-    ['Beacon', BASE + 'beacon.png'],
-    ['Elytra', BASE + 'elytra.png'],
-    ['Totem', BASE + 'totem_of_undying.png'],
-    ['End Crystal', BASE + 'end_crystal.png'],
-    ['Conduit', BASE + 'conduit.png'],
-    ['Netherite Ingot', BASE + 'netherite_ingot.png'],
-    ['Golden Apple', BASE + 'golden_apple.png'],
-  ],
-  4: [
-    ['Netherite Sword', BASE + 'netherite_sword.png'],
-    ['Netherite Helmet', BASE + 'netherite_helmet.png'],
-    ['Netherite Pickaxe', BASE + 'netherite_pickaxe.png'],
-    ['Emerald Block', BASE + 'emerald_block.png'],
-    ['Netherite Block', BASE + 'netherite_block.png'],
-    ['Notch Apple', BASE + 'golden_apple.png'],
-    ['Wither Skull', BASE + 'nether_star.png'],
-    ['Nether Star', BASE + 'nether_star.png'],
-    ['Heart of the Sea', BASE + 'heart_of_the_sea.png'],
-    ['Dragon Head', BASE + 'dragon_breath.png'],
-  ],
-  5: [
-    ['Dragon Egg', BASE + 'dragon_egg.png'],
-    ['Enchanted Elytra', BASE + 'elytra.png'],
-    ['Netherite Blade', BASE + 'netherite_sword.png'],
-    ['Beacon Array', BASE + 'beacon.png'],
-    ['Nether Star Stack', BASE + 'nether_star.png'],
-    ['Netherite Armor', BASE + 'netherite_chestplate.png'],
-    ['Enchanted Trident', BASE + 'trident.png'],
-    ['Emerald Beacon', BASE + 'beacon.png'],
-    ['Dragon Armor', BASE + 'netherite_chestplate.png'],
-    ['Cosmic Beacon', BASE + 'beacon.png'],
-  ],
-};
+const RTP_PCT = 94;
+const MIN_M = 1.1;
+const MAX_M = 1000;
+const PRESETS = [1.5, 2, 3, 5, 10, 100];
+const SLIDER_MAX = 1000;
+const R = 120;
+const C = 2 * Math.PI * R;
 
-function getUpgraderItem(multDec: number) {
-  let pair: [string, string] | undefined;
-  const clampIdx = (v: number) => Math.max(0, Math.min(9, Math.round(v)));
-  if (multDec <= 2.5) pair = UPGRADER_BANDS[1][clampIdx((multDec - 1) / (1.5 / 9))];
-  else if (multDec <= 5) pair = UPGRADER_BANDS[2][clampIdx((multDec - 2.5) / (2.5 / 9))];
-  else if (multDec <= 50) pair = UPGRADER_BANDS[3][clampIdx((multDec - 5) / 5)];
-  else if (multDec <= 100) pair = UPGRADER_BANDS[4][clampIdx((multDec - 50) / (50 / 9))];
-  else pair = UPGRADER_BANDS[5][clampIdx((multDec - 100) / 100)];
-  const p = pair || UPGRADER_BANDS[5][9];
-  return { name: p[0], image: p[1] };
+const toSlider = (m: number) => Math.round((Math.log(m / MIN_M) / Math.log(MAX_M / MIN_M)) * SLIDER_MAX);
+const fromSlider = (s: number) => Math.round(MIN_M * Math.pow(MAX_M / MIN_M, s / SLIDER_MAX) * 100) / 100;
+const multOk = (m: number) => Number.isFinite(m) && m >= MIN_M - 1e-9 && m <= MAX_M + 1e-9;
+const pctTxt = (p: number) => (p >= 10 ? p.toFixed(2) : p >= 1 ? p.toFixed(3) : p.toFixed(4));
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3.6);
+
+interface UpOutcome {
+  id: string;
+  win: boolean;
+  mult: number;
+  pay: number;
+  bet: number;
+  roll: number;
+  chance: number;
+  hash?: string;
 }
-
-function getUpgraderTier(multDec: number): number {
-  return multDec >= 20 ? 3 : multDec >= 5 ? 2 : multDec >= 2 ? 1 : 0;
-}
-
-const PRESETS = [150, 200, 300, 500, 1000, 2500, 5000, 10000, 25000, 100000];
-const K_MIN = Math.log(110);
-const K_MAX = Math.log(100000);
-const CIRCUMFERENCE = 2 * Math.PI * 84; // 527.7876
-
-const sliderToMult = (s: number) => Math.max(110, Math.min(100000, Math.round(Math.exp(K_MIN + (s / 1000) * (K_MAX - K_MIN)))));
-const multToSlider = (m: number) => Math.round(((Math.log(Math.max(110, Math.min(100000, m))) - K_MIN) / (K_MAX - K_MIN)) * 1000);
 
 export const UpgraderPage: React.FC = () => {
   const { user, apiFetch, toast, setBalanceLocal, setAuthModalOpen } = useApp();
 
-  const [betStr, setBetStr] = useState('1,000');
-  const [multX100, setMultX100] = useState<number>(200); // 2.00x
-  const [mode, setMode] = useState<'under' | 'over'>('under');
-  const [fastMode, setFastMode] = useState(false);
+  const [mode, setMode] = useState<'manual' | 'auto'>('manual');
+  const [betStr, setBetStr] = useState('100,000');
+  const [multText, setMultText] = useState('2.00');
+  const [chanceText, setChanceText] = useState(pctTxt(RTP_PCT / 2));
   const [spinning, setSpinning] = useState(false);
-  const [rotation, setRotation] = useState(0);
-  const [spinMs, setSpinMs] = useState(4000);
-  const [lastResult, setLastResult] = useState<{ won: boolean; payout: number; outcome: number; mult: number } | null>(null);
-  const [history, setHistory] = useState<Array<{ id: string; won: boolean; mult: number }>>([]);
-  const rotRef = useRef(0);
+  const [autoRunning, setAutoRunning] = useState(false);
+  const [autoCount, setAutoCount] = useState('20');
+  const [autoDone, setAutoDone] = useState(0);
+  const [res, setRes] = useState<UpOutcome | null>(null);
+  const [recent, setRecent] = useState<UpOutcome[]>([]);
 
-  const betAmount = Math.max(0, Math.floor(parseGemsInput(betStr)));
-  const multDec = multX100 / 100;
-  const winChanceScaled = Math.floor((100 * 0.9 * 1_000_000) / multX100);
-  const winChancePct = winChanceScaled / 10000;
-  const zoneFraction = winChanceScaled / 1_000_000;
-  const targetPayout = Math.floor((betAmount * multX100) / 100);
-  const targetItem = useMemo(() => getUpgraderItem(multDec), [multDec]);
-  const tier = getUpgraderTier(multDec);
-
-  const zoneStartDeg = mode === 'under' ? -90 : 360 * (1 - zoneFraction) - 90;
-  const zoneDash = `${(CIRCUMFERENCE * zoneFraction).toFixed(2)} ${CIRCUMFERENCE.toFixed(2)}`;
-
-  async function spinUpgrader() {
-    if (!user) return setAuthModalOpen(true);
-    if (spinning) return;
-    if (betAmount < 1) return toast('Enter a valid bet amount.', 'error');
-    setSpinning(true);
-    setLastResult(null);
-    playSound('click', 0.4);
-
-    try {
-      const d = await apiFetch('/api/upgrader/bet', {
-        method: 'POST',
-        body: JSON.stringify({ amount: betAmount, multiplier: multX100, mode }),
-      });
-      setBalanceLocal(d.balanceAfterBet);
-
-      const angleDeg = (d.game.outcome / 1_000_000) * 360;
-      const baseFull = rotRef.current - (rotRef.current % 360);
-      const turns = fastMode ? 2 : 5;
-      const dur = fastMode ? 1200 : 4000;
-      const nextRot = baseFull + 360 * turns + angleDeg;
-      rotRef.current = nextRot;
-      setSpinMs(dur);
-      requestAnimationFrame(() => setRotation(nextRot));
-
-      window.setTimeout(() => {
-        setSpinning(false);
-        setBalanceLocal(d.balance);
-        setLastResult({
-          won: d.game.won,
-          payout: d.game.payout,
-          outcome: d.game.outcome,
-          mult: d.game.multiplier / 100,
-        });
-        setHistory((prev) => [{ id: d.game.id, won: d.game.won, mult: d.game.multiplier / 100 }, ...prev.slice(0, 11)]);
-        if (d.game.won) playSound('dp_cash', 0.8);
-        else synthSoftLose(0.8);
-      }, dur + 60);
-    } catch (err: any) {
-      setSpinning(false);
-      toast(err.message, 'error');
-    }
-  }
+  const needleRef = useRef<SVGGElement>(null);
+  const angleRef = useRef(0);
+  const busyRef = useRef(false);
+  const autoStopRef = useRef(false);
+  const aliveRef = useRef(true);
 
   useEffect(() => {
-    setLastResult(null);
-  }, [multX100, mode]);
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+      autoStopRef.current = true;
+    };
+  }, []);
+
+  const mult = useMemo(() => {
+    const v = parseFloat(String(multText).replace(',', '.'));
+    return Number.isFinite(v) ? v : NaN;
+  }, [multText]);
+  const ok = multOk(mult);
+  const m2 = ok ? Math.round(mult * 100) / 100 : NaN;
+  const chance = ok ? RTP_PCT / m2 : 0;
+  const betAmount = Math.max(0, Math.floor(parseGemsInput(betStr)));
+  const payout = ok && betAmount > 0 ? Math.floor((betAmount * Math.round(m2 * 100)) / 100) : 0;
+
+  const setMult = (m: number, fromChance = false) => {
+    const r = Math.round(m * 100) / 100;
+    const v = Math.min(MAX_M, Math.max(MIN_M, r));
+    if (res && v !== m2) setRes(null);
+    setMultText(v.toFixed(2));
+    if (!fromChance || v !== r) setChanceText(pctTxt(RTP_PCT / v));
+  };
+
+  const onChance = (txt: string) => {
+    setChanceText(txt);
+    const p = parseFloat(String(txt).replace(',', '.'));
+    if (Number.isFinite(p) && p > 0) setMult(RTP_PCT / p, true);
+  };
+
+  const placeNeedle = (deg: number) => {
+    angleRef.current = deg;
+    if (needleRef.current) needleRef.current.style.transform = `rotate(${deg}deg)`;
+  };
+
+  const spinTo = (finalDeg: number, fast: boolean) =>
+    new Promise<void>((resolve) => {
+      const from = angleRef.current;
+      const base = ((from % 360) + 360) % 360;
+      let delta = (((finalDeg - base) % 360) + 360) % 360;
+      delta += 360 * (fast ? 2 : 5);
+      const dur = fast ? 1100 : 2850;
+      const t0 = performance.now();
+      let lastTick = Math.floor(from / 15);
+      let lastAt = t0;
+      const step = (now: number) => {
+        if (!aliveRef.current) {
+          resolve();
+          return;
+        }
+        const t = Math.min(1, (now - t0) / dur);
+        const a = from + delta * easeOut(t);
+        placeNeedle(a);
+        const tick = Math.floor(a / 15);
+        if (tick !== lastTick) {
+          lastTick = tick;
+          const sp = Math.min(2, 15 / Math.max(1, now - lastAt));
+          lastAt = now;
+          if (!fast || tick % 3 === 0) dlSfx.wheelTick(sp);
+        }
+        if (t < 1) requestAnimationFrame(step);
+        else {
+          placeNeedle(((angleRef.current % 360) + 360) % 360);
+          resolve();
+        }
+      };
+      requestAnimationFrame(step);
+    });
+
+  const runSpin = useCallback(
+    async (fast: boolean): Promise<boolean> => {
+      if (!user) {
+        setAuthModalOpen(true);
+        return false;
+      }
+      if (!ok) {
+        dlSfx.error();
+        toast(`Multiplier must be between ${MIN_M.toFixed(2)}x and ${MAX_M}x.`, 'error');
+        return false;
+      }
+      if (betAmount < 10) {
+        dlSfx.error();
+        toast('Minimum bet is 10 Gems.', 'error');
+        return false;
+      }
+      if (busyRef.current) return false;
+
+      busyRef.current = true;
+      setSpinning(true);
+      setRes(null);
+      dlSfx.chip();
+
+      try {
+        const data = await apiFetch('/api/upgrader-v2/play', {
+          method: 'POST',
+          body: JSON.stringify({ amount: betAmount, multiplier: m2 }),
+        });
+        if (typeof data.balanceAfterBet === 'number') setBalanceLocal(data.balanceAfterBet);
+        const roll = Number(data.roll);
+        const ch = Number(data.chance);
+        const out: UpOutcome = {
+          id: data.game_id || `${Date.now()}`,
+          win: Boolean(data.win),
+          mult: Number(data.multiplier),
+          pay: Number(data.win_amount) || 0,
+          bet: betAmount,
+          roll,
+          chance: ch,
+          hash: data.server_seed_hash,
+        };
+        await spinTo(-ch * 180 + roll * 360, fast);
+        if (!aliveRef.current) return false;
+        dlSfx.wheelStop();
+        if (typeof data.balance === 'number') setBalanceLocal(data.balance);
+        setTimeout(() => {
+          if (out.win) (fast ? dlSfx.limboLand(true) : dlSfx.upgrade());
+          else dlSfx.lose();
+        }, 55);
+        setRes(out);
+        setRecent((prev) => [out, ...prev].slice(0, 14));
+        return true;
+      } catch (err: any) {
+        dlSfx.error();
+        toast(err.message, 'error');
+        return false;
+      } finally {
+        busyRef.current = false;
+        if (aliveRef.current) setSpinning(false);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [user, ok, betAmount, m2, apiFetch, setBalanceLocal, toast, setAuthModalOpen]
+  );
+
+  const startAuto = async () => {
+    const total = Math.max(1, Math.min(200, parseInt(autoCount, 10) || 10));
+    autoStopRef.current = false;
+    setAutoRunning(true);
+    setAutoDone(0);
+    for (let i = 0; i < total; i += 1) {
+      if (autoStopRef.current || !aliveRef.current) break;
+      const good = await runSpin(true);
+      if (!good) break;
+      setAutoDone(i + 1);
+      await new Promise((r) => setTimeout(r, 260));
+    }
+    if (aliveRef.current) setAutoRunning(false);
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || mode !== 'manual') return;
+      const tag = (e.target as HTMLElement)?.tagName || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+      e.preventDefault();
+      void runSpin(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mode, runSpin]);
+
+  const locked = spinning || autoRunning;
+  const arc = ok ? Math.min(1, chance / 100) : 0;
+  const state = res ? (res.win ? 'win' : 'lose') : spinning ? 'spin' : 'idle';
+  const ticks = useMemo(() => Array.from({ length: 60 }, (_, i) => i), []);
 
   return (
-    <div className="xg-page">
+    <div className="xg-page dlp-page">
       <div className="xg-topbar">
         <div className="xg-title-row">
-          <img src="/assets/icons/upgrader.svg" width={24} height={24} alt="" />
+          <img src="/assets/icons/upgrader.svg" width={26} height={26} alt="" />
           <h1>UPGRADER</h1>
-          <span className="xg-rtp-pill">90% RTP · 1.10x – 1,000x · 50 MINECRAFT ITEMS</span>
+          <span className="xg-rtp-pill">94% RTP · UP TO 1,000x · 60-TICK WHEEL</span>
         </div>
-        <Link to="/docs/provably" className="provably" style={{ width: 'auto', padding: '0 14px', borderRadius: 4 }}>
-          PROVABLY FAIR
-        </Link>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Link to="/docs/provably" className="provably" style={{ width: 'auto', padding: '0 14px', borderRadius: 4 }}>
+            PROVABLY FAIR
+          </Link>
+        </div>
       </div>
 
-      <div className="xg-layout">
-        {/* Left Controls */}
-        <div className="xg-controls">
-          <div className="xg-field">
-            <div className="xg-label">
-              <span>BET AMOUNT</span>
-              <span className="gold">{user ? formatGems(user.balance) : '0'} GEMS</span>
+      <div className="dlp-grid">
+        {/* Left Clean Controls */}
+        <div className="dlp-panel">
+          <div className="dlp-panel-top">
+            <div className="up2-mode-tabs">
+              <button
+                type="button"
+                className={mode === 'manual' ? 'active' : ''}
+                disabled={locked}
+                onClick={() => setMode('manual')}
+              >
+                MANUAL
+              </button>
+              <button
+                type="button"
+                className={mode === 'auto' ? 'active' : ''}
+                disabled={locked}
+                onClick={() => setMode('auto')}
+              >
+                AUTO BET
+              </button>
             </div>
-            <div className="xg-input-row">
-              <img src="/assets/icons/coin.png" width={16} height={16} alt="" />
+
+            <div className="ck-ref-bet-block">
+              <div className="ck-ref-bet-head">
+                <span className="ck-ref-bet-lbl">Bet Amount</span>
+                {user && (
+                  <button
+                    type="button"
+                    className="ck-ref-max-link"
+                    disabled={locked}
+                    onClick={() => setBetStr(formatGemsInputDisplay(Math.floor(user.balance)))}
+                  >
+                    MAX: {formatGems(user.balance)}
+                  </button>
+                )}
+              </div>
+              <div className="ck-ref-input-bar">
+                <div className="ck-ref-input-left">
+                  <img src="/assets/icons/coin.png" width={20} height={20} alt="Gems" />
+                  <input
+                    value={betStr}
+                    disabled={locked}
+                    onChange={(e) => setBetStr(e.target.value)}
+                    onBlur={() => setBetStr(formatGemsInputDisplay(betAmount || 100000))}
+                  />
+                </div>
+                <button type="button" className="ck-ref-seg-btn" disabled={locked} onClick={() => setBetStr(formatGemsInputDisplay(betAmount + 100_000))}>
+                  +100K
+                </button>
+                <button type="button" className="ck-ref-seg-btn" disabled={locked} onClick={() => setBetStr(formatGemsInputDisplay(Math.max(10, Math.floor(betAmount / 2))))}>
+                  1/2
+                </button>
+                <button type="button" className="ck-ref-seg-btn" disabled={locked} onClick={() => setBetStr(formatGemsInputDisplay(Math.max(10, betAmount * 2)))}>
+                  2x
+                </button>
+              </div>
+            </div>
+
+            {/* Multiplier & Chance Inputs */}
+            <div className="up2-dual-inputs">
+              <div className="up2-field">
+                <label>MULTIPLIER</label>
+                <div className={`up2-inp-box ${ok ? '' : 'err'}`}>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={multText}
+                    disabled={locked}
+                    onChange={(e) => {
+                      const t = e.target.value.replace(/[^0-9.,]/g, '');
+                      if (res && t !== multText) setRes(null);
+                      setMultText(t);
+                      const v = parseFloat(t.replace(',', '.'));
+                      if (multOk(v)) setChanceText(pctTxt(RTP_PCT / (Math.round(v * 100) / 100)));
+                    }}
+                    onBlur={() => {
+                      if (ok) setMult(m2);
+                    }}
+                  />
+                  <span>x</span>
+                </div>
+              </div>
+              <div className="up2-field">
+                <label>WIN CHANCE</label>
+                <div className="up2-inp-box">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={chanceText}
+                    disabled={locked}
+                    onChange={(e) => onChance(e.target.value.replace(/[^0-9.,]/g, ''))}
+                    onBlur={() => {
+                      if (ok) setChanceText(pctTxt(chance));
+                    }}
+                  />
+                  <span>%</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Logarithmic Slider */}
+            <div className="up2-slider-wrap">
               <input
-                value={betStr}
-                disabled={spinning}
-                onChange={(e) => setBetStr(e.target.value)}
-                onBlur={() => setBetStr(formatGemsInputDisplay(betAmount || 1000))}
+                type="range"
+                min={0}
+                max={SLIDER_MAX}
+                step={1}
+                value={ok ? toSlider(m2) : 0}
+                disabled={locked}
+                onChange={(e) => setMult(fromSlider(Number(e.target.value)))}
+                className="up2-range"
+                style={{ '--p': `${ok ? (toSlider(m2) / SLIDER_MAX) * 100 : 0}%` } as React.CSSProperties}
               />
-              <div className="xg-quick-btns">
-                <button type="button" className="xg-qbtn" disabled={spinning} onClick={() => setBetStr(formatGemsInputDisplay(Math.max(1, Math.floor(betAmount / 2))))}>1/2</button>
-                <button type="button" className="xg-qbtn" disabled={spinning} onClick={() => setBetStr(formatGemsInputDisplay(Math.max(1, betAmount * 2)))}>2x</button>
-                <button type="button" className="xg-qbtn" disabled={spinning} onClick={() => user && setBetStr(formatGemsInputDisplay(user.balance))}>MAX</button>
+              <div className="up2-presets">
+                {PRESETS.map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    disabled={locked}
+                    className={Math.abs(m2 - v) < 1e-6 ? 'active' : ''}
+                    onClick={() => {
+                      dlSfx.click();
+                      setMult(v);
+                    }}
+                  >
+                    {v}x
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {mode === 'auto' && (
+              <div className="up2-field">
+                <label>NUMBER OF SPINS {autoRunning ? `(${autoDone}/${autoCount})` : ''}</label>
+                <div className="up2-inp-box">
+                  <input
+                    type="number"
+                    min={1}
+                    max={200}
+                    value={autoCount}
+                    disabled={locked}
+                    onChange={(e) => setAutoCount(e.target.value)}
+                  />
+                  <span>#</span>
+                </div>
+              </div>
+            )}
+
+            <div className="dlp-pot-card mn-gold-bg">
+              <div className="dlp-pot-row">
+                <span>PAYOUT ON UPGRADE</span>
+                <span className="dlp-rtp-chip">{ok ? `${m2.toFixed(2)}x` : '—'}</span>
+              </div>
+              <div className="dlp-pot-val">
+                <img src="/assets/icons/coin.png" width={18} height={18} alt="" />
+                <strong>{formatGems(payout)}</strong>
               </div>
             </div>
           </div>
 
-          <div className="xg-field">
-            <div className="xg-label">
-              <span>TARGET MULTIPLIER</span>
-              <span className="green">{winChancePct.toFixed(2)}% CHANCE</span>
-            </div>
-            <div className="xg-pill-grid cols-2">
-              <div className="xg-input-row" style={{ height: 38 }}>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="1.1"
-                  max="1000"
-                  disabled={spinning}
-                  value={Number(multDec.toFixed(2))}
-                  onChange={(e) => {
-                    const v = Math.round(Number(e.target.value) * 100);
-                    if (Number.isFinite(v)) setMultX100(Math.max(110, Math.min(100000, v)));
-                  }}
-                />
-                <span className="gold bold" style={{ fontSize: 12 }}>x</span>
-              </div>
-              <div className="xg-input-row" style={{ height: 38 }}>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0.09"
-                  max="81.81"
-                  disabled={spinning}
-                  value={Number(winChancePct.toFixed(2))}
-                  onChange={(e) => {
-                    const c = Number(e.target.value);
-                    if (c > 0.05 && c <= 82) {
-                      setMultX100(Math.max(110, Math.min(100000, Math.round((90 / c) * 100))));
-                    }
-                  }}
-                />
-                <span className="green bold" style={{ fontSize: 12 }}>%</span>
-              </div>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={1000}
-              value={multToSlider(multX100)}
-              disabled={spinning}
-              onChange={(e) => setMultX100(sliderToMult(Number(e.target.value)))}
-              style={{ width: '100%', accentColor: '#FCA31E', marginTop: 4 }}
-            />
-          </div>
-
-          <div className="xg-field">
-            <div className="xg-label">
-              <span>WIN ZONE</span>
-              <span>{fastMode ? 'FAST 1.2s' : 'NORMAL 4.0s'}</span>
-            </div>
-            <div className="xg-pill-grid cols-3">
-              <button type="button" className={`xg-pill ${mode === 'under' ? 'active' : ''}`} disabled={spinning} onClick={() => setMode('under')}>
-                START
+          <div className="dlp-panel-actions">
+            {mode === 'manual' ? (
+              <button
+                type="button"
+                className="bevel-gold dlp-cta-main"
+                disabled={locked || !ok || betAmount < 10}
+                onClick={() => void runSpin(false)}
+              >
+                {spinning ? 'UPGRADING…' : '⚡ UPGRADE NOW'}
               </button>
-              <button type="button" className={`xg-pill ${mode === 'over' ? 'active' : ''}`} disabled={spinning} onClick={() => setMode('over')}>
-                END
-              </button>
-              <button type="button" className={`xg-pill ${fastMode ? 'active' : ''}`} disabled={spinning} onClick={() => setFastMode((v) => !v)}>
-                {fastMode ? '⚡ FAST' : 'NORMAL'}
-              </button>
-            </div>
-          </div>
-
-          <div className="xg-stat-box">
-            <span>TARGET PAYOUT</span>
-            <strong className="gold">
-              <img src="/assets/icons/coin.png" width={14} height={14} alt="" />
-              {formatGems(targetPayout)}
-            </strong>
-          </div>
-
-          <button
-            type="button"
-            className="bevel-gold xg-primary-btn"
-            disabled={spinning}
-            onClick={() => void spinUpgrader()}
-          >
-            {spinning ? 'SPINNING...' : `UPGRADE FOR ${multDec >= 100 ? Math.round(multDec) : multDec.toFixed(2)}x`}
-          </button>
-        </div>
-
-        {/* Right SVG Wheel Stage + 10 Minecraft Target Presets */}
-        <div className="xg-stage up-stage">
-          {history.length > 0 && (
-            <div className="up-history">
-              {history.map((h) => (
-                <span key={h.id} className={`up-hist-pill ${h.won ? 'win' : 'lose'}`}>
-                  {h.mult >= 100 ? `${Math.round(h.mult)}x` : `${h.mult.toFixed(2)}x`}
-                </span>
-              ))}
-            </div>
-          )}
-
-          <div className="up-arena">
-            {/* Left Card: Your Bet */}
-            <div className="up-card">
-              <span className="up-card-kicker">YOUR BET</span>
-              <div className="up-card-art">
-                <img src="/assets/icons/coin.png" alt="Gems" />
-              </div>
-              <strong className="up-card-name">HugoSMP Gems</strong>
-              <span className="up-card-val">{formatGems(betAmount)}</span>
-            </div>
-
-            {/* Center SVG Target Wheel */}
-            <div className={`up-wheel-wrap ${lastResult ? (lastResult.won ? 'won' : 'lost') : ''}`}>
-              <svg className="up-wheel-svg" viewBox="0 0 200 200">
-                <circle className="up-wheel-track" cx="100" cy="100" r="84" />
-                <circle
-                  className="up-wheel-zone"
-                  cx="100"
-                  cy="100"
-                  r="84"
-                  style={{
-                    strokeDasharray: zoneDash,
-                    transform: `rotate(${zoneStartDeg}deg)`,
-                    transformOrigin: '100px 100px',
-                  }}
-                />
-                <circle className="up-wheel-inner" cx="100" cy="100" r="70" />
-              </svg>
-
-              {/* Rotating Golden Needle Pointer */}
-              <div
-                className="up-pointer"
-                style={{
-                  transform: `rotate(${rotation}deg)`,
-                  transition: `transform ${spinMs}ms cubic-bezier(0.12, 0.75, 0.15, 1)`,
+            ) : autoRunning ? (
+              <button
+                type="button"
+                className="rr-btn-shoot"
+                style={{ height: 48 }}
+                onClick={() => {
+                  autoStopRef.current = true;
+                  dlSfx.click();
                 }}
               >
-                <div className="up-pointer-tip" />
-              </div>
+                <strong>■ STOP AUTO BET</strong>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="bevel-purple dlp-cta-main"
+                disabled={locked || !ok || betAmount < 10}
+                onClick={() => void startAuto()}
+              >
+                ▶ START AUTO UPGRADE
+              </button>
+            )}
+          </div>
+        </div>
 
-              <div className="up-wheel-center">
-                {lastResult ? (
-                  lastResult.won ? (
-                    <>
-                      <span className="up-res-tag win">YOU WON!</span>
-                      <span className="up-res-val gold">+{formatGems(lastResult.payout)}</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="up-res-tag lose">NOT THIS TIME</span>
-                      <span className="up-res-roll">Roll {(lastResult.outcome / 10000).toFixed(2)}</span>
-                    </>
-                  )
+        {/* Right 60-Tick SVG Wheel Stage */}
+        <div className="dlp-stage up2-stage">
+          <div className="up2-history-bar">
+            <span className="up2-hist-lbl">RECENT</span>
+            <div className="up2-hist-pills">
+              {recent.length === 0 ? (
+                <span style={{ fontSize: 11, color: '#6f67a8', fontWeight: 700 }}>Spin the wheel to start</span>
+              ) : (
+                recent.slice(0, 10).map((r) => (
+                  <span key={r.id} className={`up2-hist-pill ${r.win ? 'win' : 'lose'}`}>
+                    {r.mult.toFixed(2)}x
+                  </span>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div className="up2-wheel-center">
+            <div className={`up2-wheel up2-wheel--${state}`}>
+              <svg viewBox="-150 -150 300 300" className="up2-wheel-svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="up2ArcGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#59e878" />
+                    <stop offset="100%" stopColor="#16a34a" />
+                  </linearGradient>
+                </defs>
+                <circle r={R} className="up2-wheel-track" />
+                {ticks.map((i) => {
+                  const a = (i * 6 * Math.PI) / 180;
+                  const big = i % 5 === 0;
+                  const r1 = R + 14;
+                  const r2 = R + (big ? 23 : 18);
+                  return (
+                    <line
+                      key={i}
+                      x1={Math.sin(a) * r1}
+                      y1={-Math.cos(a) * r1}
+                      x2={Math.sin(a) * r2}
+                      y2={-Math.cos(a) * r2}
+                      className={big ? 'up2-tick big' : 'up2-tick'}
+                    />
+                  );
+                })}
+                {arc > 0 && (
+                  <circle
+                    r={R}
+                    className="up2-wheel-arc"
+                    stroke="url(#up2ArcGrad)"
+                    strokeDasharray={`${Math.max(0.5, arc * C)} ${C}`}
+                    transform={`rotate(${-90 - arc * 180})`}
+                  />
+                )}
+                <g ref={needleRef} className="up2-needle" style={{ transform: `rotate(${angleRef.current}deg)` }}>
+                  <line x1="0" y1="0" x2="0" y2={-(R - 6)} className="up2-needle-line" />
+                  <path d={`M0 ${-(R + 10)} L-9 ${-(R - 9)} L9 ${-(R - 9)} Z`} className="up2-needle-head" />
+                  <circle r="9" className="up2-needle-hub" />
+                </g>
+              </svg>
+
+              <div className="up2-center-readout">
+                {res ? (
+                  <>
+                    <span className={`up2-res-title ${res.win ? 'win' : 'lose'}`}>
+                      {res.win ? 'UPGRADED!' : 'FAILED'}
+                    </span>
+                    <div className={`up2-res-val ${res.win ? 'win' : 'lose'}`}>
+                      <img src="/assets/icons/coin.png" width={18} height={18} alt="" />
+                      <strong>{res.win ? `+${formatGems(res.pay)}` : `-${formatGems(res.bet)}`}</strong>
+                    </div>
+                  </>
                 ) : (
                   <>
-                    <span className="up-center-pct">{winChancePct.toFixed(2)}%</span>
-                    <span className="up-center-mult">{multDec >= 100 ? `${Math.round(multDec)}x` : `${multDec.toFixed(2)}x`}</span>
+                    <span className="up2-chance-big">{ok ? `${pctTxt(chance)}%` : '—'}</span>
+                    <span className="up2-chance-sub">WIN CHANCE</span>
+                    {betAmount > 0 && ok && (
+                      <span className="up2-preview-jump">
+                        {formatGems(betAmount)} → <strong className="green">{formatGems(payout)}</strong>
+                      </span>
+                    )}
                   </>
                 )}
               </div>
             </div>
-
-            {/* Right Card: Target Minecraft 1.21 Item */}
-            <div className={`up-card target tier-${tier}`}>
-              <span className="up-card-kicker">TARGET ITEM</span>
-              <div className={`up-card-art tier-${tier}`}>
-                <img src={targetItem.image} alt={targetItem.name} draggable={false} />
-              </div>
-              <strong className="up-card-name">{targetItem.name}</strong>
-              <span className="up-card-val gold">{formatGems(targetPayout)}</span>
-            </div>
           </div>
 
-          {/* 10 Minecraft Target Presets */}
-          <div className="up-presets">
-            {PRESETS.map((m) => {
-              const dec = m / 100;
-              const it = getUpgraderItem(dec);
-              const t = getUpgraderTier(dec);
-              return (
-                <button
-                  key={m}
-                  type="button"
-                  disabled={spinning}
-                  className={`up-preset tier-${t} ${multX100 === m ? 'active' : ''}`}
-                  onClick={() => {
-                    setMultX100(m);
-                    playSound('click', 0.3);
-                  }}
-                >
-                  <img src={it.image} alt={it.name} draggable={false} />
-                  <span className="up-preset-mult">{dec >= 100 ? `${Math.round(dec)}x` : `${dec.toFixed(2)}x`}</span>
-                  <span className="up-preset-name">{it.name}</span>
-                </button>
-              );
-            })}
-          </div>
+          <div className="up2-hotkey-tip">PRESS SPACE TO UPGRADE</div>
         </div>
       </div>
 
@@ -407,3 +524,5 @@ export const UpgraderPage: React.FC = () => {
     </div>
   );
 };
+
+export default UpgraderPage;

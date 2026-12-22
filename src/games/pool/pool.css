@@ -1,0 +1,124 @@
+/* HugoGambling 8-Ball Pool HUD & Controls (Purple-Gold Theme around Tournament Felt Table) */
+.pool-top { display: flex; align-items: stretch; justify-content: space-between; gap: 12px; }
+.pool-seat {
+  position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 0;
+  padding: 10px 14px; border-radius: 12px;
+  background: linear-gradient(180deg, #2a2450, #1f1a3c);
+  border: 1px solid #443b7a; transition: border-color 0.25s, box-shadow 0.25s;
+}
+.pool-seat--right { flex-direction: row-reverse; text-align: right; }
+.pool-seat--right .pool-seat-info { align-items: flex-end; }
+.pool-seat--turn {
+  border-color: rgba(89, 232, 120, 0.72);
+  box-shadow: 0 0 22px rgba(89, 232, 120, 0.2), inset 0 0 18px rgba(89, 232, 120, 0.08);
+}
+.pool-seat-info { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pool-seat-name { font-size: 14px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 6px; }
+.pool-seat--right .pool-seat-name { justify-content: flex-end; }
+.pool-seat-balls { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+.pool-seat--right .pool-seat-balls { justify-content: flex-end; }
+.pool-pot {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 6px 16px; border-radius: 12px; background: #1e1a3a; border: 1px solid #443b7a; flex: 0 0 auto;
+}
+.pool-pot span { font-size: 10px; font-weight: 900; letter-spacing: 0.14em; color: #9f96df; text-transform: uppercase; }
+.pool-pot-val { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 900; color: #fca31e; }
+
+.pool-mini {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
+  box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.45), inset 1px 1px 2px rgba(255, 255, 255, 0.35);
+  transition: opacity 0.3s, filter 0.3s, transform 0.3s; flex: 0 0 auto;
+}
+.pool-mini b {
+  display: flex; align-items: center; justify-content: center; width: 62%; height: 62%; border-radius: 50%;
+  background: #f6f3ea; color: #111; font-weight: 900; line-height: 1; letter-spacing: -0.04em;
+}
+.pool-mini--gone { opacity: 0.2; filter: grayscale(1); transform: scale(0.84); }
+
+.pool-arena-row { display: flex; align-items: stretch; gap: 12px; }
+.pool-stage {
+  position: relative; flex: 1; min-width: 0; border-radius: 14px; overflow: hidden;
+  background: radial-gradient(75% 75% at 50% 50%, #241e49 0%, #15112d 100%);
+  border: 1px solid #473f7e; touch-action: none; user-select: none;
+  box-shadow: 0 18px 40px rgba(8, 5, 22, 0.55);
+}
+.pool-canvas { display: block; touch-action: none; outline: none; }
+.pool-canvas--aim { cursor: crosshair; }
+.pool-canvas--hand { cursor: grab; }
+
+.pool-caption { position: absolute; left: 0; right: 0; top: 14px; display: flex; justify-content: center; pointer-events: none; z-index: 20; }
+.pool-caption__pill {
+  font-size: 12px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: #fff;
+  background: rgba(19, 15, 42, 0.88); border: 1px solid rgba(173, 163, 239, 0.35);
+  border-radius: 999px; padding: 6px 16px; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+}
+.pool-caption__pill--bad { border-color: rgba(255, 81, 65, 0.65); color: #ffb4ad; }
+
+.pool-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 30; }
+.pool-side { display: flex; flex-direction: column; gap: 10px; width: 74px; flex: 0 0 74px; }
+.pool-bar {
+  position: relative; flex: 1 1 auto; width: 100%; min-height: 180px; border-radius: 12px; overflow: hidden;
+  touch-action: none; cursor: ns-resize;
+  background:
+    repeating-linear-gradient(180deg, rgba(173, 163, 239, 0.09) 0 1px, transparent 1px 10%),
+    linear-gradient(180deg, #221d46, #14102b);
+  border: 1px solid #473f7e; box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+.pool-bar--off { opacity: 0.42; pointer-events: none; }
+.pool-bar__fill {
+  position: absolute; left: 0; right: 0; top: 0;
+  background: linear-gradient(180deg, #59e878 0%, #fca31e 55%, #ff5141 100%);
+  box-shadow: 0 0 18px rgba(252, 163, 30, 0.45);
+}
+.pool-bar__cue {
+  position: absolute; left: 50%; top: 4%; width: 8px; height: 30%; margin-left: -4px; border-radius: 4px;
+  background: linear-gradient(180deg, #2f6fd1 0 4%, #fffaf0 4% 12%, #f1d6a5 12% 70%, #5c2a14 70% 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); pointer-events: none;
+}
+.pool-bar__pct {
+  position: absolute; bottom: 8px; left: 0; right: 0; text-align: center;
+  font-size: 11px; font-weight: 900; color: rgba(255, 255, 255, 0.85); pointer-events: none;
+}
+
+.pool-spin-box { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.pool-spin {
+  position: relative; width: 64px; height: 64px; flex: 0 0 64px; border-radius: 50%; cursor: pointer; touch-action: none;
+  background: radial-gradient(circle at 36% 30%, #ffffff 0%, #f1ede2 38%, #c9c4b6 78%, #8f8a7d 100%);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), inset -3px -4px 8px rgba(0, 0, 0, 0.25);
+}
+.pool-spin--off { opacity: 0.45; pointer-events: none; }
+.pool-spin__cross { position: absolute; inset: 0; pointer-events: none; }
+.pool-spin__cross::before, .pool-spin__cross::after { content: ''; position: absolute; background: rgba(0, 0, 0, 0.14); }
+.pool-spin__cross::before { left: 50%; top: 10%; bottom: 10%; width: 1px; }
+.pool-spin__cross::after { top: 50%; left: 10%; right: 10%; height: 1px; }
+.pool-spin__dot {
+  position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; z-index: 1;
+  background: radial-gradient(circle at 35% 35%, #ff6b6b, #c81e1e);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.88), 0 2px 6px rgba(0, 0, 0, 0.5);
+  transition: left 0.05s, top 0.05s; pointer-events: none;
+}
+.pool-spin-lbl { font-size: 9px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: #ada3ef; text-align: center; }
+
+.pool-controls {
+  display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 12px;
+  background: linear-gradient(180deg, #27214a, #1d183b); border: 1px solid #443b7a;
+}
+.pool-fine {
+  height: 34px; border-radius: 8px; cursor: ew-resize; touch-action: none;
+  background-color: #161230;
+  background-image:
+    linear-gradient(90deg, rgba(22, 18, 48, 1) 0%, rgba(22, 18, 48, 0) 18%, rgba(22, 18, 48, 0) 82%, rgba(22, 18, 48, 1) 100%),
+    repeating-linear-gradient(90deg, #5d53a1 0 2px, #251f4c 2px 9px);
+  border: 1px solid #453c7c; box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+.pool-fine--off { opacity: 0.42; pointer-events: none; }
+.pool-hint-row {
+  text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #ada3ef; margin-top: 6px;
+}
+
+@media (max-width: 720px) {
+  .pool-pot { display: none; }
+  .pool-side { width: 54px; flex-basis: 54px; }
+  .pool-spin { width: 50px; height: 50px; flex-basis: 50px; }
+}

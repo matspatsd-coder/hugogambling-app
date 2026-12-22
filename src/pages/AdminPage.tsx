@@ -170,6 +170,11 @@ const FEATURE_LABELS: Record<string, string> = {
   slider: 'Slider',
   rps: 'Rock Paper Scissors',
   keno: 'Keno',
+  pool: '8-Ball Pool',
+  russianRoulette: 'Russian Roulette',
+  uno: 'UNO',
+  moles: 'Moles',
+  slide: 'Slide',
   leaderboard: 'Leaderboard',
 };
 

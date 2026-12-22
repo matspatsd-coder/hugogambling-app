@@ -79,6 +79,7 @@ import {
 import { GameOrchestrator } from './engines.js';
 import { registerAdminRoutes } from './adminRoutes.js';
 import { registerExtraGameRoutes } from './extraGames.js';
+import { registerDlGameRoutes } from './dlGames.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -2876,6 +2877,17 @@ const extraGamesApi = registerExtraGameRoutes(app, {
   emitEvent,
   emitToUser,
   pubUserRef,
+});
+
+/* ==================== REGISTER NEW DONUTLUCK-GRADE GAMES (POOL, MOLES, RUSSIAN ROULETTE, UNO, SLIDE, RPS-PVP, UPGRADER-V2) ==================== */
+registerDlGameRoutes(app, {
+  requireAuth,
+  requireFeature,
+  getAuthSession,
+  betLimiter: limiters.betApi,
+  orchestrator,
+  broadcast,
+  emitToUser,
 });
 
 /* ==================== REGISTER OWNER-ONLY ADMIN ROUTES (404 FOR NON-OWNERS) ==================== */

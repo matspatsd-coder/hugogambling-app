@@ -29,6 +29,7 @@ export const SFX_MAP = {
   dp_slots_spin: '/assets/dp/audio/slots_spin.mp3',
   dp_slots_win: '/assets/dp/audio/slots_win.mp3',
   dp_spin_rare: '/assets/dp/audio/spin_rare.mp3',
+  reel_tick: '/assets/audio/reel_tick.mp3',
 } as const;
 
 export type SfxKey = keyof typeof SFX_MAP;

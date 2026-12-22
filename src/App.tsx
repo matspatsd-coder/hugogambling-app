@@ -29,6 +29,11 @@ const UpgraderPage = lazy(() => import('./pages/UpgraderPage').then((m) => ({ de
 const SliderPage = lazy(() => import('./pages/SliderPage').then((m) => ({ default: m.SliderPage })));
 const RpsPage = lazy(() => import('./pages/RpsPage').then((m) => ({ default: m.RpsPage })));
 const KenoPage = lazy(() => import('./pages/KenoPage').then((m) => ({ default: m.KenoPage })));
+const MolesPage = lazy(() => import('./pages/MolesPage').then((m) => ({ default: m.MolesPage })));
+const SlidePage = lazy(() => import('./pages/SlidePage').then((m) => ({ default: m.SlidePage })));
+const RussianRoulettePage = lazy(() => import('./pages/RussianRoulettePage').then((m) => ({ default: m.RussianRoulettePage })));
+const UnoPage = lazy(() => import('./pages/UnoPage').then((m) => ({ default: m.UnoPage })));
+const PoolPage = lazy(() => import('./pages/PoolPage').then((m) => ({ default: m.PoolPage })));
 const DepositPage = lazy(() => import('./pages/DepositPage').then((m) => ({ default: m.DepositPage })));
 const WithdrawPage = lazy(() => import('./pages/WithdrawPage').then((m) => ({ default: m.WithdrawPage })));
 const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage').then((m) => ({ default: m.LeaderboardPage })));
@@ -162,7 +167,16 @@ export const App: React.FC = () => {
                   <Route path="/upgrader" element={<UpgraderPage />} />
                   <Route path="/slider" element={<SliderPage />} />
                   <Route path="/rps" element={<RpsPage />} />
+                  <Route path="/rps/:id" element={<RpsPage />} />
                   <Route path="/keno" element={<KenoPage />} />
+                  <Route path="/moles" element={<MolesPage />} />
+                  <Route path="/slide" element={<SlidePage />} />
+                  <Route path="/russian-roulette" element={<RussianRoulettePage />} />
+                  <Route path="/russian-roulette/:id" element={<RussianRoulettePage />} />
+                  <Route path="/uno" element={<UnoPage />} />
+                  <Route path="/uno/:id" element={<UnoPage />} />
+                  <Route path="/pool" element={<PoolPage />} />
+                  <Route path="/pool/:id" element={<PoolPage />} />
                   <Route path="/deposit" element={<DepositPage />} />
                   <Route path="/withdraw" element={<WithdrawPage />} />
                   <Route path="/leaderboard" element={<LeaderboardPage />} />
