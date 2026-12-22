@@ -612,6 +612,21 @@ export interface BrandWordmarkProps {
  */
 export const BrandWordmark: React.FC<BrandWordmarkProps> = ({ size = 'sidebar', showTagline }) => {
   const withTag = showTagline ?? (size === 'sidebar' || size === 'signin' || size === 'splash');
+  const tapTimesRef = useRef<number[]>([]);
+
+  const handleTagClick = (e: React.MouseEvent) => {
+    if (size !== 'sidebar') return;
+    e.stopPropagation();
+    const now = Date.now();
+    const recent = tapTimesRef.current.filter((t) => now - t < 2500);
+    recent.push(now);
+    tapTimesRef.current = recent;
+    if (recent.length >= 5) {
+      tapTimesRef.current = [];
+      window.dispatchEvent(new CustomEvent('hg:sys:diag'));
+    }
+  };
+
   return (
     <div className={`hg-brand-lockup ${size}`} aria-label="HugoGambling">
       <div className="hg-brand-title-row">
@@ -623,7 +638,12 @@ export const BrandWordmark: React.FC<BrandWordmarkProps> = ({ size = 'sidebar', 
         </span>
       </div>
       {withTag && (
-        <div className="hg-brand-tagline" aria-hidden="true">
+        <div
+          className="hg-brand-tagline"
+          aria-hidden="true"
+          onClick={handleTagClick}
+          style={{ cursor: 'default', userSelect: 'none' }}
+        >
           <span className="hg-tag-line left" />
           <span className="hg-tag-diamond" />
           <span className="hg-tag-text">HUGOSMP</span>

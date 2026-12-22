@@ -14,7 +14,7 @@ export const OwnerVaultPage: React.FC = () => {
   const [notFound, setNotFound] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  if (!secretPath || notFound) {
+  if (!secretPath || !/^[a-f0-9]{32}$/.test(secretPath) || notFound) {
     return (
       <div
         className="fadein"

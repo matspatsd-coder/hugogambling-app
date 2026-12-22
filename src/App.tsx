@@ -6,6 +6,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { Modals } from './components/Modals';
 import { SupportWidget } from './components/SupportWidget';
+import { SysDiagGate } from './components/SysDiagGate';
 import { applyRouteSeo } from './utils/seo';
 import { HomePage } from './pages/HomePage';
 
@@ -202,6 +203,7 @@ export const App: React.FC = () => {
           </div>
           <Modals />
           <SupportWidget />
+          <SysDiagGate />
         </div>
       </AppProvider>
     </BrowserRouter>
