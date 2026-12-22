@@ -20,10 +20,10 @@ const RISK_META: Record<
   ChickenRisk,
   { label: string; tag: string; colorClass: string; maxStr: string }
 > = {
-  easy: { label: 'EASY', tag: '19 LANES', colorClass: 'risk-easy', maxStr: '19.6x' },
-  medium: { label: 'MEDIUM', tag: '17 LANES', colorClass: 'risk-medium', maxStr: '1,117x' },
-  hard: { label: 'HARD', tag: '15 LANES', colorClass: 'risk-hard', maxStr: '15,194x' },
-  expert: { label: 'EXPERT', tag: '10 LANES', colorClass: 'risk-expert', maxStr: '181,061x' },
+  easy: { label: 'EASY', tag: '19 lanes', colorClass: 'risk-easy', maxStr: '19.6x' },
+  medium: { label: 'MEDIUM', tag: '17 lanes', colorClass: 'risk-medium', maxStr: '1,117x' },
+  hard: { label: 'HARD', tag: '15 lanes', colorClass: 'risk-hard', maxStr: '15,194x' },
+  expert: { label: 'DAREDEVIL', tag: '10 lanes', colorClass: 'risk-expert', maxStr: '181,061x' },
 };
 
 function getChickenMultipliers(risk: ChickenRisk): number[] {
@@ -89,7 +89,7 @@ function easeOutBack(t: number): number {
 export const ChickenPage: React.FC = () => {
   const { user, apiFetch, toast, setBalanceLocal, setAuthModalOpen } = useApp();
 
-  const [betStr, setBetStr] = useState('1,000');
+  const [betStr, setBetStr] = useState('10,000');
   const [risk, setRisk] = useState<ChickenRisk>('easy');
   const [game, setGame] = useState<any>(null);
   const [busy, setBusy] = useState(false);
@@ -661,9 +661,6 @@ export const ChickenPage: React.FC = () => {
 
   const curMult = (multTable[safeStepsCleared] || 100) / 100;
   const nextMult = (multTable[Math.min(totalLanes, safeStepsCleared + 1)] || multTable[totalLanes]) / 100;
-  const stepFactor = Math.pow(CHICKEN_MAX_MULT[activeRisk], 1 / totalLanes);
-  const nextStepSurvivePct = (safeStepsCleared === 0 ? 0.95 / stepFactor : 1 / stepFactor) * 100;
-  const progressPct = Math.min(100, (safeStepsCleared / totalLanes) * 100);
   const liveProfit = isActive && curStep > 0 ? Math.max(0, game.payout - game.amount) : 0;
 
   return (
@@ -682,34 +679,84 @@ export const ChickenPage: React.FC = () => {
       </div>
 
       <div className="xg-layout ck-layout">
-        {/* Redesigned Flagship Left BET INTERFACE (HugoGambling Mines-grade Architecture) */}
+        {/* Sleek Reference-Style Left Panel adapted to HugoGambling Purple-Gold & Gems */}
         <div className="ck-controls">
-          <div className="ck-panel-header">
-            <div className="ck-panel-header-title">
-              <img src="/assets/icons/chicken.svg" width={16} height={16} alt="" />
-              <span>BET INTERFACE</span>
+          {/* Top Difficulty Section */}
+          <div className="ck-ref-top">
+            <div className="ck-ref-heading">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <span>DIFFICULTY</span>
             </div>
-            <span className="ck-rtp-tag">95% RTP</span>
-          </div>
 
-          <div className="ck-panel-body">
-            {/* Bet Amount Module */}
-            <div className="ck-input-card">
-              <div className="ck-input-head">
-                <span>BET AMOUNT</span>
-                <span className="gold">{user ? formatGems(user.balance) : '0'} GEMS</span>
+            <div className="ck-ref-diff-grid">
+              {(['easy', 'medium', 'hard', 'expert'] as ChickenRisk[]).map((r) => {
+                const meta = RISK_META[r];
+                const selected = activeRisk === r;
+                return (
+                  <button
+                    key={r}
+                    type="button"
+                    disabled={isActive}
+                    className={`ck-ref-diff-btn ${meta.colorClass} ${selected ? 'active' : ''}`}
+                    onClick={() => {
+                      setRisk(r);
+                      setGame(null);
+                      setWinPopup(null);
+                      playSound('click', 0.35);
+                    }}
+                  >
+                    {meta.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="ck-ref-meta-row">
+              <span>{totalLanes} lanes</span>
+              <span>
+                Max win: <strong>{RISK_META[activeRisk].maxStr}</strong>
+              </span>
+            </div>
+
+            {/* Bet Amount Segmented Pill Bar (HugoGambling Gem Currency) */}
+            <div className="ck-ref-bet-block">
+              <div className="ck-ref-bet-head">
+                <span className="ck-ref-bet-lbl">Bet Amount</span>
+                {user && !isActive && (
+                  <button
+                    type="button"
+                    className="ck-ref-max-link"
+                    onClick={() => setBetStr(formatGemsInputDisplay(Math.floor(user.balance)))}
+                    title="Set MAX balance"
+                  >
+                    MAX: {formatGems(user.balance)}
+                  </button>
+                )}
               </div>
-              <div className="ck-input-box">
-                <img src="/assets/icons/coin.png" width={16} height={16} alt="" />
-                <input
-                  value={betStr}
-                  disabled={isActive}
-                  onChange={(e) => setBetStr(e.target.value)}
-                  onBlur={() => setBetStr(formatGemsInputDisplay(betAmount || 1000))}
-                />
+
+              <div className="ck-ref-input-bar">
+                <div className="ck-ref-input-left">
+                  <img src="/assets/icons/coin.png" width={20} height={20} alt="Gems" />
+                  <input
+                    value={betStr}
+                    disabled={isActive}
+                    onChange={(e) => setBetStr(e.target.value)}
+                    onBlur={() => setBetStr(formatGemsInputDisplay(betAmount || 10000))}
+                  />
+                </div>
                 <button
                   type="button"
-                  className="bevel-light ck-mod-btn"
+                  className="ck-ref-seg-btn"
+                  disabled={isActive}
+                  onClick={() => setBetStr(formatGemsInputDisplay(betAmount + 100_000))}
+                >
+                  +100K
+                </button>
+                <button
+                  type="button"
+                  className="ck-ref-seg-btn"
                   disabled={isActive}
                   onClick={() => setBetStr(formatGemsInputDisplay(Math.max(1, Math.floor(betAmount / 2))))}
                 >
@@ -717,135 +764,54 @@ export const ChickenPage: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  className="bevel-light ck-mod-btn"
+                  className="ck-ref-seg-btn"
                   disabled={isActive}
                   onClick={() => setBetStr(formatGemsInputDisplay(Math.max(1, betAmount * 2)))}
                 >
-                  2X
-                </button>
-                <button
-                  type="button"
-                  className="bevel-light ck-mod-btn"
-                  disabled={isActive}
-                  onClick={() => user && setBetStr(formatGemsInputDisplay(Math.floor(user.balance)))}
-                >
-                  MAX
+                  2x
                 </button>
               </div>
-            </div>
-
-            {/* 4 Color-Coded Tactical Difficulty Cards */}
-            <div className="ck-section">
-              <div className="ck-section-label">
-                <span>HIGHWAY DIFFICULTY</span>
-                <span className="ck-section-val">{totalLanes} LANES</span>
-              </div>
-              <div className="ck-diff-grid">
-                {(['easy', 'medium', 'hard', 'expert'] as ChickenRisk[]).map((r) => {
-                  const meta = RISK_META[r];
-                  const selected = activeRisk === r;
-                  return (
-                    <button
-                      key={r}
-                      type="button"
-                      disabled={isActive}
-                      className={`ck-diff-card ${meta.colorClass} ${selected ? 'active' : ''}`}
-                      onClick={() => {
-                        setRisk(r);
-                        setGame(null);
-                        setWinPopup(null);
-                        playSound('click', 0.35);
-                      }}
-                    >
-                      <div className="ck-diff-top">
-                        <strong>{meta.label}</strong>
-                        <span className="ck-diff-lanes">{meta.tag}</span>
-                      </div>
-                      <div className="ck-diff-max">UP TO {meta.maxStr}</div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Golden-Beveled Live Crossing Telemetry Card */}
-            <div className="ck-telemetry mn-gold-bg">
-              <div className="ck-tele-progress">
-                <div className="ck-tele-prog-head">
-                  <span>CROSSING PROGRESS</span>
-                  <strong>
-                    {safeStepsCleared} / {totalLanes} LANES
-                  </strong>
-                </div>
-                <div className="ck-tele-bar">
-                  <i style={{ width: `${progressPct.toFixed(1)}%` }} />
-                </div>
-              </div>
-
-              <div className="ck-tele-grid">
-                <div className="ck-tele-cell">
-                  <span>NEXT LANE</span>
-                  <strong className="gold">{fmtMult(nextMult)}</strong>
-                </div>
-                <div className="ck-tele-cell">
-                  <span>{isActive ? 'LIVE PAYOUT' : 'MAX WIN'}</span>
-                  <strong>
-                    <img src="/assets/icons/coin.png" width={14} height={14} alt="" />
-                    {isActive
-                      ? formatGems(game.payout)
-                      : formatGems(Math.floor(betAmount * CHICKEN_MAX_MULT[activeRisk]))}
-                  </strong>
-                </div>
-              </div>
-
-              <div className="ck-survival-row">
-                <span>NEXT STEP SURVIVAL</span>
-                <strong className={nextStepSurvivePct >= 65 ? 'green' : nextStepSurvivePct >= 45 ? 'gold' : 'ck-red'}>
-                  {nextStepSurvivePct.toFixed(1)}% SAFE
-                </strong>
-              </div>
-            </div>
-
-            {/* Pinned Primary & Cashout Actions */}
-            <div className="ck-actions">
-              {isActive ? (
-                <>
-                  <button
-                    type="button"
-                    className="bevel-gold ck-jump-btn"
-                    disabled={busy}
-                    onClick={() => void crossNextLane()}
-                  >
-                    CROSS LANE #{curStep + 1} · {fmtMult(nextMult)}
-                  </button>
-                  <button
-                    type="button"
-                    className="xg-cashout-btn ck-cash-btn"
-                    disabled={curStep < 1 || busy}
-                    onClick={() => void cashoutRun()}
-                  >
-                    {curStep > 0
-                      ? `CASH OUT ${formatGems(game.payout)} GEMS`
-                      : 'CROSS 1 LANE TO CASH OUT'}
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  className="bevel-gold ck-jump-btn"
-                  disabled={busy}
-                  onClick={() => void startRun()}
-                >
-                  START CROSSING
-                </button>
-              )}
             </div>
           </div>
 
-          {/* Crisp Hotkeys Footer */}
-          <div className="ck-hotkeys">
-            <span><kbd>SPACE</kbd> JUMP LANE</span>
-            <span><kbd>C</kbd> CASH OUT</span>
+          {/* Bottom Pinned Action Area (Clean & Minimal like Reference) */}
+          <div className="ck-ref-bottom">
+            {isActive ? (
+              <>
+                <div className="ck-ref-live-pill">
+                  <span>Current Payout</span>
+                  <strong>
+                    <img src="/assets/icons/coin.png" width={15} height={15} alt="" />
+                    {formatGems(game.payout)}
+                  </strong>
+                </div>
+                <button
+                  type="button"
+                  className="ck-ref-cta primary"
+                  disabled={busy}
+                  onClick={() => void crossNextLane()}
+                >
+                  CROSS LANE ({fmtMult(nextMult)})
+                </button>
+                <button
+                  type="button"
+                  className="ck-ref-cta cashout"
+                  disabled={curStep < 1 || busy}
+                  onClick={() => void cashoutRun()}
+                >
+                  {curStep > 0 ? `CASH OUT ${formatGems(game.payout)}` : 'CASH OUT'}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="ck-ref-cta bet"
+                disabled={busy}
+                onClick={() => void startRun()}
+              >
+                BET
+              </button>
+            )}
           </div>
         </div>
 
@@ -868,7 +834,7 @@ export const ChickenPage: React.FC = () => {
             <span className="xg-chip ck-hint-chip">
               {isActive
                 ? 'Click highway or press SPACE to jump!'
-                : 'Select difficulty & click START CROSSING'}
+                : 'Select difficulty & click BET'}
             </span>
           </div>
 
@@ -882,7 +848,7 @@ export const ChickenPage: React.FC = () => {
 
           {game?.crashed && (
             <div className="ck-crash-banner">
-              💥 SMASHED ON LANE {curStep}! Click START CROSSING or press SPACE to try again.
+              💥 SMASHED ON LANE {curStep}! Click BET or press SPACE to try again.
             </div>
           )}
 
