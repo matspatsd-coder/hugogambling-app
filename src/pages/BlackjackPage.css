@@ -1,19 +1,19 @@
 /* Exact 1:1 HugoGambling Blackjack (from blackjack_0d2c743c.css) + Smooth Card Deal & 3D Hole Flip */
 .bj-container {
   width: 100%;
-  max-width: 1175px;
+  max-width: var(--page-max-width, 1360px);
   box-sizing: border-box;
-  padding: 30px 0;
+  padding: 28px 0;
   margin: 0 auto;
   display: flex;
   gap: 16px;
 }
 
-/* Left Bet Interface (275px x 700px) */
+/* Left Bet Interface (295px x 720px) */
 .bj-betting-container {
-  min-width: 275px;
-  width: 275px;
-  height: 700px;
+  min-width: 295px;
+  width: 295px;
+  height: 720px;
   max-height: 100%;
   display: flex;
   flex-direction: column;

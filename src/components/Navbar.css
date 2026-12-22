@@ -30,7 +30,7 @@
 
 .nb-content {
   width: 100%;
-  max-width: 1175px;
+  max-width: var(--page-max-width, 1360px);
   margin: 0 auto;
   display: flex;
   align-items: center;

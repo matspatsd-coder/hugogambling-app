@@ -46,6 +46,7 @@
   --fifth-bg: #1F1A3C;
   --gold: #FCA31E;
   --gradient-bg: linear-gradient(277.39deg, #242043 -69.8%, #251F4E 144.89%);
+  --page-max-width: 1360px;
 }
 
 * {

@@ -243,7 +243,17 @@ export const CreateBattlePage: React.FC = () => {
 
         <div className="cb-settings-row">
           <div className="cb-settings-title">
-            <img src="/assets/icons/shield.svg" height={16} alt="" />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 2L4 5.5V11.2C4 16.55 7.41 21.48 12 22.8C16.59 21.48 20 16.55 20 11.2V5.5L12 2Z"
+                fill="#ADA3EF"
+                fillOpacity="0.22"
+                stroke="#ADA3EF"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              <path d="M9.2 12.1L11.2 14.1L15.2 9.8" stroke="#FCA31E" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
             <span>PRIVACY</span>
           </div>
           <button type="button" className={`cb-setting-tab ${!isPrivate ? 'active' : ''}`} onClick={() => setIsPrivate(false)}>

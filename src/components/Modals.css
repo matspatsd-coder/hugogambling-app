@@ -733,6 +733,7 @@
   font-size: 24px;
   font-weight: 700;
   z-index: 1;
+  isolation: isolate;
 }
 
 .fc-title:after {
@@ -771,23 +772,9 @@
   font-weight: 600;
 }
 
-/* Support Floating Widget */
+/* Support Floating Widget (clean desktop — opened from Footer Live Chat; shown on mobile if needed) */
 .sup-launcher {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 900;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  border: 1px solid #866FEA;
-  background: radial-gradient(60% 60% at 50% 50%, #937EEC 0%, #6653B8 100%);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform .2s cubic-bezier(.22, 1, .36, 1), filter .2s ease;
+  display: none;
 }
 
 .sup-launcher:hover {

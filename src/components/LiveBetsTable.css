@@ -24,6 +24,7 @@
   border: unset;
   position: relative;
   z-index: 1;
+  isolation: isolate;
   cursor: pointer;
   transition: color .25s ease, text-shadow .25s ease, background-color .25s ease;
 }

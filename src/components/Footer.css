@@ -12,7 +12,7 @@
 
 .ft-links-section, .ft-disclaimer {
   width: 100%;
-  max-width: 1175px;
+  max-width: var(--page-max-width, 1360px);
   display: flex;
   justify-content: space-between;
   gap: 40px;

@@ -52,13 +52,48 @@ export function timingSafeStrEqual(a, b) {
 }
 
 /* ===================== CLIENT IP & HMAC HASHING ===================== */
+function isPrivateIp(ip) {
+  if (!ip) return true;
+  return (
+    ip === '127.0.0.1' ||
+    ip === '::1' ||
+    ip.startsWith('10.') ||
+    ip.startsWith('192.168.') ||
+    ip.startsWith('169.254.') ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(ip) ||
+    ip.startsWith('fc') ||
+    ip.startsWith('fd') ||
+    ip.startsWith('fe80:')
+  );
+}
+
+function cleanIpToken(tok) {
+  let s = String(tok || '').trim();
+  if (s.startsWith('::ffff:')) s = s.slice(7);
+  if (s === '::1') s = '127.0.0.1';
+  return s;
+}
+
 export function getClientIp(req) {
-  let raw = req?.ip || req?.socket?.remoteAddress || '127.0.0.1';
-  if (typeof raw !== 'string') raw = '127.0.0.1';
-  if (raw.includes(',')) raw = raw.split(',')[0].trim();
-  if (raw.startsWith('::ffff:')) raw = raw.slice(7);
-  if (raw === '::1') raw = '127.0.0.1';
-  return raw.trim() || '127.0.0.1';
+  // 1. Authoritative single-hop edge headers (Cloudflare / Render / Fastly)
+  const cfIp = cleanIpToken(req?.headers?.['cf-connecting-ip']);
+  if (cfIp && !isPrivateIp(cfIp)) return cfIp;
+
+  const trueClientIp = cleanIpToken(req?.headers?.['true-client-ip']);
+  if (trueClientIp && !isPrivateIp(trueClientIp)) return trueClientIp;
+
+  // 2. X-Forwarded-For chain: select the first non-private public client IP
+  const xff = req?.headers?.['x-forwarded-for'];
+  if (typeof xff === 'string' && xff.trim()) {
+    const parts = xff.split(',').map(cleanIpToken).filter(Boolean);
+    const firstPublic = parts.find((p) => !isPrivateIp(p));
+    if (firstPublic) return firstPublic;
+    if (parts[0]) return parts[0];
+  }
+
+  // 3. Fallback to Express req.ip or direct socket remoteAddress
+  const fallback = cleanIpToken(req?.ip || req?.socket?.remoteAddress || '127.0.0.1');
+  return fallback || '127.0.0.1';
 }
 
 export function hmacHash(value, domain = 'id') {

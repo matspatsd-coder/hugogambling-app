@@ -36,7 +36,8 @@ export type SfxKey = keyof typeof SFX_MAP;
 export const SUPER_R_DURATION_MS = 2600;
 export const SUPER_R_STILL_ITEM = {
   id: 'super',
-  img: '',
+  isSuperEmblem: true,
+  img: '/assets/icons/fancygoldsword.png',
   local: true,
   price: 0,
 };

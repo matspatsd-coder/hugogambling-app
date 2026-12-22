@@ -1,19 +1,19 @@
 /* Exact 1:1 HugoGambling Mines (from mines_5747ed84.css) + Upgraded Tactile & Spring Reveal Animations */
 .mn-container {
   width: 100%;
-  max-width: 1175px;
+  max-width: var(--page-max-width, 1360px);
   box-sizing: border-box;
-  padding: 30px 0;
+  padding: 28px 0;
   margin: 0 auto;
   display: flex;
   gap: 16px;
 }
 
-/* Left Bet Interface (275px x 700px) */
+/* Left Bet Interface (295px x 720px) */
 .mn-betting-container {
-  min-width: 275px;
-  width: 275px;
-  height: 700px;
+  min-width: 295px;
+  width: 295px;
+  height: 720px;
   max-height: 100%;
   display: flex;
   flex-direction: column;
@@ -148,6 +148,7 @@
   background: linear-gradient(180deg, rgba(177, 120, 24, 0.5), rgba(156, 99, 15, 0.3), rgba(126, 80, 12, 0.25), rgba(102, 65, 10, 0.3), rgba(177, 120, 24, 0.5), rgba(255, 220, 24, 0.5), rgba(255, 220, 24, 0.4));
   position: relative;
   z-index: 0;
+  isolation: isolate;
 }
 
 .mn-gold-bg:before {

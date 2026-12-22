@@ -1,9 +1,9 @@
 /* Exact 1:1 HugoGambling Roulette (from roulette_d1225a0a.css) + Tick-Synced Spin & Winning Glow */
 .rl-container {
   width: 100%;
-  max-width: 1175px;
+  max-width: var(--page-max-width, 1360px);
   height: fit-content;
-  padding: 30px 0;
+  padding: 28px 0;
   margin: 0 auto;
 }
 
@@ -86,7 +86,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-size: 56px auto !important;
+  background-size: 56px auto;
   transition: filter .35s ease, box-shadow .35s ease, transform .35s ease;
 }
 
@@ -94,7 +94,7 @@
   min-width: 35px;
   width: 35px;
   height: 40px;
-  background-size: 26px auto !important;
+  background-size: 26px auto;
 }
 
 .rl-icon-tile.large {
@@ -108,8 +108,12 @@
   background-image: url(/assets/icons/goldh.svg);
   background-position: center;
   background-repeat: no-repeat;
-  background-size: 46px 46px;
+  background-size: 48px 48px;
   border: 1px solid #D9AB19;
+}
+
+.rl-icon-tile.small.gold {
+  background-size: 22px 22px;
 }
 
 .rl-icon-tile.red {

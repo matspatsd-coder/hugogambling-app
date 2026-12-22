@@ -113,14 +113,14 @@ const CaseSpinnerSlot: React.FC<SpinnerSlotProps> = ({
   const dims = React.useMemo(() => {
     if (rowHeight) {
       return {
-        img: Math.round(rowHeight * (local ? 0.46 : 0.57)),
-        back: Math.round(rowHeight * 0.45),
+        img: Math.round(rowHeight * (local ? 0.56 : 0.6)),
+        back: Math.round(rowHeight * 0.72),
       };
     }
     if (compact) {
-      return { img: local ? 52 : 64, back: 50 };
+      return { img: local ? 58 : 68, back: 76 };
     }
-    return { img: local ? 72 : 90, back: 70 };
+    return { img: local ? 84 : 100, back: 112 };
   }, [rowHeight, compact, local]);
 
   useEffect(() => {
@@ -168,24 +168,24 @@ const CaseSpinnerSlot: React.FC<SpinnerSlotProps> = ({
 
     slotEl.animate(
       [
-        { opacity: 0.3, offset: 0 },
-        { opacity: 0.3, offset: pre },
+        { opacity: 0.42, offset: 0 },
+        { opacity: 0.42, offset: pre },
         { opacity: 1, offset: b },
         { opacity: 1, offset: mid },
         { opacity: 1, offset: w },
-        { opacity: endScale > 1 ? 1 : 0.3, offset: post },
+        { opacity: endScale > 1 ? 1 : 0.42, offset: post },
       ],
       opts
     );
 
     backEl?.animate(
       [
-        { opacity: 0.3, offset: 0 },
-        { opacity: 0.3, offset: pre },
-        { opacity: 0.55, offset: b },
-        { opacity: 0.55, offset: mid },
-        { opacity: 0.55, offset: w },
-        { opacity: endScale > 1 ? 0.55 : 0.3, offset: post },
+        { opacity: 0.48, offset: 0 },
+        { opacity: 0.48, offset: pre },
+        { opacity: 0.82, offset: b },
+        { opacity: 0.82, offset: mid },
+        { opacity: 0.82, offset: w },
+        { opacity: endScale > 1 ? 0.82 : 0.48, offset: post },
       ],
       opts
     );
@@ -208,10 +208,17 @@ const CaseSpinnerSlot: React.FC<SpinnerSlotProps> = ({
             imgRef.current = el;
           }}
           className="hr-spinner-slot-img"
-          src={img}
+          src={img || raritySword(price)}
           height={dims.img}
           alt=""
           draggable={false}
+          onError={(e) => {
+            const target = e.currentTarget;
+            if (!target.dataset.fb) {
+              target.dataset.fb = '1';
+              target.src = raritySword(price);
+            }
+          }}
         />
       )}
       {!local && !isSuper && (
@@ -399,11 +406,11 @@ const CaseSpinner: React.FC<CaseSpinnerProps> = ({
             index={idx}
             img={cell?.img}
             local={cell?.local}
-            isSuper={cell?.id === 'super'}
+            isSuper={cell?.id === 'super' || cell?.id === 'teaser' || Boolean(cell?.isSuperEmblem)}
             superReveal={idx === 50 && cell?.id === 'super' && stage === 'reveal'}
             price={cell?.price}
             compact={compact}
-            rowHeight={compact ? height : null}
+            rowHeight={height}
             spinning={spinning}
             spinKey={spinKey}
             spinTime={spinTime}
@@ -498,7 +505,7 @@ export const CaseOpenPage: React.FC = () => {
         : { 1: 112, 2: 100, 3: 90, 4: 80 };
       return mobileHeights[amount] || 80;
     }
-    return amount >= 3 ? 130 : null;
+    return amount >= 3 ? 150 : null;
   };
 
   const getColumns = (idx: number): number => {

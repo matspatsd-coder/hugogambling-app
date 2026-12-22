@@ -175,8 +175,8 @@ const BattleSeatReel: React.FC<BattleSeatReelProps> = ({
     };
   }, [clearTimers]);
 
-  // 1. Prepare deterministic reel + Stage 2/3 Jackpot choreography whenever a new round starts
-  useEffect(() => {
+  // 1. Prepare deterministic reel + Stage 2/3 Jackpot choreography synchronously before paint
+  useLayoutEffect(() => {
     if (!round || !winner) return;
     const roundKey = `${battleId}-${seatSlot}-${round}`;
     if (startedKeyRef.current === roundKey) return;
@@ -198,6 +198,8 @@ const BattleSeatReel: React.FC<BattleSeatReelProps> = ({
     prepared[50] = isSuper ? { ...SUPER_R_STILL_ITEM } : winner;
 
     const jitter = Math.round(jitterRng() * 96 - 48);
+    slotImgRefs.current = [];
+    slotBackRefs.current = [];
     spinCounterRef.current += 1;
     setSpin({
       id: spinCounterRef.current,
@@ -224,6 +226,8 @@ const BattleSeatReel: React.FC<BattleSeatReelProps> = ({
           const superJitterRng = createSeededRng(`${battleId}-${round}-super-jitter`);
           const superReel = buildSuperReel(pool, winner, superRng, 56);
           const nextJitter = Math.round(superJitterRng() * 96 - 48);
+          slotImgRefs.current = [];
+          slotBackRefs.current = [];
           spinCounterRef.current += 1;
           setSpin({
             id: spinCounterRef.current,
@@ -247,7 +251,7 @@ const BattleSeatReel: React.FC<BattleSeatReelProps> = ({
     if (!track || !col) return;
 
     unlockAndPreloadAudio();
-    const viewportH = col.clientHeight || 375;
+    const viewportH = col.clientHeight || 400;
     const viewportCenterY = viewportH / 2;
     const centerOffset = Math.round(viewportCenterY - (SLOT_SIZE + SLOT_GAP + SLOT_SIZE / 2));
     const startY = SLOT_STEP - centerOffset;
@@ -292,12 +296,12 @@ const BattleSeatReel: React.FC<BattleSeatReelProps> = ({
         const prox = Math.max(0, 1 - dist / (SLOT_STEP * 0.95));
         const smooth = prox * prox * (3 - 2 * prox);
 
-        const sc = 0.7 + 0.52 * smooth;
-        const op = 0.3 + 0.7 * smooth;
+        const sc = 0.72 + 0.52 * smooth;
+        const op = 0.36 + 0.64 * smooth;
         imgEl.style.transform = `scale(${sc.toFixed(3)})`;
         imgEl.style.opacity = op.toFixed(3);
         if (backEl) {
-          backEl.style.opacity = (0.28 + 0.34 * smooth).toFixed(3);
+          backEl.style.opacity = (0.36 + 0.44 * smooth).toFixed(3);
         }
       }
     };
@@ -348,8 +352,9 @@ const BattleSeatReel: React.FC<BattleSeatReelProps> = ({
       <div ref={colRef} className="ba-reel-col">
         <div ref={trackRef} className="ba-reel-track">
           {activeReel.map((it: any, rIdx: number) => {
-            const isSuperSlot = it?.id === 'super';
+            const isSuperSlot = it?.id === 'super' || it?.id === 'teaser' || Boolean(it?.isSuperEmblem);
             const isLocal = Boolean(it?.local);
+            const safeImg = it?.img || raritySword(it?.price || 0);
             return (
               <div key={`${spin?.id ?? 0}-${rIdx}`} className="ba-reel-slot">
                 {isSuperSlot ? (
@@ -367,10 +372,17 @@ const BattleSeatReel: React.FC<BattleSeatReelProps> = ({
                       slotImgRefs.current[rIdx] = el;
                     }}
                     className="ba-reel-slot-img"
-                    src={it?.img}
-                    height={isLocal ? 140 : 100}
-                    alt=""
+                    src={safeImg}
+                    height={isLocal ? 120 : 104}
+                    alt={it?.name || ''}
                     draggable={false}
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      if (!target.dataset.fb) {
+                        target.dataset.fb = '1';
+                        target.src = raritySword(it?.price || 0);
+                      }
+                    }}
                   />
                 )}
                 {!isLocal && !isSuperSlot && (
@@ -380,7 +392,7 @@ const BattleSeatReel: React.FC<BattleSeatReelProps> = ({
                     }}
                     className="ba-reel-slot-back"
                     src={raritySword(it?.price || 0)}
-                    height={70}
+                    height={94}
                     alt=""
                     draggable={false}
                   />
@@ -405,6 +417,7 @@ export const BattleArenaPage: React.FC = () => {
 
   const [battle, setBattle] = useState<any>(null);
   const [casesCatalog, setCasesCatalog] = useState<any[]>([]);
+  const [casesLoaded, setCasesLoaded] = useState(false);
   const [superSeats, setSuperSeats] = useState<Record<number, boolean>>({});
   const [sharedCooldown, setSharedCooldown] = useState(false);
   const [busySlot, setBusySlot] = useState<number | null>(null);
@@ -419,8 +432,11 @@ export const BattleArenaPage: React.FC = () => {
 
   useEffect(() => {
     apiFetch('/api/cases')
-      .then((d) => setCasesCatalog(d.cases || []))
-      .catch(() => {});
+      .then((d) => {
+        setCasesCatalog(d.cases || []);
+        setCasesLoaded(true);
+      })
+      .catch(() => setCasesLoaded(true));
   }, [apiFetch]);
 
   useEffect(() => {
@@ -588,7 +604,7 @@ export const BattleArenaPage: React.FC = () => {
     }
   }
 
-  if (!battle) {
+  if (!battle || !casesLoaded) {
     return (
       <div className="ba-page">
         <SplashLoader inline />
@@ -853,17 +869,25 @@ export const BattleArenaPage: React.FC = () => {
                 )}
 
                 {/* ROLLING state — mounted continuously across rounds for seamless 1:1 spins */}
-                {battleState === 'ROLLING' && seatPull?.item && (
-                  <BattleSeatReel
-                    battleId={battle.id}
-                    seatSlot={seat.slot}
-                    round={battle.currentRound}
-                    caseItems={caseItemsForRound}
-                    winner={seatPull.item}
-                    isRoundWinner={roundWinnerTeams.has(seat.team)}
-                    onSuperStageChange={handleSuperStageChange}
-                  />
-                )}
+                {battleState === 'ROLLING' &&
+                  (seatPull?.item ? (
+                    <BattleSeatReel
+                      battleId={battle.id}
+                      seatSlot={seat.slot}
+                      round={battle.currentRound}
+                      caseItems={caseItemsForRound}
+                      winner={seatPull.item}
+                      isRoundWinner={roundWinnerTeams.has(seat.team)}
+                      onSuperStageChange={handleSuperStageChange}
+                    />
+                  ) : (
+                    <div className="ba-spinner-content">
+                      <div className="ba-ready-wrap">
+                        <HugoEmblem3D size={68} interactive={false} />
+                        <p>NEXT ROUND...</p>
+                      </div>
+                    </div>
+                  ))}
 
                 {/* WINNERS summary state (exact battle_room.js Vt) */}
                 {battleState === 'WINNERS' && (
@@ -946,17 +970,30 @@ export const BattleArenaPage: React.FC = () => {
 
                 <div className="ba-unboxed-grid">
                   {(seat.items || []).map((it: any, itIdx: number) => {
-                    const tier = rarityTier(it.price);
+                    const tier = rarityTier(it?.price || 0);
+                    const fallbackSword = raritySword(it?.price || 0);
                     return (
-                      <div key={itIdx} className={`cs-item-card grid-mode ${tier}`} style={{ height: 156, minHeight: 156 }}>
-                        <img className="cs-item-sword" src={raritySword(it.price)} height={58} alt="" />
+                      <div key={itIdx} className={`cs-item-card grid-mode ${tier}`} style={{ height: 162, minHeight: 162 }}>
+                        <img className="cs-item-sword" src={fallbackSword} height={74} alt="" />
                         <div className="cs-item-body">
-                          <p className="cs-item-name">{it.name}</p>
-                          <img className="cs-item-img" src={it.img} alt={it.name} style={{ maxHeight: 68 }} />
+                          <p className="cs-item-name">{it?.name || 'Item'}</p>
+                          <img
+                            className="cs-item-img"
+                            src={it?.img || fallbackSword}
+                            alt={it?.name || ''}
+                            style={{ maxHeight: 72 }}
+                            onError={(e) => {
+                              const target = e.currentTarget;
+                              if (!target.dataset.fb) {
+                                target.dataset.fb = '1';
+                                target.src = fallbackSword;
+                              }
+                            }}
+                          />
                         </div>
                         <div className="cs-item-price">
                           <img src="/assets/icons/coin.png" height={11} alt="" />
-                          <span>{formatGems(it.price)}</span>
+                          <span>{formatGems(it?.price || 0)}</span>
                         </div>
                       </div>
                     );

@@ -89,7 +89,7 @@ export interface ToastItem {
 }
 
 const DEV_ID_STORAGE_KEY = 'hg_dev_id';
-let cachedFpPromise: Promise<string> | null = null;
+let cachedIdentityPromise: Promise<{ devId: string; hwFp: string; fp: string }> | null = null;
 
 function getOrCreatePersistedDevId(): string {
   try {
@@ -108,7 +108,23 @@ function getOrCreatePersistedDevId(): string {
     localStorage.setItem(DEV_ID_STORAGE_KEY, generated);
     return generated;
   } catch {
-    return 'ephemeral-device';
+    return `${Date.now().toString(16)}${Math.random().toString(16).slice(2, 18)}`;
+  }
+}
+
+function getWebGLSignature(): string {
+  try {
+    const canvas = document.createElement('canvas');
+    const gl =
+      (canvas.getContext('webgl') as WebGLRenderingContext | null) ||
+      (canvas.getContext('experimental-webgl') as WebGLRenderingContext | null);
+    if (!gl) return 'no-webgl';
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const vendor = dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+    const renderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    return `${String(vendor || '')}|${String(renderer || '')}`;
+  } catch {
+    return 'webgl-blocked';
   }
 }
 
@@ -124,7 +140,7 @@ function getCanvasSignature(): string {
     ctx.fillStyle = '#1A1635';
     ctx.fillRect(0, 0, 240, 40);
     ctx.fillStyle = '#FCA31E';
-    ctx.fillText('HugoGambling-FP-v1', 8, 6);
+    ctx.fillText('HugoGambling-FP-v2', 8, 6);
     ctx.fillStyle = 'rgba(134, 111, 234, 0.85)';
     ctx.font = '12px monospace';
     ctx.fillText('gems:1000000000', 10, 22);
@@ -150,10 +166,22 @@ function fallbackHexHash(input: string): string {
   return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`;
 }
 
-export async function getStableDeviceFp(): Promise<string> {
-  if (cachedFpPromise) return cachedFpPromise;
+async function sha256HexClient(raw: string): Promise<string> {
+  try {
+    if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+      return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+  } catch {
+    // Fallback below when subtle crypto is unavailable
+  }
+  return `${fallbackHexHash(raw)}${fallbackHexHash(raw.split('').reverse().join(''))}`.slice(0, 64);
+}
 
-  cachedFpPromise = (async () => {
+export async function getGuestIdentityPayload(): Promise<{ devId: string; hwFp: string; fp: string }> {
+  if (cachedIdentityPromise) return cachedIdentityPromise;
+
+  cachedIdentityPromise = (async () => {
     const devId = getOrCreatePersistedDevId();
     const screenDims =
       typeof window !== 'undefined' && window.screen
@@ -170,27 +198,26 @@ export async function getStableDeviceFp(): Promise<string> {
         ? `${navigator.language || 'en'}|${Array.isArray(navigator.languages) ? navigator.languages.join(',') : ''}`
         : 'en';
     const cores = typeof navigator !== 'undefined' ? String(navigator.hardwareConcurrency || 0) : '0';
+    const mem = typeof navigator !== 'undefined' ? String((navigator as any).deviceMemory || 0) : '0';
     const platform =
       typeof navigator !== 'undefined'
-        ? `${navigator.platform || 'unknown'}|tp:${navigator.maxTouchPoints || 0}`
+        ? `${navigator.platform || 'unknown'}|tp:${navigator.maxTouchPoints || 0}|ua:${(navigator.userAgent || '').slice(0, 80)}`
         : 'unknown';
     const canvasSig = getCanvasSignature();
+    const webglSig = getWebGLSignature();
 
-    const raw = [screenDims, tz, lang, cores, platform, canvasSig, devId].join('||');
-
-    try {
-      if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
-        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
-        return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
-      }
-    } catch {
-      // Fallback below when subtle crypto is unavailable in insecure context
-    }
-
-    return `${fallbackHexHash(raw)}${devId.slice(0, 32)}`.slice(0, 64);
+    const hwRaw = [screenDims, tz, lang, cores, mem, platform, canvasSig, webglSig].join('||');
+    const hwFp = await sha256HexClient(hwRaw);
+    const fp = await sha256HexClient(`${hwFp}||${devId}`);
+    return { devId, hwFp, fp };
   })();
 
-  return cachedFpPromise;
+  return cachedIdentityPromise;
+}
+
+export async function getStableDeviceFp(): Promise<string> {
+  const id = await getGuestIdentityPayload();
+  return id.fp;
 }
 
 interface AppContextValue {
@@ -331,12 +358,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (guestInitPromiseRef.current) return guestInitPromiseRef.current;
     const p = (async () => {
       try {
-        const fp = await getStableDeviceFp();
+        const { devId, hwFp, fp } = await getGuestIdentityPayload();
         const res = await fetch('/api/auth/guest-init', {
           method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ fp }),
+          body: JSON.stringify({ devId, hwFp, fp }),
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data?.user) {

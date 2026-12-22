@@ -257,7 +257,7 @@ export const Sidebar: React.FC = () => {
             setMobileChatOpen(false);
           }}
         >
-          <HugoEmblem3D size={94} />
+          <HugoEmblem3D size={84} />
           <BrandWordmark size="sidebar" />
         </div>
 

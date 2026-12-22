@@ -449,16 +449,23 @@ app.post('/api/auth/guest-init', limiters.guestInitApi, async (req, res, next) =
       if (decoded?.id) cookieUserId = decoded.id;
     }
 
+    const cleanDevId = normalizeClientFp(req.body?.devId);
+    const cleanHwFp = normalizeClientFp(req.body?.hwFp);
     const cleanFp = normalizeClientFp(req.body?.fp);
-    const fpHash = cleanFp ? hmacHash(cleanFp, 'fp') : null;
-    const ipHash = hmacHash(getClientIp(req), 'ip');
+    const clientIp = getClientIp(req);
 
-    // Serialize simultaneous first-load requests from the same IP so only 1 guest account is created
-    const result = await withUserLock(`guest_init:${ipHash}`, async () =>
+    const devIdHash = cleanDevId ? hmacHash(cleanDevId, 'dev') : null;
+    const hwIpHash = cleanHwFp ? hmacHash(`${cleanHwFp}|${clientIp}`, 'hwip') : null;
+    const fpHash = cleanFp ? hmacHash(cleanFp, 'fp') : null;
+    const lockKey = devIdHash || hwIpHash || fpHash || hmacHash(clientIp, 'ip');
+
+    // Serialize simultaneous first-load requests from the exact same visitor/device only
+    const result = await withUserLock(`guest_init:${lockKey}`, async () =>
       findOrCreateGuest({
         cookieUserId,
+        devIdHash,
+        hwIpHash,
         fpHash,
-        ipHash,
         userAgent: String(req.headers['user-agent'] || '').slice(0, 64),
       })
     );

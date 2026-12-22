@@ -302,8 +302,9 @@ export function createUserRecord({
   withdrawn = 0,
   referralCode = null,
   referredBy = null,
+  devIdHashes = [],
+  hwIpHashes = [],
   fpHashes = [],
-  ipHashes = [],
 }) {
   const serverSeed = randomHex(32);
   const now = Date.now();
@@ -366,8 +367,9 @@ export function createUserRecord({
         signedInAt: now,
       },
     ],
+    devIdHashes: Array.isArray(devIdHashes) ? devIdHashes : [],
+    hwIpHashes: Array.isArray(hwIpHashes) ? hwIpHashes : [],
     fpHashes: Array.isArray(fpHashes) ? fpHashes : [],
-    ipHashes: Array.isArray(ipHashes) ? ipHashes : [],
     lastSeenAt: now,
     createdAt: now,
   };
@@ -470,6 +472,7 @@ function buildInitialDb() {
     totalSiteWagered: 0,
     wagerAndLbResetV1: true,
     cloudSecurityV1: true,
+    cloudGuestIsolationV2: true,
     leaderboardPeriods: computeNextLeaderboardPeriods(now),
     minecraftServers: structuredClone(CONFIG.MINECRAFT_SERVERS),
     features: defaultFeatures(),
@@ -482,8 +485,9 @@ function buildInitialDb() {
     transcripts: {},
     mcAuthCodes: {},
     guestIndex: {
+      byDevIdHash: {},
+      byHwIpHash: {},
       byFpHash: {},
-      byIpHash: {},
     },
     users: [owner],
     chatMessages,
@@ -567,10 +571,11 @@ function ensureDbDefaults(d) {
     ];
   }
   if (!d.guestIndex || typeof d.guestIndex !== 'object') {
-    d.guestIndex = { byFpHash: {}, byIpHash: {} };
+    d.guestIndex = { byDevIdHash: {}, byHwIpHash: {}, byFpHash: {} };
   }
+  if (!d.guestIndex.byDevIdHash) d.guestIndex.byDevIdHash = {};
+  if (!d.guestIndex.byHwIpHash) d.guestIndex.byHwIpHash = {};
   if (!d.guestIndex.byFpHash) d.guestIndex.byFpHash = {};
-  if (!d.guestIndex.byIpHash) d.guestIndex.byIpHash = {};
 
   if (!d.leaderboardPeriods || typeof d.leaderboardPeriods !== 'object') {
     d.leaderboardPeriods = computeNextLeaderboardPeriods(Date.now());
@@ -591,6 +596,23 @@ function ensureDbDefaults(d) {
       d.features.testModeExcludeLeaderboard = CONFIG.TEST_MODE_EXCLUDE_LEADERBOARD;
     }
     d.cloudSecurityV1 = true;
+    migrated = true;
+  }
+
+  // One-time guest isolation migration (v2): purge legacy bare-IP index that merged visitors behind Render/Cloudflare proxies
+  if (!d.cloudGuestIsolationV2) {
+    delete d.guestIndex.byIpHash;
+    d.guestIndex.byDevIdHash = {};
+    d.guestIndex.byHwIpHash = {};
+    d.guestIndex.byFpHash = {};
+    for (const u of d.users) {
+      if (u && u.isGuest) {
+        u.ipHashes = [];
+        u.devIdHashes = Array.isArray(u.devIdHashes) ? u.devIdHashes : [];
+        u.hwIpHashes = Array.isArray(u.hwIpHashes) ? u.hwIpHashes : [];
+      }
+    }
+    d.cloudGuestIsolationV2 = true;
     migrated = true;
   }
 
@@ -639,8 +661,10 @@ function ensureDbDefaults(d) {
     if (typeof u.anon !== 'boolean') u.anon = false;
     if (typeof u.banned !== 'boolean') u.banned = false;
     if (typeof u.affiliateLocked !== 'boolean') u.affiliateLocked = false;
+    if (!Array.isArray(u.devIdHashes)) u.devIdHashes = [];
+    if (!Array.isArray(u.hwIpHashes)) u.hwIpHashes = [];
     if (!Array.isArray(u.fpHashes)) u.fpHashes = [];
-    if (!Array.isArray(u.ipHashes)) u.ipHashes = [];
+    if ('ipHashes' in u) delete u.ipHashes;
     if (!u.rakeback || typeof u.rakeback !== 'object') {
       u.rakeback = { instant: 0, daily: 0, weekly: 0, monthly: 0, lastDaily: 0, lastWeekly: 0, lastMonthly: 0 };
     }
@@ -652,10 +676,11 @@ function ensureDbDefaults(d) {
         if (dev && 'ip' in dev) delete dev.ip;
       }
     }
-    // Rebuild guestIndex links for any persisted guest accounts
+    // Rebuild collision-free guestIndex links (NEVER bare IP alone!)
     if (u.isGuest) {
+      for (const devH of u.devIdHashes) d.guestIndex.byDevIdHash[devH] = u.id;
+      for (const hwIpH of u.hwIpHashes) d.guestIndex.byHwIpHash[hwIpH] = u.id;
       for (const fpH of u.fpHashes) d.guestIndex.byFpHash[fpH] = u.id;
-      for (const ipH of u.ipHashes) d.guestIndex.byIpHash[ipH] = u.id;
     }
   }
 
@@ -720,15 +745,24 @@ function attachGuestHash(list, hash) {
   }
 }
 
-export function findOrCreateGuest({ cookieUserId = null, fpHash = null, ipHash = null, userAgent = '' }) {
+export function findOrCreateGuest({
+  cookieUserId = null,
+  devIdHash = null,
+  hwIpHash = null,
+  fpHash = null,
+  userAgent = '',
+}) {
   const d = getDb();
-  if (!d.guestIndex) d.guestIndex = { byFpHash: {}, byIpHash: {} };
+  if (!d.guestIndex) d.guestIndex = { byDevIdHash: {}, byHwIpHash: {}, byFpHash: {} };
+  if (!d.guestIndex.byDevIdHash) d.guestIndex.byDevIdHash = {};
+  if (!d.guestIndex.byHwIpHash) d.guestIndex.byHwIpHash = {};
+  if (!d.guestIndex.byFpHash) d.guestIndex.byFpHash = {};
   const idx = d.guestIndex;
 
   let guest = null;
   let matchedBy = null;
 
-  // Layer 1: Signed HttpOnly Guest Cookie
+  // Layer 1: Signed HttpOnly Guest Cookie (exact visitor session)
   if (cookieUserId) {
     const candidate = d.users.find((u) => u && u.id === cookieUserId && u.isGuest);
     if (candidate) {
@@ -737,7 +771,16 @@ export function findOrCreateGuest({ cookieUserId = null, fpHash = null, ipHash =
     }
   }
 
-  // Layer 2: HMAC-hashed client device fingerprint (survives cookie wipe!)
+  // Layer 2: HMAC-hashed per-browser persisted Device ID (survives cookie wipe, 0 collisions!)
+  if (!guest && devIdHash && idx.byDevIdHash[devIdHash]) {
+    const candidate = d.users.find((u) => u && u.id === idx.byDevIdHash[devIdHash] && u.isGuest);
+    if (candidate) {
+      guest = candidate;
+      matchedBy = 'devId';
+    }
+  }
+
+  // Layer 2b: Legacy combined fingerprint match
   if (!guest && fpHash && idx.byFpHash[fpHash]) {
     const candidate = d.users.find((u) => u && u.id === idx.byFpHash[fpHash] && u.isGuest);
     if (candidate) {
@@ -746,12 +789,13 @@ export function findOrCreateGuest({ cookieUserId = null, fpHash = null, ipHash =
     }
   }
 
-  // Layer 3: HMAC-hashed client IP (survives BOTH cookie AND localStorage wipe!)
-  if (!guest && ipHash && idx.byIpHash[ipHash]) {
-    const candidate = d.users.find((u) => u && u.id === idx.byIpHash[ipHash] && u.isGuest);
+  // Layer 3: Composite Hardware/Browser Signature + Real Client IP (NEVER bare IP alone!)
+  // Survives wiping BOTH cookies AND localStorage on the same device without EVER merging two different visitors!
+  if (!guest && hwIpHash && idx.byHwIpHash[hwIpHash]) {
+    const candidate = d.users.find((u) => u && u.id === idx.byHwIpHash[hwIpHash] && u.isGuest);
     if (candidate) {
       guest = candidate;
-      matchedBy = 'ip';
+      matchedBy = 'hwIp';
     }
   }
 
@@ -760,22 +804,27 @@ export function findOrCreateGuest({ cookieUserId = null, fpHash = null, ipHash =
     if (guest.banned) {
       return { user: null, banned: true, banReason: guest.banReason || 'Account banned.', matchedBy };
     }
+    if (!Array.isArray(guest.devIdHashes)) guest.devIdHashes = [];
+    if (!Array.isArray(guest.hwIpHashes)) guest.hwIpHashes = [];
     if (!Array.isArray(guest.fpHashes)) guest.fpHashes = [];
-    if (!Array.isArray(guest.ipHashes)) guest.ipHashes = [];
+    if (devIdHash) {
+      attachGuestHash(guest.devIdHashes, devIdHash);
+      idx.byDevIdHash[devIdHash] = guest.id;
+    }
+    if (hwIpHash) {
+      attachGuestHash(guest.hwIpHashes, hwIpHash);
+      idx.byHwIpHash[hwIpHash] = guest.id;
+    }
     if (fpHash) {
       attachGuestHash(guest.fpHashes, fpHash);
       idx.byFpHash[fpHash] = guest.id;
-    }
-    if (ipHash) {
-      attachGuestHash(guest.ipHashes, ipHash);
-      idx.byIpHash[ipHash] = guest.id;
     }
     guest.lastSeenAt = now;
     saveDb();
     return { user: guest, created: false, matchedBy };
   }
 
-  // Genuinely new visitor: mint random Minecraft guest with CONFIG.GUEST_START_BALANCE (1B)
+  // Genuinely new visitor: mint private Minecraft guest with CONFIG.GUEST_START_BALANCE (1B)
   const username = generateMinecraftGuestName(d.users);
   const newGuest = createUserRecord({
     username,
@@ -783,8 +832,9 @@ export function findOrCreateGuest({ cookieUserId = null, fpHash = null, ipHash =
     isGuest: true,
     balance: CONFIG.GUEST_START_BALANCE,
     xp: 0,
+    devIdHashes: devIdHash ? [devIdHash] : [],
+    hwIpHashes: hwIpHash ? [hwIpHash] : [],
     fpHashes: fpHash ? [fpHash] : [],
-    ipHashes: ipHash ? [ipHash] : [],
   });
   if (userAgent) {
     newGuest.devices = [
@@ -797,8 +847,9 @@ export function findOrCreateGuest({ cookieUserId = null, fpHash = null, ipHash =
     ];
   }
   d.users.push(newGuest);
+  if (devIdHash) idx.byDevIdHash[devIdHash] = newGuest.id;
+  if (hwIpHash) idx.byHwIpHash[hwIpHash] = newGuest.id;
   if (fpHash) idx.byFpHash[fpHash] = newGuest.id;
-  if (ipHash) idx.byIpHash[ipHash] = newGuest.id;
   saveDb();
   return { user: newGuest, created: true, matchedBy: 'new' };
 }

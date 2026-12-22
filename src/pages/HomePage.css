@@ -1,10 +1,10 @@
 /* Exact 1:1 HugoGambling Home Page (from home_3d3884ec.css) + Fluid Pager & Micro-Animations */
 .hm-container {
   width: 100%;
-  max-width: 1175px;
+  max-width: var(--page-max-width, 1360px);
   height: fit-content;
   box-sizing: border-box;
-  padding: 30px 0;
+  padding: 28px 0;
   margin: 0 auto;
 }
 
@@ -19,7 +19,7 @@
 .hm-rewards-banner {
   flex: 1;
   min-width: 340px;
-  min-height: 165px;
+  min-height: 180px;
   max-width: 100%;
   border-radius: 8px;
   background: linear-gradient(to left, rgba(91, 48, 212, 1), rgba(0, 0, 0, 0));
@@ -414,6 +414,7 @@
   gap: 10px;
   position: relative;
   z-index: 2;
+  isolation: isolate;
 }
 
 .hm-gamemode-info:before {
@@ -517,7 +518,7 @@
 
 /* Deposit Methods Showcase (100% Minecraft-Only, Zero Crypto) */
 .hm-methods-box {
-  max-width: 980px;
+  max-width: 1120px;
   margin: 40px auto 0;
   border-radius: 5px;
   overflow: hidden;

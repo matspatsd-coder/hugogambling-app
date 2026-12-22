@@ -1,10 +1,10 @@
 /* Exact 1:1 HugoGambling Crash (from crash_4752c9cb.css) + Glowing Curve & Rocket Motion */
 .cr-container {
   width: 100%;
-  max-width: 1175px;
+  max-width: var(--page-max-width, 1360px);
   height: fit-content;
   box-sizing: border-box;
-  padding: 30px 0;
+  padding: 28px 0;
   margin: 0 auto;
 }
 
@@ -26,8 +26,8 @@
 
 .cr-content {
   width: 100%;
-  min-height: 575px;
-  height: 575px;
+  min-height: 610px;
+  height: 610px;
   display: flex;
   background: linear-gradient(238deg, #242043 0%, #251F4E 100%);
 }

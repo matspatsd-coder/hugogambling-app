@@ -162,7 +162,7 @@ export const CONFIG = {
   DATA_DIR,
   LOCAL_SECRETS_PATH: SECRETS.localSecretsFile,
   PORT: Number(process.env.PORT || (IS_PROD ? 7860 : 3001)),
-  TRUST_PROXY: 1,
+  TRUST_PROXY: true,
 
   // Cryptographic secrets (zero hardcoded weak secrets)
   DB_ENC_KEY: SECRETS.DB_ENC_KEY,
