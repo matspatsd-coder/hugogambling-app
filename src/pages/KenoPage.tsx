@@ -415,7 +415,7 @@ export const KenoPage: React.FC = () => {
         </div>
       </div>
 
-      <LiveBetsTable />
+      <LiveBetsTable compact />
     </div>
   );
 };

@@ -403,7 +403,7 @@ export const UpgraderPage: React.FC = () => {
         </div>
       </div>
 
-      <LiveBetsTable />
+      <LiveBetsTable compact />
     </div>
   );
 };

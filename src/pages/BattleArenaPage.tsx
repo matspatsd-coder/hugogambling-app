@@ -123,6 +123,8 @@ interface BattleSeatReelProps {
   caseItems: any[];
   winner: any;
   isRoundWinner: boolean;
+  isStage1TickMaster: boolean;
+  isStage2TickMaster: boolean;
   onSuperStageChange: (slot: number, active: boolean) => void;
 }
 
@@ -131,6 +133,7 @@ interface ActiveSpinSpec {
   reel: any[];
   jitter: number;
   animateOutcomeBar: boolean;
+  isStage2: boolean;
 }
 
 const SPIN_DURATION_MS = 5000;
@@ -145,6 +148,8 @@ const BattleSeatReel: React.FC<BattleSeatReelProps> = ({
   caseItems,
   winner,
   isRoundWinner,
+  isStage1TickMaster,
+  isStage2TickMaster,
   onSuperStageChange,
 }) => {
   const colRef = useRef<HTMLDivElement | null>(null);
@@ -206,15 +211,16 @@ const BattleSeatReel: React.FC<BattleSeatReelProps> = ({
       reel: prepared,
       jitter,
       animateOutcomeBar: !isSuper,
+      isStage2: false,
     });
 
     if (isSuper) {
-      // Stage 2: Clean HugoGambling Jackpot Emblem reveal + golden surge + spin_rare.mp3 (2600ms)
+      // Stage 2: Clean HugoGambling Jackpot Emblem reveal + golden surge + synced spin_rare.mp3 (2600ms)
       timersRef.current.push(
         window.setTimeout(() => {
           onSuperStageChange(seatSlot, true);
           setSuperActive(true);
-          playSpinRare();
+          if (isStage2TickMaster) playSpinRare();
         }, SPIN_DURATION_MS)
       );
 
@@ -234,11 +240,12 @@ const BattleSeatReel: React.FC<BattleSeatReelProps> = ({
             reel: superReel,
             jitter: nextJitter,
             animateOutcomeBar: true,
+            isStage2: true,
           });
         }, SPIN_DURATION_MS + SUPER_R_DURATION_MS)
       );
     }
-  }, [battleId, seatSlot, round, winner, caseItems, clearTimers, onSuperStageChange]);
+  }, [battleId, seatSlot, round, winner, caseItems, isStage2TickMaster, clearTimers, onSuperStageChange]);
 
   // 2. Synchronized WAAPI vertical spin + unified 60fps real-time optical spotlight & audio tick loop!
   // Drives EVERY slot's scale/opacity directly from the live DOMMatrix m42 track position so fast spin,
@@ -279,12 +286,15 @@ const BattleSeatReel: React.FC<BattleSeatReelProps> = ({
     const endTime = performance.now() + SPIN_DURATION_MS + 180;
     const slotCount = spin.reel.length;
 
+    const shouldFireTicks = spin.isStage2 ? isStage2TickMaster : isStage1TickMaster;
     const applySpotlight = (trackY: number) => {
-      const centerSlot = Math.round((viewportCenterY - SLOT_SIZE / 2 - trackY) / SLOT_STEP);
-      if (lastSlotIdx !== null && centerSlot !== lastSlotIdx) {
-        playSpinTick();
+      if (shouldFireTicks) {
+        const centerSlot = Math.round((viewportCenterY - SLOT_SIZE / 2 - trackY) / SLOT_STEP);
+        if (lastSlotIdx !== null && centerSlot !== lastSlotIdx) {
+          playSpinTick();
+        }
+        lastSlotIdx = centerSlot;
       }
-      lastSlotIdx = centerSlot;
 
       for (let idx = 0; idx < slotCount; idx++) {
         const imgEl = slotImgRefs.current[idx];
@@ -343,7 +353,7 @@ const BattleSeatReel: React.FC<BattleSeatReelProps> = ({
     return () => {
       cancelAnimationFrame(rafId);
     };
-  }, [spin]);
+  }, [spin, isStage1TickMaster, isStage2TickMaster]);
 
   const activeReel = spin?.reel || [];
 
@@ -509,6 +519,12 @@ export const BattleArenaPage: React.FC = () => {
     }
     return winners;
   }, [battle, activeRoundObj, isGroup]);
+
+  const firstSuperSlotInRound = useMemo(() => {
+    const pulls = activeRoundObj?.pulls || [];
+    const hit = pulls.find((p: any) => Boolean(p?.item?.super));
+    return hit ? hit.slot : -1;
+  }, [activeRoundObj]);
 
   const isCreator = Boolean(
     user && battle && (battle.creatorId === user.id || battle.seats?.[0]?.user?.id === user.id)
@@ -878,6 +894,8 @@ export const BattleArenaPage: React.FC = () => {
                       caseItems={caseItemsForRound}
                       winner={seatPull.item}
                       isRoundWinner={roundWinnerTeams.has(seat.team)}
+                      isStage1TickMaster={idx === 0}
+                      isStage2TickMaster={seat.slot === firstSuperSlotInRound}
                       onSuperStageChange={handleSuperStageChange}
                     />
                   ) : (

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { formatGems, formatGemsInputDisplay, parseGemsInput } from '../utils/format';
@@ -16,6 +16,16 @@ const CHICKEN_MAX_MULT: Record<ChickenRisk, number> = {
   expert: 181060.88,
 };
 
+const RISK_META: Record<
+  ChickenRisk,
+  { label: string; tag: string; colorClass: string; maxStr: string }
+> = {
+  easy: { label: 'EASY', tag: '19 LANES', colorClass: 'risk-easy', maxStr: '19.6x' },
+  medium: { label: 'MEDIUM', tag: '17 LANES', colorClass: 'risk-medium', maxStr: '1,117x' },
+  hard: { label: 'HARD', tag: '15 LANES', colorClass: 'risk-hard', maxStr: '15,194x' },
+  expert: { label: 'EXPERT', tag: '10 LANES', colorClass: 'risk-expert', maxStr: '181,061x' },
+};
+
 function getChickenMultipliers(risk: ChickenRisk): number[] {
   const count = CHICKEN_LANES[risk];
   const step = Math.pow(CHICKEN_MAX_MULT[risk], 1 / count);
@@ -24,7 +34,13 @@ function getChickenMultipliers(risk: ChickenRisk): number[] {
   return arr;
 }
 
-// 1:1 Canvas Geometry & Spritesheet Constants from chicken-canvas-engine.js (d9de)
+function fmtMult(m: number): string {
+  if (m >= 1000) return `${Math.round(m).toLocaleString()}x`;
+  if (m >= 100) return `${Math.round(m)}x`;
+  return `${m.toFixed(2)}x`;
+}
+
+// Upgraded Widescreen Cinematic Canvas Geometry & Spritesheet Constants
 const FRAME_W = 895;
 const FRAME_H = 783;
 const SHEETS = {
@@ -32,11 +48,11 @@ const SHEETS = {
   jump: { cols: 5, count: 15, frameMs: 24 },
   die: { cols: 5, count: 10, frameMs: 28 },
 };
-const CHICKEN_DRAW_W = 130;
+const CHICKEN_DRAW_W = 166;
 const CHICKEN_DRAW_H = CHICKEN_DRAW_W * (FRAME_H / FRAME_W);
 const CRASH_DUR_MS = 1100;
-const LANE_STEP = 96;
-const LANE_HEIGHT = 280;
+const LANE_STEP = 114;
+const LANE_HEIGHT = 430;
 
 function imgReady(img: HTMLImageElement | null | undefined): img is HTMLImageElement {
   return Boolean(img && img.complete && img.naturalWidth > 0);
@@ -81,6 +97,7 @@ export const ChickenPage: React.FC = () => {
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
+  const roadmapRef = useRef<HTMLDivElement | null>(null);
   const stateRef = useRef<{
     risk: ChickenRisk;
     lanesCount: number;
@@ -113,6 +130,8 @@ export const ChickenPage: React.FC = () => {
   const multTable = useMemo(() => getChickenMultipliers(activeRisk), [activeRisk]);
   const totalLanes = CHICKEN_LANES[activeRisk];
   const betAmount = Math.max(0, Math.floor(parseGemsInput(betStr)));
+  const curStep = game?.step || 0;
+  const safeStepsCleared = game?.crashed ? Math.max(0, curStep - 1) : curStep;
 
   // Sync React game state into the 60fps Canvas ref
   useEffect(() => {
@@ -127,12 +146,23 @@ export const ChickenPage: React.FC = () => {
       risk: activeRisk,
       lanesCount: totalLanes,
       multipliers: multTable,
-      step: game ? (game.crashed ? Math.max(0, game.step - 1) : game.step) : 0,
+      step: safeStepsCleared,
       gameState: mode,
     };
-  }, [game, activeRisk, totalLanes, multTable]);
+  }, [game, activeRisk, totalLanes, multTable, safeStepsCleared]);
 
-  // Complete 60fps HTML5 2D Canvas Highway Engine (ported 1:1 from d9de + HugoGambling palette!)
+  // Auto-scroll bottom roadmap strip to keep the next lane centered
+  useEffect(() => {
+    const strip = roadmapRef.current;
+    if (!strip) return;
+    const activeChip = strip.querySelector('.ck-road-chip.is-next, .ck-road-chip.is-crash') as HTMLElement | null;
+    if (activeChip) {
+      const targetLeft = activeChip.offsetLeft - strip.clientWidth / 2 + activeChip.clientWidth / 2;
+      strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
+  }, [safeStepsCleared, activeRisk, game?.crashed]);
+
+  // Complete 60fps HTML5 2D Canvas Highway Engine (upgraded to 430px tall cinema highway!)
   useEffect(() => {
     const canvas = canvasRef.current;
     const viewport = viewportRef.current;
@@ -166,6 +196,7 @@ export const ChickenPage: React.FC = () => {
 
     let canvasW = (lastLanesCount + 1) * LANE_STEP;
     const canvasH = LANE_HEIGHT;
+    const GUARD_H = 18;
 
     const rebuildSize = () => {
       const dpr = window.devicePixelRatio || 1;
@@ -180,8 +211,8 @@ export const ChickenPage: React.FC = () => {
     window.addEventListener('resize', rebuildSize);
 
     const laneCenterX = (laneIdx: number) => (laneIdx + 1) * LANE_STEP + LANE_STEP / 2;
-    const chickenBaseY = () => 0.68 * canvasH + 22;
-    const chickenHitY = () => chickenBaseY() - 0.75 * CHICKEN_DRAW_H;
+    const chickenBaseY = () => 0.67 * canvasH + 28;
+    const chickenHitY = () => chickenBaseY() - 0.72 * CHICKEN_DRAW_H;
 
     type CarObj = { lane: number; img: HTMLImageElement | null; duration: number; startedAt: number; progress: number };
     const traffic: CarObj[] = [];
@@ -197,7 +228,7 @@ export const ChickenPage: React.FC = () => {
     const spawnCar = (now: number, randomOffset: boolean): CarObj => {
       const taken = traffic.map((c) => c.lane);
       const lane = pickTrafficLane(taken);
-      const dur = lane === -1 ? 500 : 850 + Math.random() * 650;
+      const dur = lane === -1 ? 500 : 900 + Math.random() * 720;
       return {
         lane,
         img: cars[Math.floor(Math.random() * cars.length)] || null,
@@ -208,14 +239,14 @@ export const ChickenPage: React.FC = () => {
     };
 
     const nowInit = performance.now();
-    for (let i = 0; i < 4; i++) traffic.push(spawnCar(nowInit, true));
+    for (let i = 0; i < 5; i++) traffic.push(spawnCar(nowInit, true));
 
     // HugoGambling Purple-Gold Lane Pad Palette
     const PAD_STYLES = {
-      future: { fill: 'rgba(26, 21, 56, 0.82)', stroke: 'rgba(134, 111, 234, 0.28)', text: '#d2cbfa' },
-      next: { fill: 'rgba(252, 163, 30, 0.18)', stroke: 'rgba(252, 163, 30, 0.92)', text: '#ffd37a' },
-      passed: { fill: 'rgba(89, 232, 120, 0.22)', stroke: 'rgba(89, 232, 120, 0.6)', text: '#ffffff' },
-      crash: { fill: 'rgba(255, 81, 65, 0.24)', stroke: 'rgba(255, 81, 65, 0.9)', text: '#ff8a80' },
+      future: { fill: 'rgba(26, 21, 56, 0.88)', stroke: 'rgba(134, 111, 234, 0.34)', text: '#d8d2fc' },
+      next: { fill: 'rgba(252, 163, 30, 0.22)', stroke: 'rgba(252, 163, 30, 0.96)', text: '#ffda88' },
+      passed: { fill: 'rgba(89, 232, 120, 0.24)', stroke: 'rgba(89, 232, 120, 0.72)', text: '#ffffff' },
+      crash: { fill: 'rgba(255, 81, 65, 0.28)', stroke: 'rgba(255, 81, 65, 0.94)', text: '#ff968d' },
     };
 
     let rafId = 0;
@@ -259,19 +290,43 @@ export const ChickenPage: React.FC = () => {
       if (vpW >= canvasW) {
         viewport.scrollLeft = 0;
       } else {
-        const desired = chickenX + LANE_STEP / 2 - 0.35 * vpW;
+        const desired = chickenX + LANE_STEP / 2 - 0.32 * vpW;
         viewport.scrollLeft = Math.max(0, Math.min(desired, canvasW - vpW));
       }
 
-      // Draw HugoGambling Cosmic Highway Asphalt
+      // Draw HugoGambling Cosmic Highway Asphalt with rich depth gradient
       ctx.clearRect(0, 0, canvasW, canvasH);
-      ctx.fillStyle = '#1b1638';
+      const roadGrad = ctx.createLinearGradient(0, 0, 0, canvasH);
+      roadGrad.addColorStop(0, '#161230');
+      roadGrad.addColorStop(0.5, '#1e1840');
+      roadGrad.addColorStop(1, '#15112c');
+      ctx.fillStyle = roadGrad;
       ctx.fillRect(0, 0, canvasW, canvasH);
-      // Start sidewalk curb
-      ctx.fillStyle = '#292254';
+
+      // Top & Bottom Highway Shoulders / Guardrails
+      ctx.fillStyle = '#251f4d';
+      ctx.fillRect(0, 0, canvasW, GUARD_H);
+      ctx.fillRect(0, canvasH - GUARD_H, canvasW, GUARD_H);
+      ctx.fillStyle = 'rgba(252, 163, 30, 0.35)';
+      ctx.fillRect(0, GUARD_H - 2, canvasW, 2);
+      ctx.fillRect(0, canvasH - GUARD_H, canvasW, 2);
+
+      // Start Sidewalk Curb
+      const curbGrad = ctx.createLinearGradient(0, 0, LANE_STEP, 0);
+      curbGrad.addColorStop(0, '#2e2760');
+      curbGrad.addColorStop(1, '#251f4d');
+      ctx.fillStyle = curbGrad;
       ctx.fillRect(0, 0, LANE_STEP, canvasH);
-      ctx.fillStyle = 'rgba(252, 163, 30, 0.55)';
-      ctx.fillRect(LANE_STEP - 4, 0, 4, canvasH);
+      ctx.fillStyle = 'rgba(252, 163, 30, 0.65)';
+      ctx.fillRect(LANE_STEP - 5, 0, 5, canvasH);
+
+      // Subtle "START" stencil on curb
+      ctx.save();
+      ctx.fillStyle = 'rgba(173, 163, 239, 0.22)';
+      ctx.font = '900 13px Rubik, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('START', LANE_STEP / 2, GUARD_H + 26);
+      ctx.restore();
 
       // Update traffic
       for (let i = 0; i < traffic.length; i++) {
@@ -292,20 +347,26 @@ export const ChickenPage: React.FC = () => {
         const isCrashLane = st.gameState === 'crashed' && laneIdx === crashStep;
         const isFinish = laneIdx === st.lanesCount - 1;
 
+        // Subtle alternating asphalt strip shading
+        if (laneIdx % 2 === 1 && !isFinish) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.018)';
+          ctx.fillRect(leftEdge, GUARD_H, LANE_STEP, canvasH - GUARD_H * 2);
+        }
+
         // Checkered finish strip
         if (isFinish) {
           const sq = LANE_STEP / 4;
-          const rowsN = Math.ceil(canvasH / sq);
+          const rowsN = Math.ceil((canvasH - GUARD_H * 2) / sq);
           for (let r = 0; r < rowsN; r++) {
             for (let c = 0; c < 4; c++) {
-              ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(255,255,255,0.85)' : '#1e193f';
-              ctx.fillRect(leftEdge + c * sq, r * sq, sq, sq);
+              ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(255,255,255,0.84)' : '#1d173d';
+              ctx.fillRect(leftEdge + c * sq, GUARD_H + r * sq, sq, sq);
             }
           }
         }
 
         // Dashed lane divider
-        const dash = canvasH / 10;
+        const dash = (canvasH - GUARD_H * 2) / 11;
         ctx.save();
         ctx.strokeStyle = 'rgba(173, 163, 239, 0.24)';
         ctx.lineWidth = 4;
@@ -313,72 +374,84 @@ export const ChickenPage: React.FC = () => {
         ctx.setLineDash([dash, dash]);
         ctx.lineDashOffset = dash / 2;
         ctx.beginPath();
-        ctx.moveTo(leftEdge, 0);
-        ctx.lineTo(leftEdge, canvasH);
+        ctx.moveTo(leftEdge, GUARD_H + 4);
+        ctx.lineTo(leftEdge, canvasH - GUARD_H - 4);
         ctx.stroke();
+        ctx.restore();
+
+        // Top subtle lane number stencil
+        ctx.save();
+        ctx.fillStyle = isPassed
+          ? 'rgba(89, 232, 120, 0.6)'
+          : laneIdx === st.step
+            ? 'rgba(252, 163, 30, 0.85)'
+            : 'rgba(173, 163, 239, 0.26)';
+        ctx.font = '800 11px Rubik, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(isFinish ? 'FINISH' : `LANE ${laneIdx + 1}`, cx, GUARD_H + 22);
         ctx.restore();
 
         // Multiplier pad
         const isNext = laneIdx === st.step && (st.gameState === 'playing' || st.gameState === 'idle');
         const kind = isCrashLane ? 'crash' : isPassed ? 'passed' : isNext ? 'next' : 'future';
         const style = PAD_STYLES[kind];
-        const padW = Math.round(0.78 * LANE_STEP);
-        const padH = 44;
+        const padW = Math.round(0.8 * LANE_STEP);
+        const padH = 52;
         const px = cx - padW / 2;
-        const py = 0.68 * canvasH - padH / 2;
+        const py = 0.67 * canvasH - padH / 2;
 
         ctx.save();
         if (isFinish) {
-          roundRectPath(ctx, px, py, padW, padH, 10);
+          roundRectPath(ctx, px, py, padW, padH, 11);
           ctx.fillStyle = '#181333';
           ctx.fill();
         }
-        roundRectPath(ctx, px, py + 3, padW, padH, 10);
-        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        roundRectPath(ctx, px, py + 4, padW, padH, 11);
+        ctx.fillStyle = 'rgba(0,0,0,0.42)';
         ctx.fill();
-        roundRectPath(ctx, px, py, padW, padH, 10);
+        roundRectPath(ctx, px, py, padW, padH, 11);
         ctx.fillStyle = style.fill;
         ctx.fill();
         if (kind === 'next') {
-          const pulse = 0.5 + 0.5 * Math.sin(now / 300);
-          ctx.shadowColor = `rgba(252, 163, 30, ${0.4 + 0.4 * pulse})`;
-          ctx.shadowBlur = 12 + 10 * pulse;
+          const pulse = 0.5 + 0.5 * Math.sin(now / 280);
+          ctx.shadowColor = `rgba(252, 163, 30, ${0.45 + 0.45 * pulse})`;
+          ctx.shadowBlur = 14 + 12 * pulse;
         }
         ctx.lineWidth = 2;
         ctx.strokeStyle = style.stroke;
         ctx.stroke();
         ctx.shadowBlur = 0;
         ctx.fillStyle = style.text;
-        ctx.font = '800 13.5px Rubik, Arial, sans-serif';
+        ctx.font = '800 15px Rubik, Arial, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const mVal = (st.multipliers[laneIdx + 1] || 100) / 100;
-        const label = mVal >= 100 ? `${Math.round(mVal)}x` : `${mVal.toFixed(2)}x`;
-        ctx.fillText(label, cx, 0.68 * canvasH + 1);
+        const label = fmtMult(mVal);
+        ctx.fillText(label, cx, 0.67 * canvasH + 1);
         ctx.restore();
 
         // Blinking gold-black construction barrier on passed lanes
         if (isPassed && !isCrashLane) {
           const t0 = passedMarkerTimes[laneIdx];
           const prog = t0 ? Math.min(1, (now - t0) / 380) : 1;
-          const yOff = 30 * (1 - easeOutBack(prog));
+          const yOff = 34 * (1 - easeOutBack(prog));
           const alpha = Math.min(1, prog / 0.4);
           const bw = Math.round(0.76 * LANE_STEP);
-          const bh = 22;
-          const legH = 18;
+          const bh = 25;
+          const legH = 22;
           const bx = cx - bw / 2;
           const by = 0.34 * canvasH - bh / 2 + yOff;
 
           ctx.save();
           ctx.globalAlpha = alpha;
-          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.fillStyle = 'rgba(0,0,0,0.38)';
           ctx.beginPath();
-          ctx.ellipse(cx, 0.34 * canvasH + bh / 2 + legH + 2, 0.45 * bw, 4, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx, 0.34 * canvasH + bh / 2 + legH + 3, 0.45 * bw, 5, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = '#403874';
-          roundRectPath(ctx, bx + 8, by + bh - 2, 6, legH + 2, 2);
+          roundRectPath(ctx, bx + 9, by + bh - 2, 7, legH + 2, 2);
           ctx.fill();
-          roundRectPath(ctx, bx + bw - 14, by + bh - 2, 6, legH + 2, 2);
+          roundRectPath(ctx, bx + bw - 16, by + bh - 2, 7, legH + 2, 2);
           ctx.fill();
 
           roundRectPath(ctx, bx, by, bw, bh, 5);
@@ -387,36 +460,36 @@ export const ChickenPage: React.FC = () => {
           ctx.fillStyle = '#1b1638';
           ctx.fillRect(bx, by, bw, bh);
           ctx.fillStyle = '#fca31e';
-          for (let sx = bx - bh; sx < bx + bw + bh; sx += 16) {
+          for (let sx = bx - bh; sx < bx + bw + bh; sx += 18) {
             ctx.beginPath();
             ctx.moveTo(sx, by + bh);
-            ctx.lineTo(sx + 8, by + bh);
-            ctx.lineTo(sx + 8 + bh, by);
+            ctx.lineTo(sx + 9, by + bh);
+            ctx.lineTo(sx + 9 + bh, by);
             ctx.lineTo(sx + bh, by);
             ctx.closePath();
             ctx.fill();
           }
-          ctx.fillStyle = 'rgba(255,255,255,0.18)';
+          ctx.fillStyle = 'rgba(255,255,255,0.2)';
           ctx.fillRect(bx, by, bw, 3);
           ctx.restore();
 
           roundRectPath(ctx, bx, by, bw, bh, 5);
           ctx.lineWidth = 1.5;
-          ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+          ctx.strokeStyle = 'rgba(0,0,0,0.55)';
           ctx.stroke();
 
           // Blinking warning beacon
           const glow = 0.55 + 0.45 * Math.sin(now / 240 + cx);
           ctx.shadowColor = `rgba(252, 163, 30, ${glow})`;
-          ctx.shadowBlur = 12;
-          ctx.fillStyle = `rgba(255, 214, 110, ${0.6 + 0.4 * glow})`;
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = `rgba(255, 214, 110, ${0.65 + 0.35 * glow})`;
           ctx.beginPath();
-          ctx.arc(cx, by - 5, 5, 0, Math.PI * 2);
+          ctx.arc(cx, by - 6, 5.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
 
-        // Draw ambient passing traffic cars for this lane
+        // Draw ambient passing traffic cars for this lane + soft headlight beam
         for (const car of traffic) {
           if (car.lane !== laneIdx) continue;
           if (st.gameState === 'crashed' && car.lane === crashStep) continue;
@@ -424,6 +497,16 @@ export const ChickenPage: React.FC = () => {
             const cw = 0.72 * LANE_STEP;
             const ch = cw * (car.img.naturalHeight / car.img.naturalWidth);
             const cy = -ch + (canvasH + ch) * car.progress;
+
+            // Subtle amber headlight glow below front bumper
+            ctx.save();
+            const beam = ctx.createRadialGradient(cx, cy + ch, 4, cx, cy + ch + 28, cw * 0.65);
+            beam.addColorStop(0, 'rgba(255, 224, 140, 0.22)');
+            beam.addColorStop(1, 'rgba(255, 224, 140, 0)');
+            ctx.fillStyle = beam;
+            ctx.fillRect(cx - cw * 0.7, cy + ch - 4, cw * 1.4, 62);
+            ctx.restore();
+
             ctx.drawImage(car.img, cx - cw / 2, cy, cw, ch);
           }
         }
@@ -473,7 +556,7 @@ export const ChickenPage: React.FC = () => {
         const hx = laneCenterX(crashStep);
         const elapsed = crashStartedAt !== null ? now - crashStartedAt : CRASH_DUR_MS;
         const hw = 0.86 * LANE_STEP;
-        const hh = imgReady(hazardImg) ? hw * (hazardImg.naturalHeight / hazardImg.naturalWidth) : 84;
+        const hh = imgReady(hazardImg) ? hw * (hazardImg.naturalHeight / hazardImg.naturalWidth) : 104;
         const d = Math.min(1, elapsed / CRASH_DUR_MS);
         const hy = -hh + (canvasH + hh) * d;
         ctx.save();
@@ -495,9 +578,10 @@ export const ChickenPage: React.FC = () => {
     };
   }, []);
 
-  async function startRun() {
+  const startRun = useCallback(async () => {
     if (!user) return setAuthModalOpen(true);
     if (betAmount < 1) return toast('Enter a valid bet amount.', 'error');
+    if (busy) return;
     setBusy(true);
     setWinPopup(null);
     try {
@@ -513,9 +597,9 @@ export const ChickenPage: React.FC = () => {
     } finally {
       setBusy(false);
     }
-  }
+  }, [user, betAmount, risk, busy, apiFetch, setBalanceLocal, setAuthModalOpen, toast]);
 
-  async function crossNextLane() {
+  const crossNextLane = useCallback(async () => {
     if (!isActive || busy) return;
     setBusy(true);
     try {
@@ -537,9 +621,9 @@ export const ChickenPage: React.FC = () => {
     } finally {
       setBusy(false);
     }
-  }
+  }, [isActive, busy, apiFetch, setBalanceLocal, toast]);
 
-  async function cashoutRun() {
+  const cashoutRun = useCallback(async () => {
     if (!isActive || !game || game.step < 1 || busy) return;
     setBusy(true);
     try {
@@ -553,131 +637,238 @@ export const ChickenPage: React.FC = () => {
     } finally {
       setBusy(false);
     }
-  }
+  }, [isActive, game, busy, apiFetch, setBalanceLocal, toast]);
 
-  const curStep = game?.step || 0;
-  const curMult = (multTable[curStep] || 100) / 100;
-  const nextMult = (multTable[Math.min(totalLanes, curStep + 1)] || multTable[totalLanes]) / 100;
+  // Keyboard Controls: SPACE / ArrowRight to Start or Cross Next Lane, C to Cash Out
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.code === 'Space' || e.code === 'ArrowRight') {
+        e.preventDefault();
+        if (isActive) void crossNextLane();
+        else void startRun();
+      } else if (e.key === 'c' || e.key === 'C') {
+        if (isActive && curStep >= 1) {
+          e.preventDefault();
+          void cashoutRun();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isActive, curStep, crossNextLane, startRun, cashoutRun]);
+
+  const curMult = (multTable[safeStepsCleared] || 100) / 100;
+  const nextMult = (multTable[Math.min(totalLanes, safeStepsCleared + 1)] || multTable[totalLanes]) / 100;
+  const stepFactor = Math.pow(CHICKEN_MAX_MULT[activeRisk], 1 / totalLanes);
+  const nextStepSurvivePct = (safeStepsCleared === 0 ? 0.95 / stepFactor : 1 / stepFactor) * 100;
+  const progressPct = Math.min(100, (safeStepsCleared / totalLanes) * 100);
+  const liveProfit = isActive && curStep > 0 ? Math.max(0, game.payout - game.amount) : 0;
 
   return (
-    <div className="xg-page">
+    <div className="xg-page ck-page">
       <div className="xg-topbar">
         <div className="xg-title-row">
-          <img src="/assets/icons/chicken.svg" width={24} height={24} alt="" />
+          <img src="/assets/icons/chicken.svg" width={26} height={26} alt="" />
           <h1>CHICKEN</h1>
-          <span className="xg-rtp-pill">95% RTP · {totalLanes} LANES · UP TO {CHICKEN_MAX_MULT[activeRisk].toLocaleString()}x</span>
+          <span className="xg-rtp-pill">
+            95% RTP · {totalLanes} LANES · MAX {RISK_META[activeRisk].maxStr}
+          </span>
         </div>
         <Link to="/docs/provably" className="provably" style={{ width: 'auto', padding: '0 14px', borderRadius: 4 }}>
           PROVABLY FAIR
         </Link>
       </div>
 
-      <div className="xg-layout">
-        {/* Left Controls */}
-        <div className="xg-controls">
-          <div className="xg-field">
-            <div className="xg-label">
-              <span>BET AMOUNT</span>
-              <span className="gold">{user ? formatGems(user.balance) : '0'} GEMS</span>
+      <div className="xg-layout ck-layout">
+        {/* Redesigned Flagship Left BET INTERFACE (HugoGambling Mines-grade Architecture) */}
+        <div className="ck-controls">
+          <div className="ck-panel-header">
+            <div className="ck-panel-header-title">
+              <img src="/assets/icons/chicken.svg" width={16} height={16} alt="" />
+              <span>BET INTERFACE</span>
             </div>
-            <div className="xg-input-row">
-              <img src="/assets/icons/coin.png" width={16} height={16} alt="" />
-              <input
-                value={betStr}
-                disabled={isActive}
-                onChange={(e) => setBetStr(e.target.value)}
-                onBlur={() => setBetStr(formatGemsInputDisplay(betAmount || 1000))}
-              />
-              <div className="xg-quick-btns">
-                <button type="button" className="xg-qbtn" disabled={isActive} onClick={() => setBetStr(formatGemsInputDisplay(Math.max(1, Math.floor(betAmount / 2))))}>1/2</button>
-                <button type="button" className="xg-qbtn" disabled={isActive} onClick={() => setBetStr(formatGemsInputDisplay(Math.max(1, betAmount * 2)))}>2x</button>
-                <button type="button" className="xg-qbtn" disabled={isActive} onClick={() => user && setBetStr(formatGemsInputDisplay(user.balance))}>MAX</button>
+            <span className="ck-rtp-tag">95% RTP</span>
+          </div>
+
+          <div className="ck-panel-body">
+            {/* Bet Amount Module */}
+            <div className="ck-input-card">
+              <div className="ck-input-head">
+                <span>BET AMOUNT</span>
+                <span className="gold">{user ? formatGems(user.balance) : '0'} GEMS</span>
+              </div>
+              <div className="ck-input-box">
+                <img src="/assets/icons/coin.png" width={16} height={16} alt="" />
+                <input
+                  value={betStr}
+                  disabled={isActive}
+                  onChange={(e) => setBetStr(e.target.value)}
+                  onBlur={() => setBetStr(formatGemsInputDisplay(betAmount || 1000))}
+                />
+                <button
+                  type="button"
+                  className="bevel-light ck-mod-btn"
+                  disabled={isActive}
+                  onClick={() => setBetStr(formatGemsInputDisplay(Math.max(1, Math.floor(betAmount / 2))))}
+                >
+                  1/2
+                </button>
+                <button
+                  type="button"
+                  className="bevel-light ck-mod-btn"
+                  disabled={isActive}
+                  onClick={() => setBetStr(formatGemsInputDisplay(Math.max(1, betAmount * 2)))}
+                >
+                  2X
+                </button>
+                <button
+                  type="button"
+                  className="bevel-light ck-mod-btn"
+                  disabled={isActive}
+                  onClick={() => user && setBetStr(formatGemsInputDisplay(Math.floor(user.balance)))}
+                >
+                  MAX
+                </button>
               </div>
             </div>
-          </div>
 
-          <div className="xg-field">
-            <div className="xg-label">
-              <span>DIFFICULTY</span>
-              <span>{totalLanes} LANES</span>
+            {/* 4 Color-Coded Tactical Difficulty Cards */}
+            <div className="ck-section">
+              <div className="ck-section-label">
+                <span>HIGHWAY DIFFICULTY</span>
+                <span className="ck-section-val">{totalLanes} LANES</span>
+              </div>
+              <div className="ck-diff-grid">
+                {(['easy', 'medium', 'hard', 'expert'] as ChickenRisk[]).map((r) => {
+                  const meta = RISK_META[r];
+                  const selected = activeRisk === r;
+                  return (
+                    <button
+                      key={r}
+                      type="button"
+                      disabled={isActive}
+                      className={`ck-diff-card ${meta.colorClass} ${selected ? 'active' : ''}`}
+                      onClick={() => {
+                        setRisk(r);
+                        setGame(null);
+                        setWinPopup(null);
+                        playSound('click', 0.35);
+                      }}
+                    >
+                      <div className="ck-diff-top">
+                        <strong>{meta.label}</strong>
+                        <span className="ck-diff-lanes">{meta.tag}</span>
+                      </div>
+                      <div className="ck-diff-max">UP TO {meta.maxStr}</div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <div className="xg-pill-grid cols-2">
-              {(['easy', 'medium', 'hard', 'expert'] as ChickenRisk[]).map((r) => (
+
+            {/* Golden-Beveled Live Crossing Telemetry Card */}
+            <div className="ck-telemetry mn-gold-bg">
+              <div className="ck-tele-progress">
+                <div className="ck-tele-prog-head">
+                  <span>CROSSING PROGRESS</span>
+                  <strong>
+                    {safeStepsCleared} / {totalLanes} LANES
+                  </strong>
+                </div>
+                <div className="ck-tele-bar">
+                  <i style={{ width: `${progressPct.toFixed(1)}%` }} />
+                </div>
+              </div>
+
+              <div className="ck-tele-grid">
+                <div className="ck-tele-cell">
+                  <span>NEXT LANE</span>
+                  <strong className="gold">{fmtMult(nextMult)}</strong>
+                </div>
+                <div className="ck-tele-cell">
+                  <span>{isActive ? 'LIVE PAYOUT' : 'MAX WIN'}</span>
+                  <strong>
+                    <img src="/assets/icons/coin.png" width={14} height={14} alt="" />
+                    {isActive
+                      ? formatGems(game.payout)
+                      : formatGems(Math.floor(betAmount * CHICKEN_MAX_MULT[activeRisk]))}
+                  </strong>
+                </div>
+              </div>
+
+              <div className="ck-survival-row">
+                <span>NEXT STEP SURVIVAL</span>
+                <strong className={nextStepSurvivePct >= 65 ? 'green' : nextStepSurvivePct >= 45 ? 'gold' : 'ck-red'}>
+                  {nextStepSurvivePct.toFixed(1)}% SAFE
+                </strong>
+              </div>
+            </div>
+
+            {/* Pinned Primary & Cashout Actions */}
+            <div className="ck-actions">
+              {isActive ? (
+                <>
+                  <button
+                    type="button"
+                    className="bevel-gold ck-jump-btn"
+                    disabled={busy}
+                    onClick={() => void crossNextLane()}
+                  >
+                    CROSS LANE #{curStep + 1} · {fmtMult(nextMult)}
+                  </button>
+                  <button
+                    type="button"
+                    className="xg-cashout-btn ck-cash-btn"
+                    disabled={curStep < 1 || busy}
+                    onClick={() => void cashoutRun()}
+                  >
+                    {curStep > 0
+                      ? `CASH OUT ${formatGems(game.payout)} GEMS`
+                      : 'CROSS 1 LANE TO CASH OUT'}
+                  </button>
+                </>
+              ) : (
                 <button
-                  key={r}
                   type="button"
-                  className={`xg-pill ${activeRisk === r ? 'active' : ''}`}
-                  disabled={isActive}
-                  onClick={() => {
-                    setRisk(r);
-                    setGame(null);
-                    setWinPopup(null);
-                    playSound('click', 0.35);
-                  }}
+                  className="bevel-gold ck-jump-btn"
+                  disabled={busy}
+                  onClick={() => void startRun()}
                 >
-                  {r.toUpperCase()} ({CHICKEN_LANES[r]})
+                  START CROSSING
                 </button>
-              ))}
+              )}
             </div>
           </div>
 
-          <div className="xg-stat-box">
-            <span>NEXT LANE</span>
-            <strong className="gold">{nextMult >= 100 ? `${Math.round(nextMult)}x` : `${nextMult.toFixed(2)}x`}</strong>
+          {/* Crisp Hotkeys Footer */}
+          <div className="ck-hotkeys">
+            <span><kbd>SPACE</kbd> JUMP LANE</span>
+            <span><kbd>C</kbd> CASH OUT</span>
           </div>
-
-          <div className="xg-stat-box">
-            <span>{isActive ? 'CURRENT PAYOUT' : 'MAX MULTIPLIER'}</span>
-            <strong>
-              <img src="/assets/icons/coin.png" width={14} height={14} alt="" />
-              {isActive ? formatGems(game.payout) : `${CHICKEN_MAX_MULT[activeRisk].toLocaleString()}x`}
-            </strong>
-          </div>
-
-          {isActive ? (
-            <>
-              <button
-                type="button"
-                className="bevel-gold xg-primary-btn"
-                disabled={busy}
-                onClick={() => void crossNextLane()}
-              >
-                CROSS NEXT LANE ({nextMult >= 100 ? `${Math.round(nextMult)}x` : `${nextMult.toFixed(2)}x`})
-              </button>
-              <button
-                type="button"
-                className="xg-cashout-btn"
-                disabled={curStep < 1 || busy}
-                onClick={() => void cashoutRun()}
-              >
-                CASH OUT {curStep > 0 ? `${formatGems(game.payout)} GEMS` : ''}
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              className="bevel-gold xg-primary-btn"
-              disabled={busy}
-              onClick={() => void startRun()}
-            >
-              PLACE BET
-            </button>
-          )}
         </div>
 
-        {/* Right 2D Canvas Highway Stage */}
+        {/* Right Cinema 2D Canvas Highway Stage */}
         <div className="xg-stage ck-stage">
-          <div className="xg-stage-header">
+          <div className="xg-stage-header ck-stage-top">
             <div className="xg-stage-pills">
               <span className="xg-chip">
-                LANE <strong>{game?.crashed ? Math.max(0, curStep - 1) : curStep} / {totalLanes}</strong>
+                LANE <strong>{safeStepsCleared} / {totalLanes}</strong>
               </span>
               <span className="xg-chip">
-                CURRENT <strong className="gold">{curMult.toFixed(2)}x</strong>
+                CURRENT <strong className="gold">{fmtMult(curMult)}</strong>
               </span>
+              {liveProfit > 0 && (
+                <span className="xg-chip ck-profit-chip">
+                  PROFIT <strong className="green">+{formatGems(liveProfit)}</strong>
+                </span>
+              )}
             </div>
-            <span className="xg-chip" style={{ color: '#ffd37a', borderColor: 'rgba(252,163,30,0.4)' }}>
-              {isActive ? 'Click highway or CROSS NEXT LANE to jump!' : 'Select difficulty & Place Bet'}
+            <span className="xg-chip ck-hint-chip">
+              {isActive
+                ? 'Click highway or press SPACE to jump!'
+                : 'Select difficulty & click START CROSSING'}
             </span>
           </div>
 
@@ -691,14 +882,43 @@ export const ChickenPage: React.FC = () => {
 
           {game?.crashed && (
             <div className="ck-crash-banner">
-              SMASHED ON LANE {curStep}! Better luck next crossing.
+              💥 SMASHED ON LANE {curStep}! Click START CROSSING or press SPACE to try again.
             </div>
           )}
+
+          {/* Scrollable Lane Multiplier Roadmap */}
+          <div className="ck-roadmap-wrap">
+            <div className="ck-roadmap-label">
+              <span>HIGHWAY MULTIPLIERS</span>
+              <span>{RISK_META[activeRisk].label} · {totalLanes} STEPS</span>
+            </div>
+            <div className="ck-roadmap" ref={roadmapRef}>
+              {Array.from({ length: totalLanes }, (_, idx) => {
+                const laneNum = idx + 1;
+                const mVal = (multTable[laneNum] || 100) / 100;
+                const isCleared = idx < safeStepsCleared;
+                const isCrash = Boolean(game?.crashed && idx === safeStepsCleared);
+                const isNext = !game?.crashed && idx === safeStepsCleared;
+                const isFinish = laneNum === totalLanes;
+                return (
+                  <div
+                    key={laneNum}
+                    className={`ck-road-chip ${isCleared ? 'is-cleared' : ''} ${isNext ? 'is-next' : ''} ${
+                      isCrash ? 'is-crash' : ''
+                    } ${isFinish ? 'is-finish' : ''}`}
+                  >
+                    <span className="ck-road-step">{isFinish ? '🏁' : `#${laneNum}`}</span>
+                    <strong>{fmtMult(mVal)}</strong>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
           {winPopup && (
             <div className="xg-win-popup">
               <div className="xg-win-kicker">{winPopup.kicker}</div>
-              <div className="xg-win-mult">{winPopup.mult.toFixed(2)}x</div>
+              <div className="xg-win-mult">{fmtMult(winPopup.mult)}</div>
               <div className="xg-win-amt">
                 <img src="/assets/icons/coin.png" width={16} height={16} alt="" />+{formatGems(winPopup.payout)}
               </div>
@@ -707,7 +927,7 @@ export const ChickenPage: React.FC = () => {
         </div>
       </div>
 
-      <LiveBetsTable />
+      <LiveBetsTable compact />
     </div>
   );
 };

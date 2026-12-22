@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useParams } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
@@ -11,7 +11,8 @@ import {
   generateCaseReel,
   injectSuperRTeasers,
   playSpinRare,
-  watchSpinnerTicks,
+  playSpinTick,
+  unlockAndPreloadAudio,
 } from '../utils/sound';
 import { CasesShell, CaseTitle, formatCasePrice } from './CasesPage';
 import './Cases.css';
@@ -76,206 +77,53 @@ const WinItemCard: React.FC<{ item: any }> = ({ item }) => {
   );
 };
 
-/* --- 1:1 Floating Spotlight Spinner Slot (Tt in casepage-0b4f3990.js) --- */
-interface SpinnerSlotProps {
-  index: number;
-  img?: string;
-  local?: boolean;
-  isSuper?: boolean;
-  superReveal?: boolean;
-  price?: number;
-  compact: boolean;
-  rowHeight: number | null;
-  spinning: string;
-  spinKey: number;
-  spinTime: number;
-  offset: number;
-}
-
-const CaseSpinnerSlot: React.FC<SpinnerSlotProps> = ({
-  index,
-  img,
-  local,
-  isSuper = false,
-  superReveal = false,
-  price = 0,
-  compact,
-  rowHeight,
-  spinning,
-  spinKey,
-  spinTime,
-  offset,
-}) => {
-  const slotRef = useRef<HTMLDivElement | null>(null);
-  const imgRef = useRef<HTMLElement | null>(null);
-  const backRef = useRef<HTMLImageElement | null>(null);
-
-  const dims = React.useMemo(() => {
-    if (rowHeight) {
-      return {
-        img: Math.round(rowHeight * (local ? 0.56 : 0.6)),
-        back: Math.round(rowHeight * 0.72),
-      };
-    }
-    if (compact) {
-      return { img: local ? 58 : 68, back: 76 };
-    }
-    return { img: local ? 84 : 100, back: 112 };
-  }, [rowHeight, compact, local]);
-
-  useEffect(() => {
-    if (spinning !== 'spinning') return;
-    if (index < 5 || index > 50) return;
-
-    const F = 130;
-    const j = 5 * F;
-    const h = (50 - 5 + 1) * F;
-    const pos = index * F;
-    const prev = j - F;
-    const denom = Math.max(1, h + offset);
-    const b = Math.min(1, Math.max(0, (pos - j) / denom));
-    const w = index === 50 ? 1 : Math.min(1, Math.max(b + 0.002, (pos - prev) / denom));
-    const mid = (b + w) / 2;
-    const endScale = index === 50 ? 1.2 : 1;
-
-    const slotEl = slotRef.current;
-    const imgEl = imgRef.current;
-    const backEl = backRef.current;
-    if (!slotEl || !imgEl) return;
-
-    slotEl.getAnimations().forEach((a) => a.cancel());
-    imgEl.getAnimations().forEach((a) => a.cancel());
-    backEl?.getAnimations().forEach((a) => a.cancel());
-
-    const opts: KeyframeAnimationOptions = {
-      duration: spinTime || 7000,
-      easing: 'cubic-bezier(.05,.85,.3,1)',
-      fill: 'forwards',
-    };
-
-    const pre = Math.max(0, b - 0.001);
-    const post = Math.min(1, w + 0.001);
-
-    imgEl.animate(
-      [
-        { transform: 'scale(1)', offset: 0 },
-        { transform: 'scale(1)', offset: b },
-        { transform: 'scale(1.2)', offset: mid },
-        { transform: `scale(${endScale})`, offset: w },
-      ],
-      opts
-    );
-
-    slotEl.animate(
-      [
-        { opacity: 0.42, offset: 0 },
-        { opacity: 0.42, offset: pre },
-        { opacity: 1, offset: b },
-        { opacity: 1, offset: mid },
-        { opacity: 1, offset: w },
-        { opacity: endScale > 1 ? 1 : 0.42, offset: post },
-      ],
-      opts
-    );
-
-    backEl?.animate(
-      [
-        { opacity: 0.48, offset: 0 },
-        { opacity: 0.48, offset: pre },
-        { opacity: 0.82, offset: b },
-        { opacity: 0.82, offset: mid },
-        { opacity: 0.82, offset: w },
-        { opacity: endScale > 1 ? 0.82 : 0.48, offset: post },
-      ],
-      opts
-    );
-  }, [spinning, spinKey, index, offset, spinTime]);
-
-  return (
-    <div ref={slotRef} className={`hr-spinner-slot ${compact ? 'compact' : ''}`}>
-      {isSuper ? (
-        <div
-          ref={(el) => {
-            imgRef.current = el;
-          }}
-          className="hr-spinner-slot-img hr-jp-slot-wrap"
-        >
-          <HugoJackpotEmblem size={Math.round(dims.img * 1.24)} active={superReveal} />
-        </div>
-      ) : (
-        <img
-          ref={(el) => {
-            imgRef.current = el;
-          }}
-          className="hr-spinner-slot-img"
-          src={img || raritySword(price)}
-          height={dims.img}
-          alt=""
-          draggable={false}
-          onError={(e) => {
-            const target = e.currentTarget;
-            if (!target.dataset.fb) {
-              target.dataset.fb = '1';
-              target.src = raritySword(price);
-            }
-          }}
-        />
-      )}
-      {!local && !isSuper && (
-        <img
-          ref={backRef}
-          className="hr-spinner-slot-back"
-          src={raritySword(price)}
-          height={dims.back}
-          alt=""
-        />
-      )}
-    </div>
-  );
-};
-
-/* --- 1:1 Floating Spotlight CaseSpinner (Dt in casepage-0b4f3990.js) --- */
+/* --- 1:1 Zero-Lag Optical Spotlight CaseSpinner (synchronized 60fps DOMMatrix m41 spotlight + unified multi-jackpot clock!) --- */
 const SPINNER_METRICS = {
   normal: { width: 130, gap: 50 },
   compact: { width: 90, gap: 24 },
 };
 
+type SpinChoreographyStage = 'idle' | 'stage1' | 'reveal' | 'stage2';
+
 interface CaseSpinnerProps {
-  items: any[];
-  caseItems: any[];
-  spinning: string;
+  stage1Reel: any[];
+  stage2Reel: any[] | null;
+  hasSuperWinner: boolean;
+  spinStage: SpinChoreographyStage;
+  spinSeq: number;
   spinTime: number;
-  offset: number;
+  stage1Offset: number;
+  stage2Offset: number;
+  isStage1TickMaster: boolean;
+  isStage2TickMaster: boolean;
   height: number | null;
   columns: number;
 }
 
 const CaseSpinner: React.FC<CaseSpinnerProps> = ({
-  items,
-  caseItems,
-  spinning,
+  stage1Reel,
+  stage2Reel,
+  hasSuperWinner,
+  spinStage,
+  spinSeq,
   spinTime,
-  offset,
+  stage1Offset,
+  stage2Offset,
+  isStage1TickMaster,
+  isStage2TickMaster,
   height,
   columns,
 }) => {
   const boxRef = useRef<HTMLDivElement | null>(null);
   const railRef = useRef<HTMLDivElement | null>(null);
+  const slotRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const imgRefs = useRef<Array<HTMLElement | null>>([]);
+  const backRefs = useRef<Array<HTMLImageElement | null>>([]);
+  const rafRef = useRef<number>(0);
+
   const [compact, setCompact] = useState(
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 560px)').matches : false
   );
-  const [reel, setReel] = useState<any[]>(items || []);
-  const [scaledOffset, setScaledOffset] = useState(0);
-  const [stage, setStage] = useState<'normal' | 'reveal' | 'super'>('normal');
-  const [spinKey, setSpinKey] = useState(0);
-
-  const timersRef = useRef<number[]>([]);
-  const stopTickRef = useRef<() => void>(() => {});
-
-  const clearTimers = () => {
-    timersRef.current.forEach((t) => window.clearTimeout(t));
-    timersRef.current = [];
-  };
 
   useEffect(() => {
     const el = boxRef.current;
@@ -287,22 +135,91 @@ const CaseSpinner: React.FC<CaseSpinnerProps> = ({
     return () => ro.disconnect();
   }, []);
 
-  useEffect(() => {
-    return () => {
-      clearTimers();
-      stopTickRef.current();
-    };
-  }, []);
+  const isStage2Active = spinStage === 'stage2' && hasSuperWinner && Boolean(stage2Reel?.length);
+  const isRevealActive = spinStage === 'reveal' && hasSuperWinner;
+  const activeReel = isStage2Active && stage2Reel ? stage2Reel : stage1Reel || [];
 
   const metrics = compact ? SPINNER_METRICS.compact : SPINNER_METRICS.normal;
-  const restTranslate = 4 * (metrics.width + metrics.gap) + metrics.width / 2;
+  const step = metrics.width + metrics.gap;
+  const restTranslate = 4 * step + metrics.width / 2;
 
-  const animateRail = (duration: number, curOffset: number, curMetrics: { width: number; gap: number }) => {
+  const slotDims = React.useMemo(() => {
+    if (height) {
+      return {
+        img: Math.round(height * 0.6),
+        localImg: Math.round(height * 0.56),
+        back: Math.round(height * 0.72),
+      };
+    }
+    if (compact) {
+      return { img: 68, localImg: 58, back: 76 };
+    }
+    return { img: 100, localImg: 84, back: 112 };
+  }, [height, compact]);
+
+  // Synchronized 60fps optical spotlight helper — reads EXACT live DOMMatrix m41 so center highlight has 0.0ms lag!
+  const applyOpticalSpotlight = React.useCallback(
+    (trackX: number, curWidth: number, curStep: number, count: number) => {
+      const halfW = curWidth / 2;
+      const radius = curStep * 0.86;
+      for (let i = 0; i < count; i++) {
+        const slotEl = slotRefs.current[i];
+        const imgEl = imgRefs.current[i];
+        const backEl = backRefs.current[i];
+        if (!slotEl) continue;
+
+        const slotCenterX = trackX + i * curStep + halfW;
+        const dist = Math.abs(slotCenterX);
+        const prox = Math.max(0, 1 - dist / radius);
+        const smooth = prox * prox * (3 - 2 * prox);
+
+        slotEl.style.opacity = (0.34 + 0.66 * smooth).toFixed(3);
+        if (imgEl) {
+          imgEl.style.transform = `scale(${(1 + 0.24 * smooth).toFixed(3)})`;
+        }
+        if (backEl) {
+          backEl.style.opacity = (0.38 + 0.48 * smooth).toFixed(3);
+        }
+      }
+    },
+    []
+  );
+
+  // Idle resting spotlight (centers slot 4 immediately so box never looks flat or mismatched)
+  useLayoutEffect(() => {
+    if (spinStage !== 'idle') return;
+    cancelAnimationFrame(rafRef.current);
+    const rail = railRef.current;
+    if (rail) {
+      rail.getAnimations().forEach((a) => a.cancel());
+      rail.style.transform = `translateX(-${restTranslate}px)`;
+    }
+    applyOpticalSpotlight(-restTranslate, metrics.width, step, activeReel.length);
+  }, [spinStage, restTranslate, metrics.width, step, activeReel.length, applyOpticalSpotlight]);
+
+  // Launch Stage-1 or Stage-2 synchronized WAAPI rail spin + 60fps pixel-locked optical spotlight + master tick audio
+  useLayoutEffect(() => {
+    const shouldSpin = spinStage === 'stage1' || isStage2Active;
+    if (!shouldSpin || !activeReel.length) return;
+
     const rail = railRef.current;
     if (!rail) return;
+
+    unlockAndPreloadAudio();
+    cancelAnimationFrame(rafRef.current);
+
+    const isCompactNow = (boxRef.current?.clientWidth || 900) < 440;
+    const curMetrics = isCompactNow ? SPINNER_METRICS.compact : SPINNER_METRICS.normal;
+    const curStep = curMetrics.width + curMetrics.gap;
     const half = curMetrics.width / 2;
-    const startPx = 5 * (curMetrics.width + curMetrics.gap) + half;
-    const endPx = 50 * (curMetrics.width + curMetrics.gap) + half;
+    const startPx = 5 * curStep + half;
+    const endPx = 50 * curStep + half;
+
+    const rawOffset = isStage2Active ? stage2Offset : stage1Offset;
+    const curOffset = Math.round((rawOffset * curMetrics.width) / SPINNER_METRICS.normal.width);
+    const dur = spinTime || 7000;
+    const shouldFireTicks = isStage2Active ? isStage2TickMaster : isStage1TickMaster;
+    const count = activeReel.length;
 
     rail.getAnimations().forEach((a) => a.cancel());
     rail.animate(
@@ -312,70 +229,58 @@ const CaseSpinner: React.FC<CaseSpinnerProps> = ({
         { transform: `translateX(${-endPx - curOffset}px)`, offset: 0.95, easing: 'cubic-bezier(.05,.85,.3,1)' },
         { transform: `translateX(-${endPx}px)`, offset: 1, easing: 'cubic-bezier(.05,.85,.3,1)' },
       ],
-      { duration, fill: 'forwards' }
+      { duration: dur, fill: 'forwards' }
     );
 
-    stopTickRef.current();
-    stopTickRef.current = watchSpinnerTicks(rail, duration, 'x', curMetrics.width + curMetrics.gap);
-  };
+    let lastCenterSlot: number | null = null;
+    const endTime = performance.now() + dur + 120;
+
+    const tickLoop = () => {
+      const rEl = railRef.current;
+      if (!rEl) return;
+      const tr = getComputedStyle(rEl).transform;
+      const mat = tr && tr !== 'none' ? new DOMMatrixReadOnly(tr) : null;
+      const trackX = mat ? mat.m41 : -startPx;
+
+      applyOpticalSpotlight(trackX, curMetrics.width, curStep, count);
+
+      if (shouldFireTicks) {
+        const centerSlot = Math.round((-half - trackX) / curStep);
+        if (lastCenterSlot !== null && centerSlot !== lastCenterSlot) {
+          playSpinTick();
+        }
+        lastCenterSlot = centerSlot;
+      }
+
+      if (performance.now() < endTime) {
+        rafRef.current = requestAnimationFrame(tickLoop);
+      } else {
+        applyOpticalSpotlight(-endPx, curMetrics.width, curStep, count);
+      }
+    };
+
+    applyOpticalSpotlight(-startPx, curMetrics.width, curStep, count);
+    rafRef.current = requestAnimationFrame(tickLoop);
+
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+    };
+  }, [
+    spinStage,
+    isStage2Active,
+    spinSeq,
+    spinTime,
+    stage1Offset,
+    stage2Offset,
+    isStage1TickMaster,
+    isStage2TickMaster,
+    activeReel.length,
+    applyOpticalSpotlight,
+  ]);
 
   useEffect(() => {
-    const incoming = items || [];
-    if (spinning !== 'spinning') {
-      if (stage === 'normal') setReel(incoming);
-      return;
-    }
-
-    clearTimers();
-    setStage('normal');
-
-    const dur = spinTime || 7000;
-    const winner = incoming[50];
-    const isSuper = Boolean(winner?.super);
-    const prepared = injectSuperRTeasers(incoming, caseItems, isSuper, Math.random);
-    if (isSuper) {
-      prepared[50] = { ...SUPER_R_STILL_ITEM };
-    }
-
-    const isCompactNow = (boxRef.current?.clientWidth || 900) < 440;
-    const curMetrics = isCompactNow ? SPINNER_METRICS.compact : SPINNER_METRICS.normal;
-    const curOff = Math.round(((offset || 0) * curMetrics.width) / SPINNER_METRICS.normal.width);
-
-    setReel(prepared);
-    setScaledOffset(curOff);
-    setSpinKey((k) => k + 1);
-
-    requestAnimationFrame(() => {
-      animateRail(dur, curOff, curMetrics);
-    });
-
-    if (isSuper) {
-      timersRef.current.push(
-        window.setTimeout(() => {
-          setStage('reveal');
-          playSpinRare();
-        }, dur)
-      );
-
-      timersRef.current.push(
-        window.setTimeout(() => {
-          const compactRespin = (boxRef.current?.clientWidth || 900) < 440;
-          const respinMetrics = compactRespin ? SPINNER_METRICS.compact : SPINNER_METRICS.normal;
-          const superReel = buildSuperReel(caseItems, winner, Math.random, 56);
-          const maxJit = Math.floor(respinMetrics.width / 2) - 1;
-          const nextOff = Math.floor(Math.random() * (maxJit * 2 + 1)) - maxJit;
-          setReel(superReel);
-          setStage('super');
-          setScaledOffset(nextOff);
-          setSpinKey((k) => k + 1);
-          requestAnimationFrame(() => {
-            animateRail(dur, nextOff, respinMetrics);
-          });
-        }, dur + SUPER_R_DURATION_MS)
-      );
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spinning, items]);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, []);
 
   const boxStyle: React.CSSProperties = {
     ...(height ? { height: `${height}px`, minHeight: `${height}px` } : {}),
@@ -386,10 +291,15 @@ const CaseSpinner: React.FC<CaseSpinnerProps> = ({
       : {}),
   };
 
+  const renderPhaseKey = `${spinSeq}-${isStage2Active ? 's2' : 's1'}`;
+  slotRefs.current.length = activeReel.length;
+  imgRefs.current.length = activeReel.length;
+  backRefs.current.length = activeReel.length;
+
   return (
     <div
       ref={boxRef}
-      className={`hr-case-spinner-box ${stage !== 'normal' ? 'super-gold' : ''}`}
+      className={`hr-case-spinner-box ${isRevealActive || isStage2Active ? 'super-gold' : ''}`}
       style={boxStyle}
     >
       <div
@@ -400,23 +310,65 @@ const CaseSpinner: React.FC<CaseSpinnerProps> = ({
           transform: `translateX(-${restTranslate}px)`,
         }}
       >
-        {reel.map((cell, idx) => (
-          <CaseSpinnerSlot
-            key={`${spinKey}-${idx}`}
-            index={idx}
-            img={cell?.img}
-            local={cell?.local}
-            isSuper={cell?.id === 'super' || cell?.id === 'teaser' || Boolean(cell?.isSuperEmblem)}
-            superReveal={idx === 50 && cell?.id === 'super' && stage === 'reveal'}
-            price={cell?.price}
-            compact={compact}
-            rowHeight={height}
-            spinning={spinning}
-            spinKey={spinKey}
-            spinTime={spinTime}
-            offset={scaledOffset}
-          />
-        ))}
+        {activeReel.map((cell, idx) => {
+          const isSuperSlot = cell?.id === 'super' || cell?.id === 'teaser' || Boolean(cell?.isSuperEmblem);
+          const isLocal = Boolean(cell?.local);
+          const price = Number(cell?.price || 0);
+          const imgH = isLocal ? slotDims.localImg : slotDims.img;
+          return (
+            <div
+              key={`${renderPhaseKey}-${idx}`}
+              ref={(el) => {
+                slotRefs.current[idx] = el;
+              }}
+              className={`hr-spinner-slot ${compact ? 'compact' : ''}`}
+            >
+              {isSuperSlot ? (
+                <div
+                  ref={(el) => {
+                    imgRefs.current[idx] = el;
+                  }}
+                  className="hr-spinner-slot-img hr-jp-slot-wrap"
+                >
+                  <HugoJackpotEmblem
+                    size={Math.round(imgH * 1.24)}
+                    active={idx === 50 && cell?.id === 'super' && isRevealActive}
+                  />
+                </div>
+              ) : (
+                <img
+                  ref={(el) => {
+                    imgRefs.current[idx] = el;
+                  }}
+                  className="hr-spinner-slot-img"
+                  src={cell?.img || raritySword(price)}
+                  height={imgH}
+                  alt=""
+                  draggable={false}
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    if (!target.dataset.fb) {
+                      target.dataset.fb = '1';
+                      target.src = raritySword(price);
+                    }
+                  }}
+                />
+              )}
+              {!isLocal && !isSuperSlot && (
+                <img
+                  ref={(el) => {
+                    backRefs.current[idx] = el;
+                  }}
+                  className="hr-spinner-slot-back"
+                  src={raritySword(price)}
+                  height={slotDims.back}
+                  alt=""
+                  draggable={false}
+                />
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -431,8 +383,13 @@ export const CaseOpenPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [amount, setAmount] = useState<1 | 2 | 3 | 4>(1);
   const [reels, setReels] = useState<any[][]>([]);
+  const [superReels, setSuperReels] = useState<Array<any[] | null>>([]);
+  const [superFlags, setSuperFlags] = useState<boolean[]>([]);
   const [state, setState] = useState<'' | 'loading' | 'spinning' | 'win'>('');
+  const [spinStage, setSpinStage] = useState<SpinChoreographyStage>('idle');
+  const [spinSeq, setSpinSeq] = useState(0);
   const [offset, setOffset] = useState(0);
+  const [superOffset, setSuperOffset] = useState(0);
   const [winnings, setWinnings] = useState<any[]>([]);
   const [spinTime, setSpinTime] = useState(7000);
   const [winTime, setWinTime] = useState(3000);
@@ -476,7 +433,10 @@ export const CaseOpenPage: React.FC = () => {
     setLoading(true);
     clearPhaseTimers();
     setState('');
+    setSpinStage('idle');
     setWinnings([]);
+    setSuperReels([]);
+    setSuperFlags([]);
     apiFetch(`/api/cases/${slug}`)
       .then((d) => {
         const c = d.case || d;
@@ -519,6 +479,9 @@ export const CaseOpenPage: React.FC = () => {
     if (next === amount && state === '') return;
     clearPhaseTimers();
     setState('');
+    setSpinStage('idle');
+    setSuperReels([]);
+    setSuperFlags([]);
     if (caseData?.items?.length) {
       const fresh: any[][] = [];
       for (let i = 0; i < next; i++) {
@@ -538,34 +501,69 @@ export const CaseOpenPage: React.FC = () => {
   function startSpinWithWinners(winners: any[], finalBalance?: number) {
     if (!caseData?.items?.length) return;
     clearPhaseTimers();
-    const randOffset = Math.floor(Math.random() * (64 - -64 + 1)) - 64;
-    setOffset(randOffset);
+    unlockAndPreloadAudio();
 
-    const nextReels: any[][] = [];
+    const randOffset = Math.floor(Math.random() * 129) - 64;
+    const randSuperOffset = Math.floor(Math.random() * 129) - 64;
+
+    const nextStage1Reels: any[][] = [];
+    const nextStage2Reels: Array<any[] | null> = [];
+    const nextSuperFlags: boolean[] = [];
+
     for (let i = 0; i < amount; i++) {
-      const r = generateCaseReel(caseData.items);
-      r[50] = winners[i];
-      nextReels[i] = r;
+      const w = winners[i];
+      const isSuper = Boolean(w?.super);
+      const base = generateCaseReel(caseData.items);
+      const prepared = injectSuperRTeasers(base, caseData.items, isSuper, Math.random);
+      prepared[50] = isSuper ? { ...SUPER_R_STILL_ITEM } : w;
+      nextStage1Reels[i] = prepared;
+      nextSuperFlags[i] = isSuper;
+      nextStage2Reels[i] = isSuper ? buildSuperReel(caseData.items, w, Math.random, 56) : null;
     }
 
-    const extraSuperMs = winners.some((w) => w?.super) ? SUPER_R_DURATION_MS + spinTime : 0;
+    const hasAnySuper = nextSuperFlags.some(Boolean);
+    const dur = spinTime || 7000;
+    const extraSuperMs = hasAnySuper ? SUPER_R_DURATION_MS + dur : 0;
+
+    setOffset(randOffset);
+    setSuperOffset(randSuperOffset);
     setWinnings(winners);
-    setReels(nextReels);
+    setReels(nextStage1Reels);
+    setSuperReels(nextStage2Reels);
+    setSuperFlags(nextSuperFlags);
+    setSpinSeq((s) => s + 1);
+    setSpinStage('stage1');
     setState('spinning');
+
+    // Unified Master Clock for ALL simultaneous Jackpots -> 0ms drift between 2, 3, or 4 Jackpots!
+    if (hasAnySuper) {
+      phaseTimersRef.current.push(
+        window.setTimeout(() => {
+          setSpinStage('reveal');
+          playSpinRare();
+        }, dur)
+      );
+      phaseTimersRef.current.push(
+        window.setTimeout(() => {
+          setSpinStage('stage2');
+        }, dur + SUPER_R_DURATION_MS)
+      );
+    }
 
     phaseTimersRef.current.push(
       window.setTimeout(() => {
         setState('win');
+        setSpinStage('idle');
         if (typeof finalBalance === 'number') {
           setBalanceLocal(finalBalance);
         }
-      }, spinTime + extraSuperMs + 500)
+      }, dur + extraSuperMs + 500)
     );
 
     phaseTimersRef.current.push(
       window.setTimeout(() => {
         setState('');
-      }, spinTime + extraSuperMs + winTime)
+      }, dur + extraSuperMs + winTime)
     );
   }
 
@@ -793,18 +791,26 @@ export const CaseOpenPage: React.FC = () => {
             {!loading &&
               caseData &&
               (state !== 'win' ? (
-                Array.from({ length: amount }).map((_, idx) => (
-                  <CaseSpinner
-                    key={`${slug}-${amount}-${idx}`}
-                    spinTime={spinTime}
-                    offset={offset}
-                    items={reels[idx] || generateCaseReel(caseData.items)}
-                    caseItems={caseData.items}
-                    spinning={state}
-                    height={getRowHeight()}
-                    columns={getColumns(idx)}
-                  />
-                ))
+                (() => {
+                  const firstSuperIdx = superFlags.findIndex(Boolean);
+                  return Array.from({ length: amount }).map((_, idx) => (
+                    <CaseSpinner
+                      key={`${slug}-${amount}-${idx}`}
+                      spinTime={spinTime}
+                      stage1Offset={offset}
+                      stage2Offset={superOffset}
+                      stage1Reel={reels[idx] || generateCaseReel(caseData.items)}
+                      stage2Reel={superReels[idx] || null}
+                      hasSuperWinner={Boolean(superFlags[idx])}
+                      spinStage={spinStage}
+                      spinSeq={spinSeq}
+                      isStage1TickMaster={idx === 0}
+                      isStage2TickMaster={idx === firstSuperIdx}
+                      height={getRowHeight()}
+                      columns={getColumns(idx)}
+                    />
+                  ));
+                })()
               ) : (
                 <div className={`hr-winnings ${winnings.length > 1 ? 'multi' : ''}`}>
                   {winnings.map((w, idx) => (

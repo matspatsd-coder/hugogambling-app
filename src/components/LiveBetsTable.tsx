@@ -26,10 +26,12 @@ const GAME_ICON: Record<string, string> = {
   keno: '/assets/icons/keno.svg',
 };
 
-export const LiveBetsTable: React.FC = () => {
+export const LiveBetsTable: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   const { recentBets, user, setInspectUsername } = useApp();
   const [tab, setTab] = useState<'all' | 'my' | 'high' | 'lucky'>('all');
+  const [collapsed, setCollapsed] = useState(false);
 
+  const maxRows = compact ? 6 : 10;
   const filtered = recentBets
     .filter((b) => {
       if (b.game === 'slots' || b.game === 'slot' || b.game === 'sports') return false;
@@ -38,43 +40,73 @@ export const LiveBetsTable: React.FC = () => {
       if (tab === 'lucky') return Number(b.multiplier || 0) >= 2.5;
       return true;
     })
-    .slice(0, 10);
+    .slice(0, maxRows);
 
   return (
-    <div className="hr-bets-container">
+    <div className={`hr-bets-container ${compact ? 'compact' : ''} ${collapsed ? 'is-collapsed' : ''}`}>
       <div className="hr-bets-options">
-        {user && (
+        {compact && (
+          <div className="hr-bets-compact-label">
+            <span className="hr-bets-live-dot" />
+            <span>LIVE FEED</span>
+          </div>
+        )}
+        <div className="hr-bets-tabs-group">
+          {user && (
+            <button
+              type="button"
+              className={`hr-bets-option ${tab === 'my' ? 'active' : ''}`}
+              onClick={() => {
+                setTab('my');
+                if (collapsed) setCollapsed(false);
+              }}
+            >
+              MY BETS
+            </button>
+          )}
           <button
             type="button"
-            className={`hr-bets-option ${tab === 'my' ? 'active' : ''}`}
-            onClick={() => setTab('my')}
+            className={`hr-bets-option ${tab === 'all' ? 'active' : ''}`}
+            onClick={() => {
+              setTab('all');
+              if (collapsed) setCollapsed(false);
+            }}
           >
-            MY BETS
+            ALL BETS
+          </button>
+          <button
+            type="button"
+            className={`hr-bets-option ${tab === 'high' ? 'active' : ''}`}
+            onClick={() => {
+              setTab('high');
+              if (collapsed) setCollapsed(false);
+            }}
+          >
+            HIGH BETS
+          </button>
+          <button
+            type="button"
+            className={`hr-bets-option ${tab === 'lucky' ? 'active' : ''}`}
+            onClick={() => {
+              setTab('lucky');
+              if (collapsed) setCollapsed(false);
+            }}
+          >
+            LUCKY WINS
+          </button>
+        </div>
+        {compact && (
+          <button
+            type="button"
+            className="hr-bets-collapse-btn"
+            onClick={() => setCollapsed((v) => !v)}
+          >
+            {collapsed ? 'SHOW FEED ▾' : 'HIDE ▴'}
           </button>
         )}
-        <button
-          type="button"
-          className={`hr-bets-option ${tab === 'all' ? 'active' : ''}`}
-          onClick={() => setTab('all')}
-        >
-          ALL BETS
-        </button>
-        <button
-          type="button"
-          className={`hr-bets-option ${tab === 'high' ? 'active' : ''}`}
-          onClick={() => setTab('high')}
-        >
-          HIGH BETS
-        </button>
-        <button
-          type="button"
-          className={`hr-bets-option ${tab === 'lucky' ? 'active' : ''}`}
-          onClick={() => setTab('lucky')}
-        >
-          LUCKY WINS
-        </button>
       </div>
 
+      {!collapsed && (
       <table className="hr-bets-table" cellSpacing={0}>
         <thead className="hr-bets-header">
           <tr>
@@ -147,6 +179,7 @@ export const LiveBetsTable: React.FC = () => {
           )}
         </tbody>
       </table>
+      )}
     </div>
   );
 };

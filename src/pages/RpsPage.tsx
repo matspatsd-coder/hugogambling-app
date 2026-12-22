@@ -339,7 +339,7 @@ export const RpsPage: React.FC = () => {
         </div>
       </div>
 
-      <LiveBetsTable />
+      <LiveBetsTable compact />
     </div>
   );
 };

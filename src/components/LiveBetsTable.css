@@ -9,6 +9,120 @@
   display: flex;
   gap: 10px;
   justify-content: center;
+  align-items: flex-end;
+}
+
+.hr-bets-tabs-group {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+/* Compact Mode (used below individual game arenas so the game dominates the viewport) */
+.hr-bets-container.compact {
+  margin-top: 34px;
+  opacity: 0.92;
+  transition: opacity .2s ease;
+}
+
+.hr-bets-container.compact:hover {
+  opacity: 1;
+}
+
+.hr-bets-container.compact .hr-bets-options {
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 8px 8px 0 0;
+  background: #231d47;
+  border: 1px solid #38306a;
+  border-bottom: none;
+}
+
+.hr-bets-container.compact.is-collapsed .hr-bets-options {
+  border-radius: 8px;
+  border-bottom: 1px solid #38306a;
+}
+
+.hr-bets-compact-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #9789cf;
+  white-space: nowrap;
+}
+
+.hr-bets-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #59e878;
+  box-shadow: 0 0 8px rgba(89, 232, 120, 0.85);
+}
+
+.hr-bets-container.compact .hr-bets-tabs-group {
+  gap: 6px;
+}
+
+.hr-bets-container.compact .hr-bets-option {
+  width: auto;
+  min-width: 92px;
+  height: 28px;
+  padding: 0 12px;
+  font-size: 11px;
+  border-radius: 4px;
+}
+
+.hr-bets-container.compact .hr-bets-option:before,
+.hr-bets-container.compact .hr-bets-option:after {
+  border-radius: 4px;
+}
+
+.hr-bets-collapse-btn {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 4px;
+  border: 1px solid #443c7a;
+  background: #2e285c;
+  color: #ada3ef;
+  font-family: Geogrotesque Wide, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+
+.hr-bets-collapse-btn:hover {
+  background: #3d3577;
+  border-color: #6b5ee0;
+  color: #fff;
+}
+
+.hr-bets-container.compact .hr-bets-table {
+  border: 1px solid #38306a;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+}
+
+.hr-bets-container.compact .hr-bets-header {
+  height: 32px;
+  font-size: 11px;
+  background: #282150;
+}
+
+.hr-bets-container.compact .hr-bets-row {
+  height: 36px;
+  font-size: 12px;
+}
+
+.hr-bets-container.compact .hr-bets-empty {
+  height: 50px;
+  font-size: 12px;
 }
 
 .hr-bets-option {
@@ -185,6 +299,14 @@
 @media only screen and (max-width: 600px) {
   .hr-bets-options {
     gap: 4px;
+    flex-wrap: wrap;
+  }
+  .hr-bets-tabs-group {
+    gap: 4px;
+    flex: 1 1 100%;
+  }
+  .hr-bets-compact-label {
+    display: none;
   }
   .hr-bets-option {
     flex: 1 1 0;

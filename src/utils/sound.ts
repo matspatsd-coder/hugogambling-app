@@ -44,9 +44,35 @@ export const SUPER_R_STILL_ITEM = {
 
 // --- Web Audio API Zero-Drop Engine ---
 let audioCtx: AudioContext | null = null;
+const rawBufferCache = new Map<string, ArrayBuffer>();
+const rawFetchInFlight = new Map<string, Promise<ArrayBuffer | null>>();
 const decodedBuffers = new Map<string, AudioBuffer>();
 const decodingInFlight = new Map<string, Promise<AudioBuffer | null>>();
 const htmlPool = new Map<string, { nodes: HTMLAudioElement[]; cursor: number }>();
+
+// Priority SFX pre-fetched into RAM immediately on page load so spin_tick & spin_rare NEVER suffer network lag!
+const PRIORITY_SFX_KEYS: SfxKey[] = ['spin_tick', 'spin_rare', 'click', 'win', 'lose', 'deposit', 'dp_tick', 'dp_cash'];
+
+function fetchRawAudio(src: string): Promise<ArrayBuffer | null> {
+  const cached = rawBufferCache.get(src);
+  if (cached) return Promise.resolve(cached);
+  const existing = rawFetchInFlight.get(src);
+  if (existing) return existing;
+
+  const p = fetch(src)
+    .then((res) => (res.ok ? res.arrayBuffer() : null))
+    .then((arr) => {
+      if (arr) rawBufferCache.set(src, arr);
+      return arr;
+    })
+    .catch(() => null)
+    .finally(() => {
+      rawFetchInFlight.delete(src);
+    });
+
+  rawFetchInFlight.set(src, p);
+  return p;
+}
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -74,8 +100,7 @@ function loadAudioBuffer(src: string): Promise<AudioBuffer | null> {
   const ctx = getAudioContext();
   if (!ctx) return Promise.resolve(null);
 
-  const p = fetch(src)
-    .then((res) => (res.ok ? res.arrayBuffer() : null))
+  const p = fetchRawAudio(src)
     .then((arr) => (arr ? ctx.decodeAudioData(arr.slice(0)) : null))
     .then((buf) => {
       if (buf) decodedBuffers.set(src, buf);
@@ -96,6 +121,10 @@ export function unlockAndPreloadAudio(): void {
   if (ctx && ctx.state === 'suspended') {
     ctx.resume().catch(() => {});
   }
+  // Always decode priority SFX first so spin_tick & spin_rare are instant (<1ms)
+  PRIORITY_SFX_KEYS.forEach((k) => {
+    void loadAudioBuffer(SFX_MAP[k]);
+  });
   if (preloadedAll) return;
   preloadedAll = true;
   Object.values(SFX_MAP).forEach((src) => {
@@ -103,8 +132,11 @@ export function unlockAndPreloadAudio(): void {
   });
 }
 
-// Auto-unlock AudioContext & preload all 11 SFX buffers on first user interaction
+// Immediately warm RAM cache for critical casino sounds on page load + unlock AudioContext on first gesture
 if (typeof window !== 'undefined') {
+  PRIORITY_SFX_KEYS.forEach((k) => {
+    void fetchRawAudio(SFX_MAP[k]);
+  });
   const onGesture = () => {
     unlockAndPreloadAudio();
   };
@@ -415,11 +447,11 @@ export function playSpinTick(): void {
   playSound('spin_tick', 0.65);
 }
 
-// Throttled Super-R rare reveal SFX (500ms min interval)
+// Throttled Super-R rare reveal SFX (250ms dedupe window so simultaneous multi-jackpots fire 1 crisp synced sound with 0ms lag!)
 let lastSpinRareTs = 0;
 export function playSpinRare(): void {
   const now = performance.now();
-  if (now - lastSpinRareTs < 500) return;
+  if (now - lastSpinRareTs < 250) return;
   lastSpinRareTs = now;
   playSound('spin_rare', 1.0);
 }

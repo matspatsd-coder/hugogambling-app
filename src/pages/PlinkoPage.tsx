@@ -537,7 +537,7 @@ export const PlinkoPage: React.FC = () => {
         </div>
       </div>
 
-      <LiveBetsTable />
+      <LiveBetsTable compact />
     </div>
   );
 };

@@ -230,11 +230,12 @@
 /* Center Balance Pill */
 .nb-balance {
   height: 45px;
-  min-width: 175px;
-  padding: 0 2px 0 15px;
-  gap: 12px;
+  min-width: 158px;
+  padding: 0 2px 0 14px;
+  gap: 10px;
   font-variant-numeric: tabular-nums;
   align-items: center;
+  justify-content: space-between;
   display: flex;
   border-radius: 5px;
   border: 1px solid #866FEA;
@@ -254,12 +255,14 @@
 }
 
 .nb-bal-hover {
+  flex: 1;
   display: flex;
   justify-content: center;
   align-items: center;
   position: relative;
   cursor: pointer;
-  min-width: 90px;
+  min-width: 82px;
+  padding: 0 4px;
 }
 
 .nb-bal-gems, .nb-bal-mc {
@@ -288,9 +291,11 @@
 .nb-wallet-btn {
   outline: unset;
   border: unset;
-  height: 39px;
+  height: 40px;
   width: 40px;
   min-width: 40px;
+  margin-left: auto;
+  flex-shrink: 0;
   border-radius: 4px;
   background: radial-gradient(60% 60% at 50% 50%, #937EEC 0%, #6653B8 100%);
   box-shadow: 0 1.8px 0 0 #4E408B, 0 -1.8px 0 0 #8470DF;
